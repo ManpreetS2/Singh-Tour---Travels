@@ -52,3 +52,21 @@ Tokens in `globals.css` (`--ivory`, `--forest`, `--gold-deep`, …). Gold `#B08D
 ## QA carried from V1 (QW-01…16)
 
 Sticky bar padding + safe-area; opaque header + scroll-margin; landscape hero; AA contrast pairs; en-IN `dd/mm/yyyy`; ≥44px targets; no text on raw photos (caption bars ≥80% forest-deep); WhatsApp flag; no customer-facing Telegram/tech wording; geo-correct Commons photos; concept demo note in hero + footer.
+
+## V4 Premium (`v4-premium`) — Bug Hunter + functional
+
+Preserves V3 at tag `v3.0` → `7da58d5`. No further pushes to `v3-luxury`.
+
+### Functional
+- TripPlanner POSTs `/api/inquiry` (pickup, destinations, dates, trip type, passengers, vehicle preference labelled preference, name+phone required, optional email, summary).
+- Delivery honesty: `sent` only after gated Telegram 2xx; otherwise **Demo mode — not sent to the business** + Call/SMS. Channels require explicit env flags (`TELEGRAM_ENABLED`, WhatsApp `NEXT_PUBLIC_WHATSAPP_ENABLED`).
+- Planner state in `PlannerProvider` + `sessionStorage`; gallery add no longer remounts via React key.
+- Tests: `test:inquiry-unit`, `test:inquiry`, `test:map` (sticky pin + coverage), `test:planner`.
+
+### P1/P2
+- Sticky map sibling in tall parent; Escape menu + `showModal` sheets; SMS beside Call; GSAP desktop-only; reduced-motion chapters full contrast; Amber interlude ≤100svh on mobile; single h1 (sr-only + aria-hidden visuals); contrast fixes for labels on forest-deep.
+
+### Perf notes
+- Fonts: Anek Latin 400 (preload) + Mukta Latin/Devanagari 400 → ~100 KiB transferred.
+- Webpack + `@tailwindcss/postcss` for production CSS (Turbopack prod CSS hrefs were broken).
+- Hero is a server component with one priority image; DelhiClock is the only hero client island.

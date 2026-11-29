@@ -41,6 +41,8 @@ type Props = {
   className?: string;
   /** Compact chapter thumbnail */
   compact?: boolean;
+  /** Minimum label font size in SVG user units (legibility). */
+  labelMinPx?: number;
 };
 
 export function NorthMapSvg({
@@ -50,7 +52,9 @@ export function NorthMapSvg({
   litPlaces = [],
   className,
   compact,
+  labelMinPx = 11,
 }: Props) {
+  const labelSize = Math.max(11, labelMinPx);
   const lit = new Set(litPlaces.map((p) => p.toLowerCase()));
 
   return (
@@ -122,7 +126,7 @@ export function NorthMapSvg({
           x="300"
           y="240"
           fill="#C9D3C9"
-          fontSize="11"
+          fontSize={labelSize}
           fontFamily="var(--font-mukta), sans-serif"
         >
           Char Dham
@@ -159,15 +163,9 @@ export function NorthMapSvg({
                 }
                 y={pt.y + 4}
                 fill="#C9D3C9"
-                fontSize="13"
+                fontSize={labelSize}
                 fontFamily="var(--font-mukta), sans-serif"
-                textAnchor={
-                  key === "haridwar"
-                    ? "end"
-                    : key === "amritsar" || key === "srinagar" || key === "katra"
-                      ? "start"
-                      : "start"
-                }
+                textAnchor={key === "haridwar" ? "end" : "start"}
               >
                 {pt.label}
               </text>
@@ -180,9 +178,9 @@ export function NorthMapSvg({
         x="12"
         y="548"
         fill="#C9D3C9"
-        fontSize="10"
+        fontSize={Math.max(11, labelSize - 1)}
         fontFamily="var(--font-mukta), sans-serif"
-        opacity="0.7"
+        opacity="0.85"
       >
         Illustrative · not to scale
       </text>

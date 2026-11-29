@@ -1,6 +1,6 @@
 "use client";
 
-import { business, callUrl, whatsappUrl } from "@/lib/business";
+import { business, callUrl, smsUrl, whatsappUrl } from "@/lib/business";
 import { config } from "@/lib/config";
 
 export function MobileStickyBar() {
@@ -9,6 +9,9 @@ export function MobileStickyBar() {
         `Hello ${business.name}, I'd like to enquire about a journey from Delhi.`,
       )
     : null;
+  const sms = smsUrl(
+    `Hello ${business.name}, I'd like to enquire about a journey from Delhi.`,
+  );
 
   return (
     <div
@@ -20,19 +23,25 @@ export function MobileStickyBar() {
       role="region"
       aria-label="Quick actions"
     >
-      <div className="mx-auto flex h-16 max-w-lg items-center gap-3 px-4">
+      <div className="mx-auto flex h-16 max-w-lg items-center gap-2 px-3 sm:gap-3 sm:px-4">
         <a
           href={callUrl()}
-          className="btn-press btn-forest flex min-h-12 flex-1 items-center justify-center rounded-sm bg-forest text-[16px] font-medium text-ivory"
+          className="btn-press btn-forest flex min-h-12 flex-1 items-center justify-center rounded-sm bg-forest text-[15px] font-medium text-ivory sm:text-[16px]"
         >
           Call
+        </a>
+        <a
+          href={sms}
+          className="btn-press flex min-h-12 flex-1 items-center justify-center rounded-sm border border-forest text-[15px] font-medium text-forest sm:text-[16px]"
+        >
+          SMS
         </a>
         {wa && (
           <a
             href={wa}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-press flex min-h-12 flex-1 items-center justify-center rounded-sm border border-forest text-[16px] font-medium text-forest"
+            className="btn-press flex min-h-12 flex-1 items-center justify-center rounded-sm border border-forest text-[15px] font-medium text-forest sm:text-[16px]"
           >
             WhatsApp
           </a>

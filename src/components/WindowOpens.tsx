@@ -3,25 +3,31 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
-/** ScrollExpand: inset rounded frame → full-bleed (vanilla, no GSAP). */
+/**
+ * Amber Fort interlude.
+ * Mobile: single viewport frame (no 200vh dead scroll) — image shown fully open.
+ * Desktop: ≤100svh scrub expand when motion is allowed.
+ */
 export function WindowOpens() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const reduced = usePrefersReducedMotion();
-  const progress = reduced ? 1 : scrollProgress;
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const scrub = isDesktop && !reduced;
+  const progress = scrub ? scrollProgress : 1;
 
   useEffect(() => {
-    if (reduced) return;
+    if (!scrub) return;
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const el = trackRef.current;
         if (!el) return;
-        const rect = el.getBoundingClientRect();
         const total = el.offsetHeight - window.innerHeight;
-        const scrolled = -rect.top;
+        const scrolled = -el.getBoundingClientRect().top;
         const p = Math.min(1, Math.max(0, scrolled / Math.max(1, total)));
         setScrollProgress(p);
       });
@@ -32,10 +38,10 @@ export function WindowOpens() {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [reduced]);
+  }, [scrub]);
 
-  const insetX = 10 * (1 - progress);
-  const insetY = 12 * (1 - progress);
+  const insetX = 8 * (1 - progress);
+  const insetY = 10 * (1 - progress);
   const radius = 4 * (1 - progress);
 
   return (
@@ -43,31 +49,33 @@ export function WindowOpens() {
       className="relative"
       aria-labelledby="window-heading"
       ref={trackRef}
-      style={{ height: reduced ? "auto" : "200vh" }}
+      style={scrub ? { height: "100svh" } : undefined}
     >
       <div
         className={
-          reduced
-            ? "relative"
-            : "sticky top-[var(--header-h)] h-[calc(100svh-var(--header-h))]"
+          scrub
+            ? "sticky top-[var(--header-h)] h-[calc(100svh-var(--header-h))]"
+            : "relative"
         }
       >
         <h2 id="window-heading" className="sr-only">
           Amber Fort, Jaipur
         </h2>
         <div
-          className="relative h-full min-h-[60svh] overflow-hidden"
+          className="relative min-h-[70svh] overflow-hidden md:min-h-[min(70svh,640px)]"
           style={{
-            clipPath: reduced
-              ? undefined
-              : `inset(${insetY}% ${insetX}% round ${radius}px)`,
+            height: scrub ? "100%" : undefined,
+            clipPath: scrub
+              ? `inset(${insetY * 0.35}% ${insetX * 0.3}% round ${radius}px)`
+              : undefined,
           }}
         >
           <Image
-            src="/images/v2/jaipur-amber.jpg"
+            src="/images/v2/jaipur-amber-opt.jpg"
             alt="Amber Fort, Jaipur, above Maota Lake"
             fill
             sizes="100vw"
+            quality={72}
             className="object-cover object-[50%_40%]"
             priority={false}
           />

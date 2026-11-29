@@ -1,6 +1,6 @@
 /**
- * Playwright: confirm route chapter text is not covered by the sticky map
- * at 390×844 portrait and 844×390 landscape.
+ * Playwright: sticky map must not cover chapter text, and in portrait the
+ * map frame's top Y must stay constant while chapters scroll (true sticky).
  */
 import { chromium } from "playwright";
 
@@ -26,17 +26,28 @@ async function checkViewport(browser, width, height, label) {
   await page.locator("#routes").scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
 
-  // Both pin + compact trees exist in the DOM; only the CSS-visible layout counts
   const chapters = page.locator(".route-chapter:visible");
   const count = await chapters.count();
   if (count < 1) throw new Error(`${label}: no visible route chapters found`);
 
   const failures = [];
+  const portraitSticky = height >= width && height >= 600;
+  const mapTops = [];
+
+  // Engage sticky first (scroll past map into chapters) before measuring pin constancy
+  if (portraitSticky && count > 1) {
+    await chapters.nth(1).evaluate((el) =>
+      el.scrollIntoView({ block: "start", behavior: "instant" }),
+    );
+    await page.waitForTimeout(250);
+  }
 
   for (let i = 0; i < count; i++) {
     const chapter = chapters.nth(i);
-    await chapter.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(200);
+    await chapter.evaluate((el) =>
+      el.scrollIntoView({ block: "start", behavior: "instant" }),
+    );
+    await page.waitForTimeout(300);
 
     const heading = chapter.locator("h3").first();
     const textBox = await heading.boundingBox();
@@ -45,18 +56,17 @@ async function checkViewport(browser, width, height, label) {
       continue;
     }
 
-    // Text must be in the viewport
     if (textBox.y + textBox.height < 0 || textBox.y > height) {
       failures.push(`${label} chapter ${i}: heading outside viewport`);
       continue;
     }
 
-    // Sticky / inline map frame must not cover chapter heading
     const mapFrame = page.locator("[data-map-frame]").first();
-    const mapCount = await mapFrame.count();
-    if (mapCount > 0) {
+    if ((await mapFrame.count()) > 0) {
       const mapBox = await mapFrame.boundingBox();
       if (mapBox) {
+        if (portraitSticky) mapTops.push(Math.round(mapBox.y));
+
         const a = {
           left: textBox.x,
           right: textBox.x + textBox.width,
@@ -70,7 +80,6 @@ async function checkViewport(browser, width, height, label) {
           bottom: mapBox.y + mapBox.height,
         };
         if (overlaps(a, b)) {
-          // Allow edge contact of < 2px
           const overlapH = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
           const overlapW = Math.min(a.right, b.right) - Math.max(a.left, b.left);
           if (overlapH > 2 && overlapW > 2) {
@@ -82,7 +91,6 @@ async function checkViewport(browser, width, height, label) {
       }
     }
 
-    // Sticky call bar (portrait) must not cover chapter text
     if (height >= width) {
       const bar = page.locator('[aria-label="Quick actions"]');
       if ((await bar.count()) > 0 && (await bar.isVisible())) {
@@ -101,26 +109,46 @@ async function checkViewport(browser, width, height, label) {
             bottom: barBox.y + barBox.height,
           };
           if (overlaps(a, b)) {
-            failures.push(
-              `${label} chapter ${i}: covered by sticky Call bar`,
-            );
+            failures.push(`${label} chapter ${i}: covered by sticky Call bar`);
           }
         }
       }
     }
 
-    // In landscape compact mode, each chapter has its own mini highlight map —
-    // heading still must be readable (not zero-size / opacity 0)
     const opacity = await heading.evaluate(
       (el) => getComputedStyle(el).opacity,
     );
     if (Number(opacity) < 0.3) {
-      failures.push(`${label} chapter ${i}: heading too faint (opacity ${opacity})`);
+      failures.push(
+        `${label} chapter ${i}: heading too faint (opacity ${opacity})`,
+      );
     }
   }
 
-  // Portrait: map sticky frame max-height ≤ 45svh (+ small tolerance)
-  if (height >= width && height >= 600) {
+  // Portrait sticky: once engaged, map top Y must stay constant.
+  // Ignore pre-stick samples (top > header+8) when the map hasn't pinned yet.
+  if (portraitSticky && mapTops.length >= 2) {
+    const stuck = mapTops.filter((y) => y <= 80);
+    if (stuck.length >= 2) {
+      const first = stuck[0];
+      const drift = stuck.filter((y) => Math.abs(y - first) > 2);
+      if (drift.length) {
+        failures.push(
+          `${label}: map top not constant while chapters scroll (tops=${mapTops.join(",")})`,
+        );
+      } else {
+        console.log(
+          `  sticky pin: map top stayed at ${first}px across ${stuck.length} stuck samples`,
+        );
+      }
+    } else {
+      failures.push(
+        `${label}: sticky never engaged (tops=${mapTops.join(",")})`,
+      );
+    }
+  }
+
+  if (portraitSticky) {
     const mapFrame = page.locator("[data-map-frame]").first();
     if ((await mapFrame.count()) > 0) {
       const box = await mapFrame.boundingBox();

@@ -4,24 +4,26 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 43123",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start -p 43123",
     "lint": "eslint",
     "test:inquiry": "node scripts/test-inquiry.mjs",
+    "test:inquiry-unit": "npx --yes tsx scripts/test-inquiry-unit.mjs",
     "test:map": "node scripts/map-coverage.mjs",
+    "test:planner": "node scripts/test-planner-persist.mjs",
+    "test": "npm run test:inquiry-unit && npm run test:inquiry && npm run test:map && npm run test:planner",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
     "clsx": "^2.1.1",
     "gsap": "^3.15.1",
-    "lucide-react": "^1.81.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

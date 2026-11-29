@@ -31,19 +31,17 @@ export function Footer() {
 
         <div className="mt-12 border-t border-garden pt-8">
           <p className="font-label text-gold-light">Photo credits</p>
-          <ul className="mt-4 space-y-2 text-[13px] leading-relaxed">
+          <ul className="mt-4 space-y-1 text-[13px] leading-relaxed">
             {unique.map((c) => (
               <li key={`${c.place}-${c.credit}`}>
-                {c.place} —{" "}
                 <a
                   href={c.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="link-underline text-mist"
+                  className="link-underline inline-flex min-h-11 items-center py-1 text-mist"
                 >
-                  {c.credit}
-                </a>{" "}
-                · {c.license}
+                  {c.place} — {c.credit} · {c.license}
+                </a>
               </li>
             ))}
           </ul>

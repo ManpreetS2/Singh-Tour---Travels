@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Wordmark } from "@/components/Wordmark";
 import { callUrl } from "@/lib/business";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,8 @@ export function Header() {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const navId = useId();
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -35,6 +37,27 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  const closeMenu = () => {
+    setOpen(false);
+    menuBtnRef.current?.focus();
+  };
+
   return (
     <header
       className={cn(
@@ -49,7 +72,7 @@ export function Header() {
           scrolled && "border-b border-hairline",
         )}
       >
-        <a href="#main" className="min-h-11 min-w-11 inline-flex items-center">
+        <a href="#main" className="inline-flex min-h-11 min-w-11 items-center">
           <Wordmark compact />
         </a>
 
@@ -58,14 +81,14 @@ export function Header() {
             <a
               key={item.href}
               href={item.href}
-              className="link-underline font-label text-gold-deep min-h-11 inline-flex items-center"
+              className="link-underline font-label inline-flex min-h-11 items-center text-gold-deep"
             >
               {item.label}
             </a>
           ))}
           <a
             href={callUrl()}
-            className="btn-press btn-forest inline-flex min-h-11 items-center rounded-sm bg-forest px-5 text-[15px] font-medium text-ivory"
+            className="btn-press btn-forest inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm bg-forest px-5 text-[15px] font-medium text-ivory"
           >
             Call
           </a>
@@ -79,10 +102,11 @@ export function Header() {
             Call
           </a>
           <button
+            ref={menuBtnRef}
             type="button"
             className="btn-press inline-flex min-h-11 min-w-11 items-center justify-center border border-stone/40 text-forest"
             aria-expanded={open}
-            aria-controls="mobile-nav"
+            aria-controls={navId}
             onClick={() => setOpen((v) => !v)}
           >
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
@@ -111,23 +135,31 @@ export function Header() {
       </div>
 
       {open && (
-        <div
-          id="mobile-nav"
-          className="border-b border-hairline bg-ivory px-4 pb-6 pt-2 md:hidden"
-        >
-          <nav className="flex flex-col gap-1" aria-label="Mobile">
-            {nav.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="font-display min-h-11 inline-flex items-center text-[22px] text-forest"
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </div>
+        <>
+          <button
+            type="button"
+            className="fixed inset-0 top-[var(--header-h)] z-40 bg-charcoal/40 md:hidden"
+            aria-label="Close menu"
+            onClick={closeMenu}
+          />
+          <div
+            id={navId}
+            className="relative z-50 border-b border-hairline bg-ivory px-4 pb-6 pt-2 md:hidden"
+          >
+            <nav className="flex flex-col gap-1" aria-label="Mobile">
+              {nav.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="font-display inline-flex min-h-11 items-center text-[22px] text-forest"
+                  onClick={closeMenu}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+        </>
       )}
 
       {scrolled && (

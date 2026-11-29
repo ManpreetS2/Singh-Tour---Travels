@@ -1,29 +1,58 @@
 import { business } from "@/lib/business";
 
+export type TripType =
+  | "outstation"
+  | "local"
+  | "airport"
+  | "pilgrimage"
+  | "other";
+
+export type VehiclePreference =
+  | ""
+  | "sedan"
+  | "suv"
+  | "tempo-traveller"
+  | "no-preference";
+
 export type InquiryPayload = {
   name: string;
   phone: string;
+  email: string;
+  pickup: string;
   destination: string;
   startDate: string;
   endDate: string;
   travellers: string;
+  tripType: string;
+  vehiclePreference: string;
   message: string;
   company?: string;
 };
 
-export type InquiryFieldErrors = Partial<
-  Record<keyof InquiryPayload, string>
->;
+export type InquiryFieldErrors = Partial<Record<keyof InquiryPayload, string>>;
 
 const MAX = {
   name: 80,
   phone: 24,
-  destination: 120,
+  email: 120,
+  pickup: 120,
+  destination: 200,
   startDate: 32,
   endDate: 32,
   travellers: 8,
+  tripType: 40,
+  vehiclePreference: 40,
   message: 1000,
 } as const;
+
+/** India mobile: optional +91, then 10 digits starting 6–9. */
+export function isValidIndiaPhone(raw: string): boolean {
+  const digits = raw.replace(/[\s\-()]/g, "");
+  if (/^\+91[6-9]\d{9}$/.test(digits)) return true;
+  if (/^91[6-9]\d{9}$/.test(digits)) return true;
+  if (/^[6-9]\d{9}$/.test(digits)) return true;
+  return false;
+}
 
 export function sanitizeText(value: unknown, max: number): string {
   if (typeof value !== "string") return "";
@@ -55,10 +84,17 @@ export function parseInquiryBody(raw: unknown): {
   const data: InquiryPayload = {
     name: sanitizeText(body.name, MAX.name),
     phone: sanitizeText(body.phone, MAX.phone),
+    email: sanitizeText(body.email, MAX.email),
+    pickup: sanitizeText(body.pickup, MAX.pickup) || "Delhi",
     destination: sanitizeText(body.destination, MAX.destination),
     startDate: sanitizeText(body.startDate, MAX.startDate),
     endDate: sanitizeText(body.endDate, MAX.endDate),
     travellers: sanitizeText(body.travellers, MAX.travellers),
+    tripType: sanitizeText(body.tripType, MAX.tripType),
+    vehiclePreference: sanitizeText(
+      body.vehiclePreference,
+      MAX.vehiclePreference,
+    ),
     message: sanitizeMultiline(body.message, MAX.message),
     company: sanitizeText(body.company, 80),
   };
@@ -68,11 +104,15 @@ export function parseInquiryBody(raw: unknown): {
   if (!data.name || data.name.length < 2) {
     errors.name = "Please enter your name.";
   }
-  if (!data.phone || !/^[\d+\-\s()]{7,24}$/.test(data.phone)) {
-    errors.phone = "Please enter a valid phone number.";
+  if (!data.phone || !isValidIndiaPhone(data.phone)) {
+    errors.phone =
+      "Please enter a valid Indian mobile number (10 digits, starting 6–9).";
+  }
+  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+    errors.email = "Please enter a valid email, or leave it blank.";
   }
   if (!data.destination) {
-    errors.destination = "Please enter a destination.";
+    errors.destination = "Please choose at least one destination.";
   }
   if (data.travellers && !/^\d{1,2}$/.test(data.travellers)) {
     errors.travellers = "Travellers should be a number.";
@@ -103,6 +143,10 @@ export function formatDateDdMmYyyy(iso: string): string {
   return `${d}/${m}/${y}`;
 }
 
+export function peopleLabel(count: number): string {
+  return count === 1 ? "1 person" : `${count} people`;
+}
+
 export function formatInquiryMessage(data: InquiryPayload): string {
   const start = formatDateEnIN(data.startDate);
   const end = data.endDate ? formatDateEnIN(data.endDate) : "";
@@ -111,11 +155,16 @@ export function formatInquiryMessage(data: InquiryPayload): string {
     `Enquiry — ${business.name}`,
     `Name: ${data.name}`,
     `Phone: ${data.phone}`,
-    `From: Delhi`,
+    data.email ? `Email: ${data.email}` : "",
+    `Pickup: ${data.pickup || "Delhi"}`,
     `To: ${data.destination}`,
     `When: ${dates || "?"}`,
     `Travellers: ${data.travellers || "?"}`,
-  ];
+    data.tripType ? `Trip type: ${data.tripType}` : "",
+    data.vehiclePreference
+      ? `Vehicle preference: ${data.vehiclePreference}`
+      : "",
+  ].filter(Boolean);
   if (data.message) lines.push(`Note: ${data.message}`);
   return lines.join("\n");
 }
@@ -131,9 +180,15 @@ export function formatTelegramHtml(data: InquiryPayload): string {
     `<b>New enquiry — ${esc(business.name)}</b>`,
     `<b>Name:</b> ${esc(data.name)}`,
     `<b>Phone:</b> ${esc(data.phone)}`,
+    data.email ? `<b>Email:</b> ${esc(data.email)}` : "",
+    `<b>Pickup:</b> ${esc(data.pickup || "Delhi")}`,
     `<b>Destination:</b> ${esc(data.destination)}`,
     `<b>Dates:</b> ${esc(formatDateEnIN(data.startDate))}${data.endDate ? ` → ${esc(formatDateEnIN(data.endDate))}` : ""}`,
     `<b>Travellers:</b> ${esc(data.travellers || "?")}`,
+    data.tripType ? `<b>Trip type:</b> ${esc(data.tripType)}` : "",
+    data.vehiclePreference
+      ? `<b>Vehicle preference:</b> ${esc(data.vehiclePreference)}`
+      : "",
     data.message ? `<b>Note:</b> ${esc(data.message)}` : "",
   ]
     .filter(Boolean)

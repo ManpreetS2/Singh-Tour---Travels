@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isTelegramDeliveryEnabled } from "@/lib/config";
 import {
   formatTelegramHtml,
   parseInquiryBody,
@@ -8,16 +9,22 @@ import { rateLimit } from "@/lib/rate-limit";
 
 type TelegramResult =
   | { sent: true }
-  | { sent: false; reason: "demo" | "telegram_error" | "network" };
+  | {
+      sent: false;
+      reason: "not_configured" | "telegram_error" | "network";
+    };
 
+/**
+ * Real delivery only when TELEGRAM_ENABLED=true AND credentials are set.
+ * Otherwise return not_configured — client must show DEMO / Call+SMS.
+ */
 async function sendTelegram(data: InquiryPayload): Promise<TelegramResult> {
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
-
-  if (!token || !chatId) {
-    return { sent: false, reason: "demo" };
+  if (!isTelegramDeliveryEnabled()) {
+    return { sent: false, reason: "not_configured" };
   }
 
+  const token = process.env.TELEGRAM_BOT_TOKEN!.trim();
+  const chatId = process.env.TELEGRAM_CHAT_ID!.trim();
   const url = `https://api.telegram.org/bot${token}/sendMessage`;
 
   try {
@@ -33,7 +40,6 @@ async function sendTelegram(data: InquiryPayload): Promise<TelegramResult> {
     });
 
     if (!res.ok) {
-      // Do not leak Telegram error bodies to the client
       console.error("Telegram sendMessage failed", res.status);
       return { sent: false, reason: "telegram_error" };
     }
@@ -51,6 +57,22 @@ function clientKey(req: NextRequest): string {
   return `inquiry:${ip}`;
 }
 
+function echoInquiry(data: InquiryPayload) {
+  return {
+    name: data.name,
+    phone: data.phone,
+    email: data.email,
+    pickup: data.pickup,
+    destination: data.destination,
+    startDate: data.startDate,
+    endDate: data.endDate,
+    travellers: data.travellers,
+    tripType: data.tripType,
+    vehiclePreference: data.vehiclePreference,
+    message: data.message,
+  };
+}
+
 export async function POST(req: NextRequest) {
   const limited = rateLimit(clientKey(req));
   if (!limited.ok) {
@@ -59,6 +81,7 @@ export async function POST(req: NextRequest) {
         ok: false,
         error: "Too many enquiries. Please wait a minute and try again.",
         fallback: true,
+        mode: "demo",
       },
       {
         status: 429,
@@ -72,7 +95,7 @@ export async function POST(req: NextRequest) {
     raw = await req.json();
   } catch {
     return NextResponse.json(
-      { ok: false, error: "Invalid request body.", fallback: true },
+      { ok: false, error: "Invalid request body.", fallback: true, mode: "demo" },
       { status: 400 },
     );
   }
@@ -81,12 +104,18 @@ export async function POST(req: NextRequest) {
 
   // Honeypot: pretend success so bots get nothing useful
   if (data.company) {
-    return NextResponse.json({ ok: true, delivered: "honeypot" });
+    return NextResponse.json({ ok: true, delivered: "honeypot", mode: "demo" });
   }
 
   if (Object.keys(errors).length > 0) {
     return NextResponse.json(
-      { ok: false, error: "Please check the form fields.", errors, fallback: false },
+      {
+        ok: false,
+        error: "Please check the form fields.",
+        errors,
+        fallback: false,
+        mode: isTelegramDeliveryEnabled() ? "live" : "demo",
+      },
       { status: 400 },
     );
   }
@@ -94,22 +123,16 @@ export async function POST(req: NextRequest) {
   const telegram = await sendTelegram(data);
 
   if (telegram.sent) {
-    return NextResponse.json({ ok: true, delivered: "telegram" });
+    // Confirmed 2xx from a configured, gated channel only
+    return NextResponse.json({ ok: true, delivered: "sent", mode: "live" });
   }
 
-  // Demo mode or Telegram failure — client shows WhatsApp / SMS fallback
+  // Demo / failure — never claim delivery to the business
   return NextResponse.json({
     ok: true,
     delivered: "fallback",
     reason: telegram.reason,
-    inquiry: {
-      name: data.name,
-      phone: data.phone,
-      destination: data.destination,
-      startDate: data.startDate,
-      endDate: data.endDate,
-      travellers: data.travellers,
-      message: data.message,
-    },
+    mode: "demo",
+    inquiry: echoInquiry(data),
   });
 }

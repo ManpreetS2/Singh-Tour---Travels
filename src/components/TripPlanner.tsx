@@ -1,15 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { business, callUrl, whatsappUrl } from "@/lib/business";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { callUrl, smsUrl, whatsappUrl } from "@/lib/business";
 import { config } from "@/lib/config";
 import {
   getPlace,
   plannerPlaces,
   regions,
 } from "@/lib/destinations";
-import { formatDateDdMmYyyy } from "@/lib/inquiry";
+import {
+  formatDateDdMmYyyy,
+  formatInquiryMessage,
+  peopleLabel,
+  type InquiryPayload,
+} from "@/lib/inquiry";
+import { usePlanner } from "@/lib/planner-store";
+import { useDialog } from "@/hooks/useDialog";
 import { cn } from "@/lib/utils";
 
 const MONTHS = [
@@ -27,71 +34,199 @@ const MONTHS = [
   "December",
 ] as const;
 
+const TRIP_TYPES = [
+  { id: "outstation", label: "Outstation" },
+  { id: "local", label: "Local / city" },
+  { id: "airport", label: "Airport transfer" },
+  { id: "pilgrimage", label: "Pilgrimage" },
+  { id: "other", label: "Other" },
+] as const;
+
+const VEHICLES = [
+  { id: "", label: "No preference" },
+  { id: "sedan", label: "Sedan (preference)" },
+  { id: "suv", label: "SUV (preference)" },
+  { id: "tempo-traveller", label: "Tempo traveller (preference)" },
+] as const;
+
 const PLACE_PLACEHOLDER = "a few places you choose";
 
-type Sheet = "places" | "month" | "note" | null;
+type Sheet = "places" | "month" | "details" | "note";
 
-export function TripPlanner({
-  seedPlaces = [],
-}: {
-  seedPlaces?: string[];
-}) {
-  const [placeIds, setPlaceIds] = useState<string[]>(() => seedPlaces);
-  const [month, setMonth] = useState<string>("December");
-  const [exactDate, setExactDate] = useState("");
-  const [people, setPeople] = useState(4);
-  const [note, setNote] = useState("");
-  const [sheet, setSheet] = useState<Sheet>(null);
+type SubmitState =
+  | { status: "idle" }
+  | { status: "sending" }
+  | { status: "sent" }
+  | { status: "not_configured" }
+  | { status: "failed"; message: string }
+  | { status: "validation"; message: string };
 
-  const selectedPlaces = placeIds
+/** Concept demo year — avoid `new Date()` during prerender. */
+const DEMO_YEAR = 2026;
+
+function monthToIsoHint(month: string, year = DEMO_YEAR): string {
+  const idx = MONTHS.indexOf(month as (typeof MONTHS)[number]);
+  if (idx < 0) return "";
+  const m = String(idx + 1).padStart(2, "0");
+  return `${year}-${m}-01`;
+}
+
+export function TripPlanner() {
+  const { state, setField, togglePlace, removePlace } = usePlanner();
+  const [sheetRef, sheetDialog] = useDialog();
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [submit, setSubmit] = useState<SubmitState>({ status: "idle" });
+  const [honeypot, setHoneypot] = useState("");
+  const lastTrigger = useRef<HTMLElement | null>(null);
+
+  const selectedPlaces = state.placeIds
     .map((id) => getPlace(id))
     .filter(Boolean) as NonNullable<ReturnType<typeof getPlace>>[];
 
   const placeNames = selectedPlaces.map((p) => p.name);
+  const destinationKey = placeNames.join(", ");
+  const whenLabel = state.exactDate
+    ? formatDateDdMmYyyy(state.exactDate)
+    : state.month;
 
-  const whenLabel = exactDate ? formatDateDdMmYyyy(exactDate) : month;
+  const startDate =
+    state.exactDate || monthToIsoHint(state.month) || "";
 
-  const destinationPhrase = placeNames.length
-    ? placeNames.join(", ")
-    : PLACE_PLACEHOLDER;
+  const payload: InquiryPayload = {
+    name: state.name,
+    phone: state.phone,
+    email: state.email,
+    pickup: state.pickup || "Delhi",
+    destination: destinationKey,
+    startDate,
+    endDate: state.endDate,
+    travellers: String(state.people),
+    tripType: state.tripType,
+    vehiclePreference: state.vehiclePreference,
+    message: state.note,
+    company: honeypot,
+  };
 
-  const sentence = `I'd like to travel from Delhi to ${destinationPhrase}, around ${whenLabel}, with ${people} people.${
-    note ? ` Note: ${note}` : ""
-  }`;
+  const summaryText = formatInquiryMessage({
+    ...payload,
+    destination: placeNames.length
+      ? placeNames.join(", ")
+      : PLACE_PLACEHOLDER,
+  });
 
-  const message = [`Enquiry — ${business.name}`, sentence].join("\n");
-  const wa = config.whatsappEnabled ? whatsappUrl(message) : null;
+  const wa = config.whatsappEnabled ? whatsappUrl(summaryText) : null;
+  const sms = smsUrl(summaryText);
 
-  const placeLabel =
-    placeNames.length > 0
-      ? `Choose places, currently ${placeNames.join(", ")}`
-      : "Choose places";
+  const openSheet = (kind: Sheet, trigger: HTMLElement | null) => {
+    lastTrigger.current = trigger;
+    setSheet(kind);
+  };
+
+  const closeSheet = useCallback(() => {
+    sheetDialog.close();
+    setSheet(null);
+  }, [sheetDialog]);
+
+  // Open after React commits sheet content into the dialog
+  useEffect(() => {
+    if (sheet) sheetDialog.open(lastTrigger.current);
+  }, [sheet, sheetDialog]);
+
+  const onSubmit = async () => {
+    setSubmit({ status: "sending" });
+    try {
+      const res = await fetch("/api/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        delivered?: string;
+        reason?: string;
+        error?: string;
+        errors?: Record<string, string>;
+      };
+
+      if (!res.ok || json.ok === false) {
+        const firstErr = json.errors
+          ? Object.values(json.errors)[0]
+          : json.error;
+        setSubmit({
+          status: "validation",
+          message: firstErr || "Please check the enquiry details.",
+        });
+        return;
+      }
+
+      if (json.delivered === "sent" || json.delivered === "telegram") {
+        setSubmit({ status: "sent" });
+        return;
+      }
+
+      if (
+        json.delivered === "fallback" &&
+        (json.reason === "not_configured" || json.reason === "demo")
+      ) {
+        setSubmit({ status: "not_configured" });
+        return;
+      }
+
+      if (json.delivered === "fallback") {
+        setSubmit({
+          status: "failed",
+          message:
+            "We couldn't deliver the enquiry automatically. Please Call or SMS us with the summary.",
+        });
+        return;
+      }
+
+      if (json.delivered === "honeypot") {
+        setSubmit({ status: "sent" });
+        return;
+      }
+
+      setSubmit({
+        status: "failed",
+        message: "Something went wrong. Please Call or SMS us.",
+      });
+    } catch {
+      setSubmit({
+        status: "failed",
+        message: "Network error. Please Call or SMS us with the summary.",
+      });
+    }
+  };
+
+  // Expose addPlace for gallery via store — already on context
 
   return (
     <section
       id="plan"
       className="bg-sand px-4 py-20 md:px-8 md:py-28"
       aria-labelledby="plan-heading"
+      data-planner
     >
       <div className="mx-auto max-w-3xl">
         <p className="font-label">Trip planner</p>
         <h2
           id="plan-heading"
-          className="font-display mt-3 text-[clamp(1.85rem,4vw,3rem)] font-[350] leading-tight text-forest"
+          className="font-display mt-3 text-[clamp(1.85rem,4vw,3rem)] font-normal leading-tight text-forest"
         >
           Compose your journey
         </h2>
         <p className="mt-3 max-w-[42ch] text-stone">
-          No prices online. Choose places and a month; we call you back.
+          No prices online. Choose places and dates, leave your name and phone,
+          then send the enquiry.
         </p>
 
         <p
-          className="font-display mt-10 text-[22px] font-[350] leading-relaxed text-charcoal md:text-[28px]"
+          className="font-display mt-10 text-[22px] font-normal leading-relaxed text-charcoal md:text-[28px]"
           aria-live="polite"
         >
-          I&apos;d like to travel{" "}
+          I&apos;d like to travel from{" "}
           <span className="underline decoration-forest/40 underline-offset-4">
-            from Delhi
+            {state.pickup || "Delhi"}
           </span>{" "}
           to{" "}
           <button
@@ -101,8 +236,7 @@ export function TripPlanner({
               placeNames.length ? "text-forest" : "text-stone italic",
             )}
             aria-haspopup="dialog"
-            aria-label={placeLabel}
-            onClick={() => setSheet("places")}
+            onClick={(e) => openSheet("places", e.currentTarget)}
           >
             {placeNames.length ? placeNames.join(", ") : PLACE_PLACEHOLDER}
           </button>
@@ -111,8 +245,7 @@ export function TripPlanner({
             type="button"
             className="btn-press min-h-11 underline decoration-forest underline-offset-4 text-forest"
             aria-haspopup="dialog"
-            aria-label={`Choose month, currently ${whenLabel}`}
-            onClick={() => setSheet("month")}
+            onClick={(e) => openSheet("month", e.currentTarget)}
           >
             {whenLabel}
           </button>
@@ -122,42 +255,44 @@ export function TripPlanner({
               type="button"
               className="btn-press inline-flex min-h-12 min-w-12 items-center justify-center border border-forest/30 text-forest"
               aria-label="Fewer people"
-              onClick={() => setPeople((n) => Math.max(1, n - 1))}
+              onClick={() =>
+                setField("people", Math.max(1, state.people - 1))
+              }
             >
               −
             </button>
-            <span className="min-w-[2ch] text-center tabular-nums">{people}</span>
+            <span className="min-w-[4ch] text-center tabular-nums">
+              {peopleLabel(state.people)}
+            </span>
             <button
               type="button"
               className="btn-press inline-flex min-h-12 min-w-12 items-center justify-center border border-forest/30 text-forest"
               aria-label="More people"
-              onClick={() => setPeople((n) => Math.min(40, n + 1))}
+              onClick={() =>
+                setField("people", Math.min(40, state.people + 1))
+              }
             >
               ＋
             </button>
-            <span>people</span>
           </span>
           .{" "}
           <button
             type="button"
             className="btn-press min-h-11 text-[17px] text-stone underline decoration-hairline underline-offset-4"
             aria-haspopup="dialog"
-            onClick={() => setSheet("note")}
+            onClick={(e) => openSheet("note", e.currentTarget)}
           >
-            {note ? "Edit note" : "Add a note"}
+            {state.note ? "Edit note" : "Add a note"}
           </button>
         </p>
 
-        {/* Selected place chips with thumbnails */}
         <div className="mt-6 flex flex-wrap gap-2">
           {selectedPlaces.map((place) => (
             <button
               key={place.id}
               type="button"
               className="btn-press inline-flex min-h-11 items-center gap-2 rounded-sm bg-forest py-1 pl-1 pr-3 text-ivory"
-              onClick={() =>
-                setPlaceIds((prev) => prev.filter((id) => id !== place.id))
-              }
+              onClick={() => removePlace(place.id)}
               aria-label={`Remove ${place.name}`}
             >
               <span className="relative h-9 w-9 overflow-hidden rounded-[2px]">
@@ -178,15 +313,104 @@ export function TripPlanner({
           <button
             type="button"
             className="btn-press inline-flex min-h-11 items-center gap-2 rounded-sm border border-forest/30 px-3 text-forest"
-            onClick={() => setSheet("places")}
+            onClick={(e) => openSheet("places", e.currentTarget)}
           >
             <span aria-hidden>＋</span> Add places
           </button>
         </div>
 
-        {/* Summary card — no stray map artwork */}
+        {/* Contact + preferences */}
+        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          <label className="block text-[14px] text-stone">
+            Your name *
+            <input
+              type="text"
+              name="name"
+              autoComplete="name"
+              required
+              value={state.name}
+              onChange={(e) => setField("name", e.target.value)}
+              className="mt-1 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
+            />
+          </label>
+          <label className="block text-[14px] text-stone">
+            Mobile (India) *
+            <input
+              type="tel"
+              name="phone"
+              autoComplete="tel"
+              inputMode="tel"
+              required
+              placeholder="98XXXXXXXX"
+              value={state.phone}
+              onChange={(e) => setField("phone", e.target.value)}
+              className="mt-1 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
+            />
+          </label>
+          <label className="block text-[14px] text-stone sm:col-span-2">
+            Email (optional)
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              value={state.email}
+              onChange={(e) => setField("email", e.target.value)}
+              className="mt-1 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
+            />
+          </label>
+          <fieldset className="sm:col-span-2">
+            <legend className="text-[14px] text-stone">Trip type</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {TRIP_TYPES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={cn(
+                    "btn-press min-h-11 rounded-sm px-3 text-[14px]",
+                    state.tripType === t.id
+                      ? "bg-forest text-ivory"
+                      : "bg-ivory text-charcoal border border-hairline",
+                  )}
+                  aria-pressed={state.tripType === t.id}
+                  onClick={() => setField("tripType", t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <label className="block text-[14px] text-stone sm:col-span-2">
+            Vehicle preference (optional — not a confirmed fleet)
+            <select
+              className="mt-1 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
+              value={state.vehiclePreference}
+              onChange={(e) => setField("vehiclePreference", e.target.value)}
+            >
+              {VEHICLES.map((v) => (
+                <option key={v.id || "none"} value={v.id}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        {/* Honeypot */}
+        <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
+          <label>
+            Company
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+            />
+          </label>
+        </div>
+
+        {/* Summary + submit */}
         <div className="relative mt-12 border border-hairline bg-ivory p-6 md:p-8">
-          {/* Gold charbagh corner marks */}
           <span
             aria-hidden
             className="pointer-events-none absolute left-0 top-0 h-4 w-4 border-l-[1.5px] border-t-[1.5px] border-gold"
@@ -196,39 +420,63 @@ export function TripPlanner({
             className="pointer-events-none absolute bottom-0 right-0 h-4 w-4 border-b-[1.5px] border-r-[1.5px] border-gold"
           />
           <p className="font-label">Your enquiry</p>
-          <p className="mt-3 text-[16px] leading-relaxed text-charcoal">
-            {sentence}
-          </p>
-          {selectedPlaces.length > 0 && (
-            <ul className="mt-5 flex flex-wrap gap-3" aria-label="Stops">
-              {selectedPlaces.map((place) => (
-                <li
-                  key={place.id}
-                  className="flex items-center gap-2 text-[14px] text-stone"
-                >
-                  <span className="relative h-10 w-10 overflow-hidden">
-                    <Image
-                      src={place.image}
-                      alt=""
-                      fill
-                      sizes="40px"
-                      className="object-cover"
-                    />
-                  </span>
-                  {place.name}
-                </li>
-              ))}
-            </ul>
+          <pre className="mt-3 whitespace-pre-wrap font-sans text-[15px] leading-relaxed text-charcoal">
+            {summaryText}
+          </pre>
+          <p className="mt-4 text-[14px] text-stone">No prices online.</p>
+
+          {submit.status === "sent" && (
+            <p className="mt-4 text-[15px] text-forest" role="status">
+              {state.phone
+                ? `Sent to Singh Tour & Travels. We'll call you back on ${state.phone}.`
+                : "Sent to Singh Tour & Travels."}
+            </p>
           )}
-          <p className="mt-4 text-[14px] text-stone">
-            No prices online. We call you back to confirm.
-          </p>
+          {submit.status === "not_configured" && (
+            <div className="mt-4 space-y-2" role="status">
+              <p className="text-[15px] font-medium text-charcoal">
+                Demo mode — not sent to the business.
+              </p>
+              <p className="text-[14px] text-stone">
+                Online delivery isn&apos;t configured on this preview. Use Call
+                or SMS with the summary below to reach us for real.
+              </p>
+            </div>
+          )}
+          {submit.status === "failed" && (
+            <div className="mt-4 space-y-2" role="alert">
+              <p className="text-[15px] font-medium text-charcoal">
+                Not delivered online.
+              </p>
+              <p className="text-[14px] text-stone">{submit.message}</p>
+            </div>
+          )}
+          {submit.status === "validation" && (
+            <p className="mt-4 text-[15px] text-stone" role="alert">
+              {submit.message}
+            </p>
+          )}
+
           <div className="mt-6 flex flex-wrap gap-3">
+            <button
+              type="button"
+              className="btn-press btn-forest inline-flex min-h-12 items-center rounded-sm bg-forest px-6 text-ivory disabled:opacity-60"
+              disabled={submit.status === "sending"}
+              onClick={onSubmit}
+            >
+              {submit.status === "sending" ? "Sending…" : "Send enquiry"}
+            </button>
             <a
               href={callUrl()}
-              className="btn-press btn-forest inline-flex min-h-12 items-center rounded-sm bg-forest px-6 text-ivory"
+              className="btn-press inline-flex min-h-12 items-center rounded-sm border border-forest px-6 text-forest"
             >
-              Call to confirm
+              Call
+            </a>
+            <a
+              href={sms}
+              className="btn-press inline-flex min-h-12 items-center rounded-sm border border-forest px-6 text-forest"
+            >
+              SMS
             </a>
             {wa && (
               <a
@@ -237,20 +485,23 @@ export function TripPlanner({
                 rel="noopener noreferrer"
                 className="btn-press inline-flex min-h-12 items-center rounded-sm border border-forest px-6 text-forest"
               >
-                Send on WhatsApp
+                WhatsApp
               </a>
             )}
           </div>
         </div>
       </div>
 
-      {sheet && (
-        <dialog
-          open
-          className="fixed inset-x-0 bottom-0 z-[60] m-0 w-full max-w-none rounded-t-md border-0 bg-ivory p-0 shadow-[0_-20px_60px_rgba(30,33,32,0.25)]"
-          onClose={() => setSheet(null)}
-          aria-labelledby="planner-sheet-title"
-        >
+      <dialog
+        ref={sheetRef}
+        className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-md border-0 bg-ivory p-0 shadow-[0_-20px_60px_rgba(30,33,32,0.25)] open:max-h-[85svh]"
+        aria-labelledby="planner-sheet-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          closeSheet();
+        }}
+      >
+        {sheet && (
           <div className="mx-auto max-w-lg px-5 pb-10 pt-3">
             <div className="flex justify-center">
               <span className="h-1 w-10 rounded-full bg-hairline" aria-hidden />
@@ -258,16 +509,17 @@ export function TripPlanner({
             <div className="mt-4 flex items-center justify-between">
               <h3
                 id="planner-sheet-title"
-                className="font-display text-[24px] font-[350] text-forest"
+                className="font-display text-[24px] font-normal text-forest"
               >
                 {sheet === "places" && "Choose places"}
-                {sheet === "month" && "Choose a month"}
+                {sheet === "month" && "Choose dates"}
                 {sheet === "note" && "Add a note"}
+                {sheet === "details" && "Your details"}
               </h3>
               <button
                 type="button"
                 className="btn-press min-h-11 min-w-11 text-forest"
-                onClick={() => setSheet(null)}
+                onClick={closeSheet}
               >
                 Done
               </button>
@@ -282,7 +534,7 @@ export function TripPlanner({
                       {plannerPlaces()
                         .filter((p) => p.regionId === region.id)
                         .map((place) => {
-                          const on = placeIds.includes(place.id);
+                          const on = state.placeIds.includes(place.id);
                           return (
                             <li key={place.id}>
                               <button
@@ -294,13 +546,7 @@ export function TripPlanner({
                                     : "bg-sand text-charcoal",
                                 )}
                                 aria-pressed={on}
-                                onClick={() =>
-                                  setPlaceIds((prev) =>
-                                    on
-                                      ? prev.filter((id) => id !== place.id)
-                                      : [...prev, place.id],
-                                  )
-                                }
+                                onClick={() => togglePlace(place.id)}
                               >
                                 <span className="relative h-12 w-12 shrink-0 overflow-hidden">
                                   <Image
@@ -336,13 +582,13 @@ export function TripPlanner({
                       type="button"
                       className={cn(
                         "btn-press min-h-12 rounded-sm text-[15px]",
-                        month === m && !exactDate
+                        state.month === m && !state.exactDate
                           ? "bg-forest text-ivory"
                           : "bg-sand text-charcoal",
                       )}
                       onClick={() => {
-                        setMonth(m);
-                        setExactDate("");
+                        setField("month", m);
+                        setField("exactDate", "");
                       }}
                     >
                       {m.slice(0, 3)}
@@ -350,20 +596,30 @@ export function TripPlanner({
                   ))}
                 </div>
                 <label className="mt-6 block text-[14px] text-stone">
-                  Exact date (optional, shown as dd/mm/yyyy)
+                  Exact start date (optional, shown as dd/mm/yyyy)
                   <input
                     type="date"
                     lang="en-IN"
                     className="mt-2 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
-                    value={exactDate}
-                    onChange={(e) => setExactDate(e.target.value)}
+                    value={state.exactDate}
+                    onChange={(e) => setField("exactDate", e.target.value)}
                   />
                 </label>
-                {exactDate && (
+                {state.exactDate && (
                   <p className="mt-2 text-[14px] text-forest">
-                    Selected: {formatDateDdMmYyyy(exactDate)}
+                    Selected: {formatDateDdMmYyyy(state.exactDate)}
                   </p>
                 )}
+                <label className="mt-4 block text-[14px] text-stone">
+                  End date (optional)
+                  <input
+                    type="date"
+                    lang="en-IN"
+                    className="mt-2 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
+                    value={state.endDate}
+                    onChange={(e) => setField("endDate", e.target.value)}
+                  />
+                </label>
               </div>
             )}
 
@@ -371,20 +627,17 @@ export function TripPlanner({
               <textarea
                 className="mt-4 min-h-32 w-full border border-hairline bg-ivory p-3 text-charcoal"
                 placeholder="Airport pickup, hotel name, anything we should know…"
-                value={note}
-                onChange={(e) => setNote(e.target.value.slice(0, 500))}
+                value={state.note}
+                onChange={(e) =>
+                  setField("note", e.target.value.slice(0, 500))
+                }
                 maxLength={500}
               />
             )}
           </div>
-          <button
-            type="button"
-            className="fixed inset-0 -z-10 bg-charcoal/40"
-            aria-label="Dismiss"
-            onClick={() => setSheet(null)}
-          />
-        </dialog>
-      )}
+        )}
+      </dialog>
+
     </section>
   );
 }
