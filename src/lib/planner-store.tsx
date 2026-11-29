@@ -13,6 +13,8 @@ const STORAGE_KEY = "stt-planner-v4";
 
 export type PlannerState = {
   placeIds: string[];
+  /** Free-text destination (typed); may combine with listed placeIds. */
+  customDestination: string;
   pickup: string;
   month: string;
   exactDate: string;
@@ -28,6 +30,7 @@ export type PlannerState = {
 
 const defaults: PlannerState = {
   placeIds: [],
+  customDestination: "",
   pickup: "Delhi",
   month: "December",
   exactDate: "",

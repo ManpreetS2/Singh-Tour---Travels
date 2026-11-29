@@ -177,4 +177,20 @@ console.log("PASS startDate cap preserves flexible month label");
 }
 console.log("PASS summary omits empty destination / placeholder");
 
+// Custom free-text destination (not a listed tourist place)
+{
+  const { data, errors } = parseInquiryBody({
+    name: "Asha",
+    phone: "9876543210",
+    destination: "Panipat",
+  });
+  assert(Object.keys(errors).length === 0, "custom dest: no errors");
+  assert(data.destination === "Panipat", "custom dest preserved");
+
+  const msg = formatInquiryMessage(data);
+  assert(msg.includes("To: Panipat"), "summary includes typed destination");
+  assert(!msg.includes("a few places you choose"), "no placeholder");
+}
+console.log("PASS custom free-text destination");
+
 console.log("inquiry-unit: all checks passed");

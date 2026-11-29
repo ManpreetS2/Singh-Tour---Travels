@@ -78,8 +78,16 @@ export function TripPlanner() {
     .filter(Boolean) as NonNullable<ReturnType<typeof getPlace>>[];
 
   const placeNames = selectedPlaces.map((p) => p.name);
-  const hasPlaces = placeNames.length > 0;
-  const destinationKey = placeNames.join(", ");
+  const customDest = state.customDestination.trim();
+  const destinationParts = [
+    ...placeNames,
+    ...(customDest ? [customDest] : []),
+  ];
+  const destinationKey = destinationParts.join(", ");
+  const hasDestination = destinationKey.length > 0;
+  const destinationLabel = hasDestination
+    ? destinationKey
+    : PLACE_PLACEHOLDER;
   const whenLabel = state.exactDate
     ? formatDateDdMmYyyy(state.exactDate)
     : today
@@ -118,8 +126,10 @@ export function TripPlanner() {
   const summaryText = formatInquiryMessage(payload);
 
   const wa =
-    config.whatsappEnabled && hasPlaces ? whatsappUrl(summaryText) : null;
-  const sms = hasPlaces ? smsUrl(summaryText) : null;
+    config.whatsappEnabled && hasDestination
+      ? whatsappUrl(summaryText)
+      : null;
+  const sms = hasDestination ? smsUrl(summaryText) : null;
 
   const openSheet = (kind: Sheet, trigger: HTMLElement | null) => {
     lastTrigger.current = trigger;
@@ -137,10 +147,17 @@ export function TripPlanner() {
   }, [sheet, sheetDialog]);
 
   const onSubmit = async () => {
-    if (!hasPlaces) {
+    if (!hasDestination) {
       setSubmit({
         status: "validation",
-        message: "Please choose at least one place before sending.",
+        message: "Please add a destination — pick a place or type one.",
+      });
+      return;
+    }
+    if (!state.phone.trim()) {
+      setSubmit({
+        status: "validation",
+        message: "Please enter your mobile number so we can call you back.",
       });
       return;
     }
@@ -155,6 +172,7 @@ export function TripPlanner() {
         ok?: boolean;
         delivered?: string;
         reason?: string;
+        mode?: string;
         error?: string;
         errors?: Record<string, string>;
       };
@@ -170,7 +188,11 @@ export function TripPlanner() {
         return;
       }
 
-      if (json.delivered === "sent" || json.delivered === "telegram") {
+      // Live delivery only — never claim "sent" in demo / honeypot / fallback
+      if (
+        json.mode === "live" &&
+        (json.delivered === "sent" || json.delivered === "telegram")
+      ) {
         setSubmit({ status: "sent" });
         return;
       }
@@ -183,17 +205,17 @@ export function TripPlanner() {
         return;
       }
 
+      if (json.delivered === "honeypot" || json.mode === "demo") {
+        setSubmit({ status: "not_configured" });
+        return;
+      }
+
       if (json.delivered === "fallback") {
         setSubmit({
           status: "failed",
           message:
-            "We couldn't deliver the enquiry automatically. Please Call or SMS us with the summary.",
+            "We couldn't reach the online channel. Please Call or SMS us with the summary.",
         });
-        return;
-      }
-
-      if (json.delivered === "honeypot") {
-        setSubmit({ status: "sent" });
         return;
       }
 
@@ -249,12 +271,12 @@ export function TripPlanner() {
             type="button"
             className={cn(
               "btn-press min-h-11 underline decoration-forest underline-offset-4",
-              placeNames.length ? "text-forest" : "text-stone italic",
+              hasDestination ? "text-forest" : "text-stone italic",
             )}
             aria-haspopup="dialog"
             onClick={(e) => openSheet("places", e.currentTarget)}
           >
-            {placeNames.length ? placeNames.join(", ") : PLACE_PLACEHOLDER}
+            {destinationLabel}
           </button>
           , around{" "}
           <button
@@ -326,12 +348,25 @@ export function TripPlanner() {
               </span>
             </button>
           ))}
+          {customDest && (
+            <button
+              type="button"
+              className="btn-press inline-flex min-h-11 items-center gap-2 rounded-sm bg-forest py-1 px-3 text-ivory"
+              onClick={() => setField("customDestination", "")}
+              aria-label={`Remove ${customDest}`}
+            >
+              <span className="text-[14px]">{customDest}</span>
+              <span aria-hidden className="text-mist">
+                ×
+              </span>
+            </button>
+          )}
           <button
             type="button"
             className="btn-press inline-flex min-h-11 items-center gap-2 rounded-sm border border-forest/30 px-3 text-forest"
             onClick={(e) => openSheet("places", e.currentTarget)}
           >
-            <span aria-hidden>＋</span> Add places
+            <span aria-hidden>＋</span> Add destination
           </button>
         </div>
 
@@ -453,17 +488,18 @@ export function TripPlanner() {
             {summaryText}
           </pre>
           <p className="mt-4 text-[14px] text-stone">No prices online.</p>
-          {!hasPlaces && (
+          {!hasDestination && (
             <p className="mt-3 text-[15px] text-stone" role="status">
-              Choose at least one place to send or SMS this enquiry.
+              Add a destination (pick a place or type one) to send or SMS this
+              enquiry.
             </p>
           )}
 
           {submit.status === "sent" && (
             <p className="mt-4 text-[15px] text-forest" role="status">
               {state.phone
-                ? `Sent to Singh Tour & Travels. We'll call you back on ${state.phone}.`
-                : "Sent to Singh Tour & Travels."}
+                ? `Enquiry received. We'll call you back on ${state.phone}.`
+                : "Enquiry received."}
             </p>
           )}
           {submit.status === "not_configured" && (
@@ -480,7 +516,7 @@ export function TripPlanner() {
           {submit.status === "failed" && (
             <div className="mt-4 space-y-2" role="alert">
               <p className="text-[15px] font-medium text-charcoal">
-                Not delivered online.
+                Couldn&apos;t complete online.
               </p>
               <p className="text-[14px] text-stone">{submit.message}</p>
             </div>
@@ -495,7 +531,7 @@ export function TripPlanner() {
             <button
               type="button"
               className="btn-press btn-forest inline-flex min-h-12 items-center rounded-sm bg-forest px-6 text-ivory disabled:opacity-60"
-              disabled={submit.status === "sending" || !hasPlaces}
+              disabled={submit.status === "sending" || !hasDestination}
               onClick={onSubmit}
             >
               {submit.status === "sending" ? "Sending…" : "Send enquiry"}
@@ -518,7 +554,7 @@ export function TripPlanner() {
                 type="button"
                 disabled
                 aria-disabled="true"
-                title="Choose at least one place to SMS this enquiry"
+                title="Add a destination to SMS this enquiry"
                 className="inline-flex min-h-12 items-center rounded-sm border border-forest/40 px-6 text-stone opacity-60"
               >
                 SMS
@@ -557,7 +593,7 @@ export function TripPlanner() {
                 id="planner-sheet-title"
                 className="font-display text-[24px] font-normal text-forest"
               >
-                {sheet === "places" && "Choose places"}
+                {sheet === "places" && "Destination"}
                 {sheet === "month" && "Choose dates"}
                 {sheet === "pickup" && "Pickup location"}
                 {sheet === "note" && "Add a note"}
@@ -573,6 +609,22 @@ export function TripPlanner() {
 
             {sheet === "places" && (
               <div className="mt-4 max-h-[50svh] space-y-6 overflow-y-auto">
+                <label className="block text-[14px] text-stone">
+                  Type a destination
+                  <input
+                    type="text"
+                    className="mt-2 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
+                    placeholder="e.g. Panipat, Chandigarh, your hotel"
+                    value={state.customDestination}
+                    onChange={(e) =>
+                      setField("customDestination", e.target.value)
+                    }
+                    autoFocus
+                  />
+                </label>
+                <p className="text-[13px] text-stone">
+                  Or pick from places people often travel to from Delhi:
+                </p>
                 {regions.map((region) => (
                   <div key={region.id}>
                     <p className="font-label">{region.label}</p>

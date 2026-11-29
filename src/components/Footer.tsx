@@ -51,9 +51,7 @@ export function Footer() {
         </div>
 
         <p className="mt-10 text-[13px] text-mist/80">
-          Concept demo — built as a surprise for {business.name}. Verified facts
-          from the public Google Maps listing; example routes are illustrative
-          until confirmed.
+          Concept demo for {business.name}. Example routes are illustrative.
         </p>
       </div>
     </footer>
