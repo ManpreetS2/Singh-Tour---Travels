@@ -78,6 +78,7 @@ export function Gallery() {
               alt=""
               fill
               sizes="72vw"
+              loading="lazy"
               className="object-cover"
             />
             <span className="absolute inset-x-0 bottom-0 bg-[color-mix(in_srgb,var(--forest-deep)_80%,transparent)] px-3 py-3">
@@ -136,27 +137,18 @@ export function Gallery() {
         <div className="col-span-7">
           <div className="sticky top-[calc(var(--header-h)+24px)]">
             <div className="relative">
-              <div className="relative aspect-[4/5] w-[88%] overflow-hidden">
-                {cards.map((place) => (
-                  <div
-                    key={place.id}
-                    className={cn(
-                      "absolute inset-0 transition-opacity duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]",
-                      activePlaceId === place.id
-                        ? "opacity-100"
-                        : "pointer-events-none opacity-0",
-                    )}
-                    aria-hidden={activePlaceId !== place.id}
-                  >
-                    <Image
-                      src={place.image}
-                      alt={`${place.name}, ${place.region}`}
-                      fill
-                      sizes="50vw"
-                      className="object-cover"
-                    />
-                  </div>
-                ))}
+              <div className="relative aspect-[4/5] w-[88%] overflow-hidden bg-forest/10">
+                {activePlace ? (
+                  <Image
+                    key={activePlace.id}
+                    src={activePlace.image}
+                    alt={`${activePlace.name}, ${activePlace.region}`}
+                    fill
+                    sizes="(min-width: 768px) 44vw, 0px"
+                    loading="lazy"
+                    className="object-cover"
+                  />
+                ) : null}
               </div>
 
               {secondary && secondary.id !== activePlace?.id && (
@@ -167,6 +159,7 @@ export function Gallery() {
                     alt={secondary.name}
                     fill
                     sizes="20vw"
+                    loading="lazy"
                     className="object-cover"
                   />
                 </div>
@@ -218,6 +211,7 @@ export function Gallery() {
                 alt={sheet.name}
                 fill
                 sizes="100vw"
+                loading="lazy"
                 className="object-cover"
               />
             </div>

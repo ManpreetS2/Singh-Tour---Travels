@@ -1,9 +1,40 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { business, callUrl, smsUrl, whatsappUrl } from "@/lib/business";
 import { config } from "@/lib/config";
 
+/**
+ * Portrait phone only (max-md). Hidden while the hero is on screen so Call
+ * isn't tripled with the header + hero CTA, and the photo isn't covered.
+ */
 export function MobileStickyBar() {
+  const [showBar, setShowBar] = useState(false);
+
+  useEffect(() => {
+    const hero = document.getElementById("top");
+    if (!hero) {
+      queueMicrotask(() => {
+        setShowBar(true);
+        document.documentElement.classList.add("sticky-bar-ready");
+      });
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        const inView = e.isIntersecting;
+        setShowBar(!inView);
+        document.documentElement.classList.toggle("sticky-bar-ready", !inView);
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(hero);
+    return () => {
+      io.disconnect();
+      document.documentElement.classList.remove("sticky-bar-ready");
+    };
+  }, []);
+
   const wa = config.whatsappEnabled
     ? whatsappUrl(
         `Hello ${business.name}, I'd like to enquire about a journey from Delhi.`,
@@ -13,9 +44,11 @@ export function MobileStickyBar() {
     `Hello ${business.name}, I'd like to enquire about a journey from Delhi.`,
   );
 
+  if (!showBar) return null;
+
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-forest/15 bg-ivory portrait:block landscape:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-forest/15 bg-ivory md:hidden"
       style={{
         paddingBottom: "env(safe-area-inset-bottom, 0px)",
         height: "calc(var(--bar-h) + env(safe-area-inset-bottom, 0px))",

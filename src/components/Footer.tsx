@@ -40,7 +40,10 @@ export function Footer() {
           {" · "}
           {business.hours}
           {" · "}
-          <a href={`tel:${business.phoneTel}`} className="text-gold-light">
+          <a
+            href={`tel:${business.phoneTel}`}
+            className="text-gold-light underline underline-offset-2"
+          >
             {business.phoneDisplay}
           </a>
         </p>

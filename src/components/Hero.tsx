@@ -27,7 +27,6 @@ const HEADLINE_B = "made yours.";
  * so each viewport downloads the hero image exactly once.
  */
 export function Hero() {
-  // Matching AVIF preloads — media ranges do not overlap
   preload(HERO_FALLBACK, {
     as: "image",
     type: "image/avif",
@@ -97,9 +96,8 @@ export function Hero() {
             srcSet={DESKTOP_WEBP_SRCSET}
             sizes={DESKTOP_SIZES}
           />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            className="hero-img absolute inset-0 h-full w-full object-cover object-[62%_50%] md:object-[50%_45%] lg:object-[50%_40%]"
+            className="hero-img absolute inset-0 h-full w-full object-cover object-[62%_50%] md:object-[55%_52%] lg:object-[58%_58%]"
             src={HERO_FALLBACK}
             width={1280}
             height={800}
@@ -111,10 +109,9 @@ export function Hero() {
         </picture>
       </div>
 
-      {/* Scrim only behind the type band — not a flat darken of the whole frame */}
       <div className="hero-scrim pointer-events-none absolute inset-0" aria-hidden />
 
-      <div className="hero-inner relative z-[2] flex min-h-[100svh] flex-col justify-end px-[max(1.5rem,env(safe-area-inset-left))] pb-[calc(6.5rem+var(--bar-h)+env(safe-area-inset-bottom))] pr-[max(1.5rem,env(safe-area-inset-right))] lg:pb-[4.5rem]">
+      <div className="hero-inner relative z-[2] flex min-h-[100svh] flex-col justify-end px-[max(1.5rem,env(safe-area-inset-left))] pb-10 pt-[calc(var(--header-h)+env(safe-area-inset-top)+0.75rem)] pr-[max(1.5rem,env(safe-area-inset-right))] lg:pb-14">
         <p className="hero-a eyebrow mb-3.5 text-[clamp(0.8125rem,0.79rem+0.1vw,0.875rem)] font-medium tracking-[0.02em] text-gold-light">
           Tilak Nagar, Delhi · {business.hours}
         </p>
@@ -124,12 +121,13 @@ export function Hero() {
           className="font-display text-[clamp(2.5rem,1.9rem+2.6vw,5rem)] font-[380] leading-[1.02] tracking-[0] lg:text-[clamp(2.5rem,0.3rem+5.4vw,5.25rem)] lg:font-[360] lg:tracking-[0.005em]"
           style={{ fontStretch: "106%" }}
         >
-          <span className="hero-line block overflow-clip pb-[0.06em] lg:inline lg:overflow-visible lg:pb-0">
+          {/* Mobile/tablet: visible at first paint (no clip). Desktop: word rise. */}
+          <span className="hero-line block pb-[0.06em] lg:inline lg:overflow-clip lg:pb-[0.06em]">
             <span className="hero-line-inner inline-block lg:[font-stretch:118%]">
               {HEADLINE_A}
             </span>
           </span>{" "}
-          <span className="hero-line block overflow-clip pb-[0.06em] lg:inline lg:overflow-visible lg:pb-0">
+          <span className="hero-line block pb-[0.06em] lg:inline lg:overflow-clip lg:pb-[0.06em]">
             <span className="hero-line-inner hero-line-inner-2 inline-block lg:[font-stretch:118%]">
               {HEADLINE_B}
             </span>
@@ -142,19 +140,23 @@ export function Hero() {
             hours.
           </p>
 
-          <div className="hero-a ctas mt-6 flex flex-wrap gap-3 lg:col-span-5 lg:mt-0 lg:justify-center">
+          <div className="hero-a ctas mt-6 flex flex-col gap-3 min-[430px]:flex-row min-[430px]:flex-wrap lg:col-span-5 lg:mt-0 lg:justify-center">
             <a
               href="#plan"
-              className="btn-press inline-flex min-h-[52px] flex-1 items-center justify-center rounded-full bg-ivory px-[22px] text-[16px] font-medium text-forest lg:flex-none"
+              className="btn-press inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-ivory px-[22px] text-[16px] font-medium text-forest min-[430px]:w-auto lg:flex-none"
             >
               Plan your journey
             </a>
             <a
               href={callUrl()}
-              className="btn-press inline-flex min-h-[52px] flex-1 items-center justify-center gap-2.5 rounded-full border-[1.5px] border-ivory/70 px-[22px] text-[16px] font-medium text-ivory lg:flex-none"
+              className="btn-press inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full border-[1.5px] border-ivory/70 px-[22px] text-[16px] font-medium text-ivory min-[430px]:w-auto lg:flex-none"
+              aria-label={`Call ${business.phoneDisplay}`}
             >
               <PhoneIcon />
-              <span>Call {business.phoneDisplay}</span>
+              <span className="min-[430px]:hidden">Call us</span>
+              <span className="hidden min-[430px]:inline">
+                Call {business.phoneDisplay}
+              </span>
             </a>
           </div>
 
@@ -164,7 +166,7 @@ export function Hero() {
               rel="noopener noreferrer"
               target="_blank"
               className="inline-flex min-h-11 items-center gap-3 rounded-[10px] text-ivory"
-              aria-label={`Rated ${business.rating} out of 5 on Google, from ${business.reviewCount} reviews`}
+              aria-label={`${business.rating} out of 5, ${business.reviewCount} reviews on Google`}
             >
               <span
                 className="font-display text-[40px] leading-none tracking-[-0.01em]"
@@ -180,24 +182,25 @@ export function Hero() {
               </span>
             </a>
           </div>
+
+          {/* Demo + credit on the band rule — off the photo */}
+          <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ivory/90 lg:col-span-12 lg:mt-6">
+            <span className="demo-pill inline-flex items-center rounded-full border border-ivory/45 px-2.5 py-1.5 text-[12px] font-medium text-ivory">
+              Concept demo
+            </span>
+            <a
+              href="#credits"
+              className="inline-flex min-h-11 items-center underline decoration-ivory/45 underline-offset-2"
+            >
+              Photo credit
+            </a>
+          </p>
         </div>
       </div>
 
-      <p className="absolute bottom-[calc(var(--bar-h)+env(safe-area-inset-bottom)+0.5rem)] left-[max(1.5rem,env(safe-area-inset-left))] right-[max(1.5rem,env(safe-area-inset-right))] z-[3] m-0 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[12px] leading-snug text-ivory/90 lg:bottom-[max(0.875rem,env(safe-area-inset-bottom))]">
-        <span className="demo-pill inline-flex items-center rounded-full border border-ivory/45 px-2.5 py-1.5 text-[12px] font-medium text-ivory">
-          Concept demo
-        </span>
-        <a
-          href="#credits"
-          className="inline-flex min-h-11 items-center underline decoration-ivory/45 underline-offset-2"
-        >
-          Photo credit
-        </a>
-      </p>
-
       <a
         href="#services"
-        className="hero-scroll-indicator absolute bottom-[calc(var(--bar-h)+env(safe-area-inset-bottom)+3.5rem)] left-1/2 z-[3] hidden -translate-x-1/2 flex-col items-center gap-2 text-ivory/80 lg:bottom-28 lg:flex"
+        className="hero-scroll-indicator absolute bottom-6 left-1/2 z-[3] hidden min-h-11 min-w-11 -translate-x-1/2 flex-col items-center justify-center gap-2 text-ivory/80 lg:flex"
         aria-label="Scroll to services"
       >
         <span className="hero-scroll-mouse block h-8 w-5 rounded-full border border-ivory/55">

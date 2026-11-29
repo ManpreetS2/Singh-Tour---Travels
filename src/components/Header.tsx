@@ -12,7 +12,7 @@ const nav = [
   { href: "#destinations", label: "Destinations" },
   { href: "#services", label: "Services" },
   { href: "#routes", label: "Routes" },
-  { href: "#plan", label: "Plan a trip" },
+  { href: "#plan", label: "Plan your journey" },
   { href: "#reviews", label: "Reviews" },
 ] as const;
 
@@ -45,9 +45,48 @@ export function Header() {
     };
   }, []);
 
+  const setPageInert = (on: boolean) => {
+    const main = document.getElementById("main");
+    if (main) main.inert = on;
+  };
+
+  const closeMenu = (focusTargetId?: string) => {
+    setClosing(true);
+    document.documentElement.classList.remove("menu-open");
+    setPageInert(false);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(
+      () => {
+        setOpen(false);
+        setClosing(false);
+        if (focusTargetId) {
+          const el = document.getElementById(focusTargetId);
+          if (el) {
+            if (!el.hasAttribute("tabindex")) {
+              el.setAttribute("tabindex", "-1");
+            }
+            el.focus({ preventScroll: true });
+            return;
+          }
+        }
+        (lastFocus.current ?? menuBtnRef.current)?.focus({ preventScroll: true });
+      },
+      reduced ? 150 : 260,
+    );
+  };
+
+  const openMenu = () => {
+    lastFocus.current = (document.activeElement as HTMLElement) ?? menuBtnRef.current;
+    setClosing(false);
+    setOpen(true);
+    document.documentElement.classList.add("menu-open");
+    setPageInert(true);
+    queueMicrotask(() => closeBtnRef.current?.focus({ preventScroll: true }));
+  };
+
   useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (!open) return;
       if (e.key === "Escape") {
         e.preventDefault();
         closeMenu();
@@ -70,36 +109,9 @@ export function Header() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
+    // closeMenu is stable enough for Escape; open gates the listener.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- avoid rebinding on every render
   }, [open]);
-
-  const setPageInert = (on: boolean) => {
-    const main = document.getElementById("main");
-    if (main) main.inert = on;
-  };
-
-  const openMenu = () => {
-    lastFocus.current = (document.activeElement as HTMLElement) ?? menuBtnRef.current;
-    setClosing(false);
-    setOpen(true);
-    document.documentElement.classList.add("menu-open");
-    setPageInert(true);
-    queueMicrotask(() => closeBtnRef.current?.focus({ preventScroll: true }));
-  };
-
-  const closeMenu = () => {
-    setClosing(true);
-    document.documentElement.classList.remove("menu-open");
-    setPageInert(false);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(
-      () => {
-        setOpen(false);
-        setClosing(false);
-        (lastFocus.current ?? menuBtnRef.current)?.focus({ preventScroll: true });
-      },
-      reduced ? 150 : 260,
-    );
-  };
 
   const overPhoto = !scrolled;
 
@@ -147,7 +159,7 @@ export function Header() {
               href={callUrl()}
               aria-label={`Call ${business.phoneDisplay}`}
               className={cn(
-                "btn-press inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border px-3 text-[15px] font-medium transition-colors duration-160 lg:px-4",
+                "btn-press inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border px-3 text-[15px] font-medium transition-colors duration-160 max-[399px]:px-0 lg:px-4",
                 overPhoto
                   ? "border-ivory/45 hover:bg-ivory/14"
                   : "border-forest/28 hover:bg-forest/8",
@@ -155,7 +167,7 @@ export function Header() {
             >
               <PhoneIcon />
               <span className="hidden lg:inline">{business.phoneDisplay}</span>
-              <span className="lg:hidden">Call</span>
+              <span className="hidden min-[400px]:inline lg:hidden">Call</span>
             </a>
             <button
               ref={menuBtnRef}
@@ -200,7 +212,11 @@ export function Header() {
         )}
       >
         <div className="flex min-h-16 items-center justify-between">
-          <a href="#top" className="inline-flex min-h-11 items-center gap-2.5" onClick={closeMenu}>
+          <a
+            href="#top"
+            className="inline-flex min-h-11 items-center gap-2.5"
+            onClick={() => closeMenu("top")}
+          >
             <MilestoneMark size={24} showHindi={false} />
             <span id={titleId} className="text-[17px] font-medium">
               {business.name}
@@ -211,7 +227,7 @@ export function Header() {
             type="button"
             className="btn-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-current"
             aria-label="Close menu"
-            onClick={closeMenu}
+            onClick={() => closeMenu()}
           >
             <svg className="h-5 w-5" aria-hidden viewBox="0 0 256 256" fill="currentColor">
               <path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z" />
@@ -230,7 +246,7 @@ export function Header() {
                 fontWeight: 360,
                 ["--i" as string]: i,
               }}
-              onClick={closeMenu}
+              onClick={() => closeMenu(item.href.slice(1))}
             >
               {item.label}
             </a>
@@ -248,7 +264,7 @@ export function Header() {
             href={callUrl()}
             className="font-display inline-flex min-h-12 items-center gap-2.5 text-[26px] tracking-[-0.01em]"
             style={{ fontStretch: "110%", fontWeight: 360 }}
-            onClick={closeMenu}
+            onClick={() => closeMenu()}
           >
             <PhoneIcon className="text-brick-light" />
             <span>{business.phoneDisplay}</span>
@@ -272,7 +288,7 @@ export function Header() {
             rel="noopener noreferrer"
             target="_blank"
             className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium underline underline-offset-4"
-            onClick={closeMenu}
+            onClick={() => closeMenu()}
           >
             Get directions
             <ArrowUpRight />
@@ -283,9 +299,9 @@ export function Header() {
           <a
             href="#plan"
             className="btn-press inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-ivory text-[16px] font-medium text-forest"
-            onClick={closeMenu}
+            onClick={() => closeMenu("plan")}
           >
-            Request a personalized quote
+            Plan your journey
           </a>
         </div>
 

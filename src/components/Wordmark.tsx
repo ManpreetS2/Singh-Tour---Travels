@@ -13,7 +13,7 @@ export function Wordmark({ compact = true, className, light }: Props) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2.5",
+        "inline-flex max-w-full items-center gap-2",
         light ? "text-ivory" : "text-forest",
         className,
       )}
@@ -21,11 +21,15 @@ export function Wordmark({ compact = true, className, light }: Props) {
       <MilestoneMark size={compact ? 24 : 40} showHindi={!compact} />
       <span
         className={cn(
-          "font-medium tracking-[-0.005em]",
-          compact ? "text-[17px] leading-tight max-[359px]:text-[15px]" : "text-[20px]",
+          "min-w-0 font-medium tracking-[-0.005em]",
+          compact
+            ? "truncate text-[15px] leading-none max-[399px]:max-w-[9.5rem] sm:text-[17px]"
+            : "text-[20px]",
         )}
       >
-        {business.name}
+        {/* Short name fits 360–430; full name from sm up */}
+        <span className="sm:hidden">Singh Tour</span>
+        <span className="hidden sm:inline">{business.name}</span>
       </span>
     </span>
   );

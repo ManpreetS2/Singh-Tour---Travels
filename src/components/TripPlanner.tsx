@@ -520,12 +520,19 @@ export function TripPlanner() {
               <p className="text-[15px] font-medium text-charcoal">
                 Couldn&apos;t complete online.
               </p>
-              <p className="text-[14px] text-stone">{submit.message}</p>
+              <p className="text-[14px] text-stone">
+                Please Call or SMS us with the summary — we&apos;ll take it from
+                there.
+              </p>
             </div>
           )}
           {submit.status === "validation" && (
             <p className="mt-4 text-[15px] text-stone" role="alert">
-              {submit.message}
+              {submit.message === "Please add a destination — pick a place or type one." ||
+              submit.message ===
+                "Please enter your mobile number so we can call you back."
+                ? submit.message
+                : "Please check the enquiry details and try again."}
             </p>
           )}
 

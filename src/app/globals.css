@@ -102,10 +102,19 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 16px);
-  scroll-padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (orientation: portrait) {
+  html.sticky-bar-ready {
+    scroll-padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (orientation: landscape) {
+  :root {
+    --bar-h: 0px;
+  }
   html {
     scroll-padding-bottom: env(safe-area-inset-bottom, 0px);
   }
@@ -140,7 +149,14 @@ body {
   font-size: 16px;
   line-height: 1.6;
   text-rendering: optimizeLegibility;
-  padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+  /* Reserve sticky-bar space only when the bar is shown (hero scrolled past). */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (orientation: portrait) {
+  html.sticky-bar-ready body {
+    padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (orientation: landscape) {
@@ -276,25 +292,83 @@ section[id] {
 .hero-pic {
   animation: d1-settle 1800ms var(--ease-out) both;
 }
-.hero-line-inner {
-  animation: d1-rise 900ms var(--ease-out) both;
-  animation-delay: 160ms;
+
+/* Below lg: opacity-only fade after paint — h1 must be LCP-visible (no translate clip). */
+@media (max-width: 1023px) {
+  .hero-line-inner {
+    animation: none;
+    opacity: 1;
+  }
+  .hero-a {
+    animation: d1-fadeup 600ms var(--ease-out) both;
+    animation-delay: 120ms;
+  }
+  .hero-band .support.hero-a {
+    animation-delay: 180ms;
+  }
+  .hero-band .ctas.hero-a {
+    animation-delay: 240ms;
+  }
 }
-.hero-line-inner-2 {
-  animation-delay: 250ms;
+
+/* Desktop: word-rise entrance through overflow clip */
+@media (min-width: 1024px) {
+  .hero-line-inner {
+    animation: d1-rise 900ms var(--ease-out) both;
+    animation-delay: 160ms;
+  }
+  .hero-line-inner-2 {
+    animation-delay: 250ms;
+  }
+  .hero-a {
+    animation: d1-fadeup 600ms var(--ease-out) both;
+    animation-delay: 450ms;
+  }
+  .hero-band .support.hero-a {
+    animation-delay: 540ms;
+  }
+  .hero-band .ctas.hero-a {
+    animation-delay: 620ms;
+  }
+  .hero-band .hero-a:last-child {
+    animation-delay: 700ms;
+  }
 }
-.hero-a {
-  animation: d1-fadeup 600ms var(--ease-out) both;
-  animation-delay: 450ms;
-}
-.hero-band .support.hero-a {
-  animation-delay: 540ms;
-}
-.hero-band .ctas.hero-a {
-  animation-delay: 620ms;
-}
-.hero-band .hero-a:last-child {
-  animation-delay: 700ms;
+
+/* Landscape phone / short viewport: clear fixed header, tighter type */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero-d1 .hero-inner {
+    justify-content: flex-end;
+    padding-top: calc(var(--header-h) + env(safe-area-inset-top) + 0.35rem) !important;
+    padding-bottom: 0.5rem !important;
+    gap: 0;
+  }
+  .hero-d1 .eyebrow {
+    margin-bottom: 0.25rem !important;
+  }
+  .hero-d1 h1 {
+    font-size: clamp(1.35rem, 3.6vh + 0.5rem, 2rem) !important;
+    line-height: 1.05 !important;
+  }
+  .hero-d1 .hero-band {
+    margin-top: 0.35rem !important;
+    padding-top: 0.35rem !important;
+    gap: 0.35rem !important;
+  }
+  .hero-d1 .ctas {
+    margin-top: 0.35rem !important;
+  }
+  .hero-d1 .support {
+    font-size: 0.875rem !important;
+    line-height: 1.35 !important;
+  }
+  .hero-d1 .demo-pill,
+  .hero-d1 .hero-band > p:last-child {
+    display: none;
+  }
+  .hero-scroll-indicator {
+    display: none !important;
+  }
 }
 
 .hero-scrim {
