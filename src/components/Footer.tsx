@@ -1,9 +1,15 @@
-import { Wordmark } from "@/components/Wordmark";
+import { ShirorekhaMark } from "@/components/icons/ShirorekhaMark";
 import { business } from "@/lib/business";
 import { places } from "@/lib/destinations";
 
 export function Footer() {
   const credits = [
+    {
+      place: "Leh–Manali Highway (hero)",
+      credit: "Vyacheslav Argenberg",
+      license: "CC BY 4.0",
+      url: "https://commons.wikimedia.org/wiki/File:Leh-Manali_Highway,_Ladakh,_India.jpg",
+    },
     ...places.map((p) => ({
       place: p.name,
       credit: p.credit,
@@ -11,7 +17,6 @@ export function Footer() {
       url: p.creditUrl,
     })),
   ];
-  // Dedupe by image url credit line
   const seen = new Set<string>();
   const unique = credits.filter((c) => {
     const key = `${c.place}|${c.credit}`;
@@ -23,14 +28,16 @@ export function Footer() {
   return (
     <footer className="bg-forest px-4 py-16 text-mist md:px-8 md:py-20">
       <div className="mx-auto max-w-6xl">
-        <Wordmark inverted />
+        <ShirorekhaMark inverted />
         <p className="mt-6 max-w-md text-[15px] leading-relaxed">
           {business.address}
         </p>
         <p className="mt-2 text-[15px]">{business.hours}</p>
 
-        <div className="mt-12 border-t border-garden pt-8">
-          <p className="font-label text-gold-light">Photo credits</p>
+        <details className="mt-12 border-t border-garden pt-8">
+          <summary className="font-label cursor-pointer text-gold-light">
+            Photo credits ({unique.length})
+          </summary>
           <ul className="mt-4 space-y-1 text-[13px] leading-relaxed">
             {unique.map((c) => (
               <li key={`${c.place}-${c.credit}`}>
@@ -46,9 +53,9 @@ export function Footer() {
             ))}
           </ul>
           <p className="mt-6 text-[13px]">
-            Photos show the destinations, not our vehicles or staff.
+            Photos show destinations, not our vehicles or staff.
           </p>
-        </div>
+        </details>
 
         <p className="mt-10 text-[13px] text-mist/80">
           Concept demo for {business.name}. Example routes are illustrative.

@@ -1,27 +1,74 @@
 @import "tailwindcss";
 
+/* Self-hosted OFL faces — ~86.5 KiB total (under 150 KB). */
+@font-face {
+  font-family: "Bricolage Display";
+  src: url("/fonts/bricolage-display-500-w110.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Text";
+  src: url("/fonts/bricolage-text-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Text";
+  src: url("/fonts/bricolage-text-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Yatra One";
+  src: url("/fonts/yatra-one-hi.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  /* Courtyard palette */
   --ivory: #f6f1e7;
+  --paper: #fbf8f2;
   --sand: #ece4d3;
   --forest: #1f3b2d;
   --forest-deep: #14271e;
   --garden: #2f5a44;
   --charcoal: #1e2120;
   --stone: #4f544f;
+  --brick: #a9471f;
+  --brick-light: #e9a07a;
   --gold: #b08d57;
   --gold-deep: #7d5e2c;
   --gold-light: #d9bc85;
   --mist: #c9d3c9;
   --hairline: #d9cfbc;
 
+  --font-bricolage: "Bricolage Display", "Bricolage Text", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-bricolage-text: "Bricolage Text", ui-sans-serif, system-ui, sans-serif;
+  --font-yatra: "Yatra One", ui-serif, system-ui, sans-serif;
+
   --header-h: 56px;
   --bar-h: 64px;
 
-  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-inout-cubic: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-image: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out-quint: var(--ease-out);
+  --ease-inout-cubic: var(--ease-image);
+  --ease-sheet: var(--ease-drawer);
   --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --dur-press: 120ms;
+  --dur-hover: 160ms;
+  --dur-ui: 220ms;
+  --dur-reveal: 600ms;
+  --dur-image: 900ms;
 
   --background: var(--ivory);
   --foreground: var(--charcoal);
@@ -29,12 +76,15 @@
 
 @theme inline {
   --color-ivory: var(--ivory);
+  --color-paper: var(--paper);
   --color-sand: var(--sand);
   --color-forest: var(--forest);
   --color-forest-deep: var(--forest-deep);
   --color-garden: var(--garden);
   --color-charcoal: var(--charcoal);
   --color-stone: var(--stone);
+  --color-brick: var(--brick);
+  --color-brick-light: var(--brick-light);
   --color-gold: var(--gold);
   --color-gold-deep: var(--gold-deep);
   --color-gold-light: var(--gold-light);
@@ -42,8 +92,8 @@
   --color-hairline: var(--hairline);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-display: var(--font-anek);
-  --font-sans: var(--font-mukta);
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-bricolage-text);
 }
 
 html {
@@ -83,8 +133,8 @@ html {
 body {
   background: var(--ivory);
   color: var(--charcoal);
-  font-family: var(--font-mukta), system-ui, sans-serif;
-  font-size: 17px;
+  font-family: var(--font-bricolage-text), system-ui, sans-serif;
+  font-size: 16px;
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
@@ -102,17 +152,13 @@ body {
 }
 
 .font-display {
-  font-family: var(--font-anek), var(--font-mukta), system-ui, sans-serif;
-  font-weight: 400;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-weight: 500;
 }
 
-/*
- * Hero LCP text: Anek listed first but preload is off + font-display:swap,
- * so the browser paints the system fallback until the face arrives.
- */
 .hero-display {
   font-family:
-    var(--font-anek),
+    var(--font-bricolage),
     ui-sans-serif,
     system-ui,
     -apple-system,
@@ -121,31 +167,28 @@ body {
     "Helvetica Neue",
     Arial,
     sans-serif;
-  font-weight: 400;
+  font-weight: 500;
   font-synthesis: none;
 }
 
-/* Hindi / Devanagari lines use Mukta (has Devanagari subset); Anek is Latin-only */
 :lang(hi) {
-  font-family: var(--font-mukta), system-ui, sans-serif;
+  font-family: var(--font-yatra), ui-serif, system-ui, sans-serif;
 }
 
 .display-xl {
-  font-family: var(--font-anek), var(--font-mukta), system-ui, sans-serif;
-  font-weight: 400;
-  font-size: clamp(2.5rem, 7vw, 6rem); /* ~40px → 96px */
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(2.5rem, 7vw, 6rem);
   line-height: 1.05;
 }
 
 .font-label {
-  font-family: var(--font-anek), var(--font-mukta), system-ui, sans-serif;
-  font-weight: 400;
-  font-variation-settings: "wdth" 100;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 0.8125rem;
+  font-family: var(--font-bricolage-text), system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  font-size: clamp(0.8125rem, 0.79rem + 0.095vw, 0.875rem);
   line-height: 1.4;
-  /* Default for light surfaces; dark sections override via utilities */
   color: var(--gold-deep);
 }
 
@@ -169,8 +212,8 @@ section[id] {
 
 /* Focus rings */
 :focus-visible {
-  outline: 2px solid var(--forest);
-  outline-offset: 2px;
+  outline: 2px solid var(--brick);
+  outline-offset: 3px;
 }
 
 .bg-forest-deep :focus-visible,
@@ -182,14 +225,60 @@ section[id] {
 /* Buttons */
 .btn-press {
   transition:
-    transform 120ms ease-out,
-    background-color 150ms ease-out,
-    color 150ms ease-out,
-    border-color 150ms ease-out;
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out);
 }
 
 .btn-press:active {
   transform: scale(0.97);
+}
+
+/* Hero motion — CSS only; disabled under prefers-reduced-motion above */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-image-in {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.hero-reveal {
+  animation: hero-rise var(--dur-reveal) var(--ease-out) both;
+}
+
+.hero-reveal-delay-1 {
+  animation-delay: 80ms;
+}
+.hero-reveal-delay-2 {
+  animation-delay: 140ms;
+}
+.hero-reveal-delay-3 {
+  animation-delay: 200ms;
+}
+
+.hero-image {
+  animation: hero-image-in var(--dur-image) var(--ease-image) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal,
+  .hero-image {
+    animation: none !important;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
