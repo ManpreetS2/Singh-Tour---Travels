@@ -9,6 +9,7 @@ import { business, callUrl } from "@/lib/business";
 import { cn } from "@/lib/utils";
 
 const nav = [
+  { href: "#about", label: "About" },
   { href: "#destinations", label: "Destinations" },
   { href: "#services", label: "Services" },
   { href: "#routes", label: "Routes" },

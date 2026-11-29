@@ -45,7 +45,7 @@ export function Statement() {
   return (
     <section
       id="services"
-      className="bg-sand px-4 py-16 md:px-8 md:py-24"
+      className="bg-sand px-4 py-12 md:px-8 md:py-16"
       aria-label="Services"
     >
       <div className="mx-auto max-w-3xl">

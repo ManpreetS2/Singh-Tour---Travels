@@ -1,6 +1,7 @@
 import dynamic from "next/dynamic";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
+import { AboutBrand } from "@/components/AboutBrand";
 import { Statement } from "@/components/Statement";
 import { PlannerIsland } from "@/components/PlannerIsland";
 import { Reviews } from "@/components/Reviews";
@@ -13,7 +14,7 @@ import { SectionRule } from "@/components/SectionRule";
  * Server page composition.
  * Hydrated islands only: Header, Statement, PlannerIsland (Gallery+TripPlanner),
  * BelowFold (WindowOpens+RoutesMap), MobileStickyBar.
- * Hero / Reviews / Contact / Footer stay server components.
+ * Hero / AboutBrand / Reviews / Contact / Footer stay server components.
  */
 const BelowFold = dynamic(
   () =>
@@ -27,7 +28,7 @@ export default function Home() {
       <Header />
       <main id="main" className="flex-1">
         <Hero />
-        <SectionRule className="py-0" />
+        <AboutBrand />
         <Statement />
         <SectionRule />
         <PlannerIsland />
