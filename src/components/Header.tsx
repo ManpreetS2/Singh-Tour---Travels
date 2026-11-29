@@ -2,189 +2,325 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Wordmark } from "@/components/Wordmark";
+import { MilestoneMark } from "@/components/icons/MilestoneMark";
+import { ShirorekhaMark } from "@/components/icons/ShirorekhaMark";
+import { PhoneIcon } from "@/components/icons/PhoneIcon";
 import { business, callUrl } from "@/lib/business";
-import { useDialog } from "@/hooks/useDialog";
 import { cn } from "@/lib/utils";
 
 const nav = [
   { href: "#destinations", label: "Destinations" },
+  { href: "#services", label: "Services" },
   { href: "#routes", label: "Routes" },
   { href: "#plan", label: "Plan a trip" },
   { href: "#reviews", label: "Reviews" },
 ] as const;
 
 export function Header() {
-  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
-  const [dialogRef, dialog] = useDialog();
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const lastFocus = useRef<HTMLElement | null>(null);
+
+  // Sentinel IO — no scroll listener for nav colour
+  useEffect(() => {
+    const hero = document.getElementById("top");
+    if (!hero) return;
+    const s = document.createElement("div");
+    s.setAttribute("aria-hidden", "true");
+    s.style.cssText =
+      "position:absolute;top:80px;height:1px;width:1px;pointer-events:none";
+    hero.appendChild(s);
+    const io = new IntersectionObserver(([e]) => {
+      setScrolled(!e.isIntersecting);
+    });
+    io.observe(s);
+    return () => {
+      io.disconnect();
+      s.remove();
+    };
+  }, []);
 
   useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 8);
-      if (open) {
-        setHidden(false);
-        lastY = y;
+    const onKey = (e: KeyboardEvent) => {
+      if (!open) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeMenu();
         return;
       }
-      if (y > lastY && y > 96) setHidden(true);
-      else setHidden(false);
-      lastY = y;
+      if (e.key !== "Tab" || !menuRef.current) return;
+      const focusables = menuRef.current.querySelectorAll<HTMLElement>(
+        'a[href],button:not([disabled])',
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  useEffect(() => {
-    if (open) dialog.open(menuBtnRef.current);
-    else dialog.close();
-  }, [open, dialog]);
-
-  const closeMenu = () => {
-    setOpen(false);
-    queueMicrotask(() => menuBtnRef.current?.focus());
+  const setPageInert = (on: boolean) => {
+    const main = document.getElementById("main");
+    if (main) main.inert = on;
   };
 
+  const openMenu = () => {
+    lastFocus.current = (document.activeElement as HTMLElement) ?? menuBtnRef.current;
+    setClosing(false);
+    setOpen(true);
+    document.documentElement.classList.add("menu-open");
+    setPageInert(true);
+    queueMicrotask(() => closeBtnRef.current?.focus({ preventScroll: true }));
+  };
+
+  const closeMenu = () => {
+    setClosing(true);
+    document.documentElement.classList.remove("menu-open");
+    setPageInert(false);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(
+      () => {
+        setOpen(false);
+        setClosing(false);
+        (lastFocus.current ?? menuBtnRef.current)?.focus({ preventScroll: true });
+      },
+      reduced ? 150 : 260,
+    );
+  };
+
+  const overPhoto = !scrolled;
+
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 bg-ivory/95 transition-transform duration-[var(--dur-ui)] ease-[var(--ease-out)]",
-        scrolled && "backdrop-blur-sm",
-        hidden && !open && "-translate-y-full",
-      )}
-      style={{ height: "var(--header-h)" }}
-    >
-      <div
+    <>
+      <header
         className={cn(
-          "mx-auto flex h-full max-w-6xl items-center justify-between px-4 md:px-8",
-          scrolled && "border-b border-hairline",
+          "fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,color,box-shadow] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)]",
+          overPhoto
+            ? "bg-transparent text-ivory"
+            : "bg-[rgba(246,241,231,0.94)] text-forest shadow-[0_1px_0_rgba(31,59,45,0.12)] backdrop-blur-[10px]",
         )}
+        data-state={overPhoto ? "top" : "scrolled"}
       >
-        <a
-          href="#main"
-          className="inline-flex min-h-11 items-center rounded-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick"
-        >
-          <Wordmark compact />
-        </a>
-
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
-          {nav.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="link-underline inline-flex min-h-11 items-center text-[15px] font-medium text-forest"
-            >
-              {item.label}
-            </a>
-          ))}
+        <div className="relative flex min-h-16 items-center justify-between gap-4 px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] lg:min-h-[76px]">
           <a
-            href={callUrl()}
-            className="btn-press btn-forest inline-flex min-h-12 items-center justify-center rounded-[10px] bg-forest px-5 text-[15px] font-medium text-ivory"
+            href="#top"
+            className="inline-flex min-h-11 items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold-light"
           >
-            Call {business.phoneDisplay}
+            <Wordmark compact light={overPhoto} />
           </a>
-        </nav>
 
-        <div className="flex items-center gap-2 md:hidden">
-          <a
-            href={callUrl()}
-            className="btn-press hidden min-h-11 items-center justify-center rounded-[10px] bg-forest px-4 text-[15px] font-medium text-ivory [@media(orientation:landscape)]:inline-flex"
+          <nav
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex"
+            aria-label="Primary"
           >
-            Call
-          </a>
-          <button
-            ref={menuBtnRef}
-            type="button"
-            className="btn-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] border border-forest/30 text-forest"
-            aria-expanded={open}
-            aria-haspopup="dialog"
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-            <span aria-hidden className="flex flex-col gap-1.5">
-              <span
-                className={cn(
-                  "block h-px w-5 bg-forest transition-transform duration-[var(--dur-ui)]",
-                  open && "translate-y-[3.5px] rotate-45",
-                )}
-              />
-              <span
-                className={cn(
-                  "block h-px w-5 bg-forest transition-opacity duration-[var(--dur-ui)]",
-                  open && "opacity-0",
-                )}
-              />
-              <span
-                className={cn(
-                  "block h-px w-5 bg-forest transition-transform duration-[var(--dur-ui)]",
-                  open && "-translate-y-[3.5px] -rotate-45",
-                )}
-              />
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {scrolled && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-full h-6"
-          style={{
-            background:
-              "linear-gradient(to bottom, color-mix(in srgb, var(--ivory) 85%, transparent), transparent)",
-            maskImage: "linear-gradient(to bottom, black, transparent)",
-          }}
-        />
-      )}
-
-      <dialog
-        ref={dialogRef}
-        className="fixed inset-0 z-[60] m-0 h-full max-h-none w-full max-w-none border-0 bg-ivory p-0 md:hidden"
-        aria-labelledby={titleId}
-        onCancel={(e) => {
-          e.preventDefault();
-          closeMenu();
-        }}
-        onClose={() => setOpen(false)}
-      >
-        <div className="flex h-full flex-col px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
-          <div className="flex h-14 items-center justify-between">
-            <p id={titleId} className="font-display text-[18px] text-forest">
-              Menu
-            </p>
-            <button
-              type="button"
-              className="btn-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] text-forest"
-              onClick={closeMenu}
-            >
-              Close
-            </button>
-          </div>
-          <nav className="mt-4 flex flex-1 flex-col gap-1" aria-label="Mobile">
             {nav.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="font-display inline-flex min-h-14 items-center border-b border-hairline text-[28px] font-medium tracking-[-0.02em] text-forest"
-                onClick={closeMenu}
+                className={cn(
+                  "inline-flex min-h-11 items-center rounded-full px-3.5 text-[15px] font-medium transition-colors duration-160",
+                  overPhoto
+                    ? "hover:bg-ivory/14"
+                    : "hover:bg-forest/8",
+                )}
               >
                 {item.label}
               </a>
             ))}
           </nav>
-          <a
-            href={callUrl()}
-            className="btn-press btn-forest mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-[10px] bg-forest text-[16px] font-medium text-ivory"
+
+          <div className="flex items-center gap-2">
+            <a
+              href={callUrl()}
+              aria-label={`Call ${business.phoneDisplay}`}
+              className={cn(
+                "btn-press inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border px-3 text-[15px] font-medium transition-colors duration-160 lg:px-4",
+                overPhoto
+                  ? "border-ivory/45 hover:bg-ivory/14"
+                  : "border-forest/28 hover:bg-forest/8",
+              )}
+            >
+              <PhoneIcon />
+              <span className="hidden lg:inline">{business.phoneDisplay}</span>
+              <span className="lg:hidden">Call</span>
+            </a>
+            <button
+              ref={menuBtnRef}
+              type="button"
+              className={cn(
+                "btn-press inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-[15px] font-medium lg:hidden",
+                overPhoto
+                  ? "border-ivory/45 hover:bg-ivory/14"
+                  : "border-forest/28",
+              )}
+              aria-expanded={open}
+              aria-controls="site-menu"
+              onClick={() => (open ? closeMenu() : openMenu())}
+            >
+              <svg
+                className="h-5 w-5"
+                aria-hidden
+                viewBox="0 0 256 256"
+                fill="currentColor"
+              >
+                <path d="M222,128a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,128ZM40,70H216a6,6,0,0,0,0-12H40a6,6,0,0,0,0,12ZM216,186H40a6,6,0,0,0,0,12H216a6,6,0,0,0,0-12Z" />
+              </svg>
+              <span>Menu</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Forest mobile menu */}
+      <div
+        id="site-menu"
+        ref={menuRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        hidden={!open && !closing}
+        className={cn(
+          "menu-sheet fixed inset-0 z-[60] flex flex-col overflow-y-auto overscroll-contain bg-forest-deep text-ivory lg:hidden",
+          "pt-[env(safe-area-inset-top)] pr-[max(1.5rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))]",
+          open && !closing && "is-open",
+          closing && "is-closing",
+        )}
+      >
+        <div className="flex min-h-16 items-center justify-between">
+          <a href="#top" className="inline-flex min-h-11 items-center gap-2.5" onClick={closeMenu}>
+            <MilestoneMark size={24} showHindi={false} />
+            <span id={titleId} className="text-[17px] font-medium">
+              {business.name}
+            </span>
+          </a>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            className="btn-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-current"
+            aria-label="Close menu"
             onClick={closeMenu}
           >
-            Call {business.phoneDisplay}
+            <svg className="h-5 w-5" aria-hidden viewBox="0 0 256 256" fill="currentColor">
+              <path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z" />
+            </svg>
+          </button>
+        </div>
+
+        <nav className="menu-stagger mt-7 flex flex-col" aria-label="Mobile" style={{ ["--i" as string]: 0 }}>
+          {nav.map((item, i) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="font-display flex min-h-[60px] items-center border-b border-ivory/14 text-[32px] leading-[1.05] tracking-[-0.01em]"
+              style={{
+                fontStretch: "110%",
+                fontWeight: 360,
+                ["--i" as string]: i,
+              }}
+              onClick={closeMenu}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div
+          className="menu-stagger mt-7 grid gap-2.5 text-[16px] leading-relaxed"
+          style={{ ["--i" as string]: 4 }}
+        >
+          <p className="m-0 text-[13px] font-medium tracking-[0.02em] text-gold-light">
+            Call any time
+          </p>
+          <a
+            href={callUrl()}
+            className="font-display inline-flex min-h-12 items-center gap-2.5 text-[26px] tracking-[-0.01em]"
+            style={{ fontStretch: "110%", fontWeight: 360 }}
+            onClick={closeMenu}
+          >
+            <PhoneIcon className="text-brick-light" />
+            <span>{business.phoneDisplay}</span>
+          </a>
+          <p className="m-0 flex items-start gap-2.5 text-mist">
+            <ClockIcon />
+            <span>{business.hours}</span>
+          </p>
+          <address className="m-0 flex items-start gap-2.5 text-mist not-italic">
+            <PinIcon />
+            <span>
+              1457, TC Camp, Tilak Nagar
+              <br />
+              Raghubir Nagar, Tagore Garden Extension
+              <br />
+              Delhi 110027
+            </span>
+          </address>
+          <a
+            href={business.googleMapsDirections}
+            rel="noopener noreferrer"
+            target="_blank"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium underline underline-offset-4"
+            onClick={closeMenu}
+          >
+            Get directions
+            <ArrowUpRight />
           </a>
         </div>
-      </dialog>
-    </header>
+
+        <div className="menu-stagger mt-5" style={{ ["--i" as string]: 5 }}>
+          <a
+            href="#plan"
+            className="btn-press inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-ivory text-[16px] font-medium text-forest"
+            onClick={closeMenu}
+          >
+            Request a personalized quote
+          </a>
+        </div>
+
+        <div
+          className="menu-stagger mt-auto flex items-end justify-between gap-4 pt-8"
+          style={{ ["--i" as string]: 6 }}
+        >
+          <ShirorekhaMark inverted className="opacity-90" />
+          <span className="text-[12px] font-medium opacity-85">Concept demo</span>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg className="mt-0.5 h-5 w-5 shrink-0" aria-hidden viewBox="0 0 256 256" fill="currentColor">
+      <path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218Zm62-90a6,6,0,0,1-6,6H128a6,6,0,0,1-6-6V72a6,6,0,0,1,12,0v50h50A6,6,0,0,1,190,128Z" />
+    </svg>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg className="mt-0.5 h-5 w-5 shrink-0" aria-hidden viewBox="0 0 256 256" fill="currentColor">
+      <path d="M128,66a38,38,0,1,0,38,38A38,38,0,0,0,128,66Zm0,64a26,26,0,1,1,26-26A26,26,0,0,1,128,130Zm0-112a86.1,86.1,0,0,0-86,86c0,30.91,14.34,63.74,41.47,94.94a252.32,252.32,0,0,0,41.09,38,6,6,0,0,0,6.88,0,252.32,252.32,0,0,0,41.09-38c27.13-31.2,41.47-64,41.47-94.94A86.1,86.1,0,0,0,128,18Zm0,206.51C113,212.93,54,163.62,54,104a74,74,0,0,1,148,0C202,163.62,143,212.93,128,224.51Z" />
+    </svg>
+  );
+}
+
+function ArrowUpRight() {
+  return (
+    <svg className="h-5 w-5" aria-hidden viewBox="0 0 256 256" fill="currentColor">
+      <path d="M198,64V168a6,6,0,0,1-12,0V78.48L68.24,196.24a6,6,0,0,1-8.48-8.48L177.52,70H88a6,6,0,0,1,0-12H192A6,6,0,0,1,198,64Z" />
+    </svg>
   );
 }

@@ -43,8 +43,13 @@ export function Statement() {
   }, [reduced]);
 
   return (
-    <section className="bg-sand px-4 py-16 md:px-8 md:py-24" aria-label="About">
+    <section
+      id="services"
+      className="bg-sand px-4 py-16 md:px-8 md:py-24"
+      aria-label="Services"
+    >
       <div className="mx-auto max-w-3xl">
+        <p className="font-label mb-4 text-gold-deep">Services</p>
         <p
           ref={ref}
           className="font-display text-[clamp(1.5rem,3.5vw,2.75rem)] font-normal leading-snug text-stone"

@@ -1,14 +1,15 @@
 import { ShirorekhaMark } from "@/components/icons/ShirorekhaMark";
 import { business } from "@/lib/business";
+import { HERO_CREDIT } from "@/lib/hero-images";
 import { places } from "@/lib/destinations";
 
 export function Footer() {
   const credits = [
     {
-      place: "Leh–Manali Highway (hero)",
-      credit: "Vyacheslav Argenberg",
-      license: "CC BY 4.0",
-      url: "https://commons.wikimedia.org/wiki/File:Leh-Manali_Highway,_Ladakh,_India.jpg",
+      place: HERO_CREDIT.label,
+      credit: HERO_CREDIT.author,
+      license: HERO_CREDIT.license,
+      url: HERO_CREDIT.url,
     },
     ...places.map((p) => ({
       place: p.name,
@@ -26,16 +27,52 @@ export function Footer() {
   });
 
   return (
-    <footer className="bg-forest px-4 py-16 text-mist md:px-8 md:py-20">
+    <footer
+      id="credits"
+      className="bg-forest-deep px-4 py-12 text-mist md:px-8 md:py-16"
+    >
       <div className="mx-auto max-w-6xl">
         <ShirorekhaMark inverted />
-        <p className="mt-6 max-w-md text-[15px] leading-relaxed">
+        <p className="mt-6 max-w-xl text-[14px] leading-relaxed">
+          <b className="font-medium text-ivory">{business.name}</b>
+          {" · "}
           {business.address}
+          {" · "}
+          {business.hours}
+          {" · "}
+          <a href={`tel:${business.phoneTel}`} className="text-gold-light">
+            {business.phoneDisplay}
+          </a>
         </p>
-        <p className="mt-2 text-[15px]">{business.hours}</p>
 
-        <details className="mt-12 border-t border-garden pt-8">
-          <summary className="font-label cursor-pointer text-gold-light">
+        <p className="mt-4 max-w-[72ch] text-[14px] leading-relaxed">
+          Concept demo: a design preview of the new site. Photos show places
+          people travel to, not our cars or drivers.
+        </p>
+
+        <p className="mt-4 max-w-[72ch] text-[14px] leading-relaxed">
+          Hero photo: {HERO_CREDIT.label} · Photo{" "}
+          <a
+            href={HERO_CREDIT.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gold-light underline underline-offset-2"
+          >
+            {HERO_CREDIT.author}
+          </a>
+          ,{" "}
+          <a
+            href={HERO_CREDIT.licenseUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gold-light underline underline-offset-2"
+          >
+            {HERO_CREDIT.license}
+          </a>
+        </p>
+
+        <details className="mt-10 border-t border-garden pt-8">
+          <summary className="cursor-pointer text-[14px] font-medium text-gold-light">
             Photo credits ({unique.length})
           </summary>
           <ul className="mt-4 space-y-1 text-[13px] leading-relaxed">
@@ -52,14 +89,7 @@ export function Footer() {
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-[13px]">
-            Photos show destinations, not our vehicles or staff.
-          </p>
         </details>
-
-        <p className="mt-10 text-[13px] text-mist/80">
-          Concept demo for {business.name}. Example routes are illustrative.
-        </p>
       </div>
     </footer>
   );

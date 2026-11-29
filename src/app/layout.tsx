@@ -6,7 +6,15 @@ import { business } from "@/lib/business";
 export const metadata: Metadata = {
   title: `${business.name} | Private car with driver from Delhi`,
   description: `${business.name} — private car with a driver for trips from Tilak Nagar, Delhi. ${business.hours}. Rated ${business.rating} on Google from ${business.reviewCount} reviews. Call ${business.phoneDisplay}.`,
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   openGraph: {
     title: business.name,
     description: `Private car with a driver from Delhi · ${business.hours} · ${business.rating} on Google`,
@@ -18,14 +26,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#F6F1E7",
+  themeColor: "#14271E",
   viewportFit: "cover",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  preload("/fonts/bricolage-display-500-w110.woff2", {
+  preload("/fonts/anybody-display-vf-wdth100-125-wght300-400.woff2", {
     as: "font",
     type: "font/woff2",
     crossOrigin: "anonymous",
@@ -37,7 +45,7 @@ export default function RootLayout({
   });
 
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en-IN" className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-ivory font-sans text-charcoal">
         <a
           href="#main"

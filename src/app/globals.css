@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
-/* Self-hosted OFL faces — ~86.5 KiB total (under 150 KB). */
+/* Self-hosted OFL — Anybody (display) + Bricolage Text + Yatra ≈ 91 KiB. */
 @font-face {
-  font-family: "Bricolage Display";
-  src: url("/fonts/bricolage-display-500-w110.woff2") format("woff2");
-  font-weight: 500;
+  font-family: "Anybody";
+  src: url("/fonts/anybody-display-vf-wdth100-125-wght300-400.woff2")
+    format("woff2");
+  font-weight: 300 400;
+  font-stretch: 100% 125%;
   font-style: normal;
   font-display: swap;
 }
@@ -20,7 +22,6 @@
   src: url("/fonts/bricolage-text-500.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
-  /* Optional: don't compete with LCP; fallback until idle */
   font-display: optional;
 }
 @font-face {
@@ -48,12 +49,13 @@
   --mist: #c9d3c9;
   --hairline: #d9cfbc;
 
-  --font-bricolage: "Bricolage Display", "Bricolage Text", ui-sans-serif, system-ui,
+  --font-anybody: "Anybody", "Bricolage Text", ui-sans-serif, system-ui,
     sans-serif;
+  --font-bricolage: var(--font-anybody);
   --font-bricolage-text: "Bricolage Text", ui-sans-serif, system-ui, sans-serif;
   --font-yatra: "Yatra One", ui-serif, system-ui, sans-serif;
 
-  --header-h: 56px;
+  --header-h: 64px;
   --bar-h: 64px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -153,23 +155,19 @@ body {
 }
 
 .font-display {
-  font-family: var(--font-bricolage), system-ui, sans-serif;
-  font-weight: 500;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-weight: 360;
+  font-synthesis: none;
 }
 
 .hero-display {
-  font-family:
-    var(--font-bricolage),
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
-  font-weight: 500;
+  font-family: var(--font-anybody), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 360;
   font-synthesis: none;
+}
+
+html.menu-open {
+  overflow: hidden;
 }
 
 :lang(hi) {
@@ -236,49 +234,209 @@ section[id] {
   transform: scale(0.97);
 }
 
-/* Hero motion — CSS only; disabled under prefers-reduced-motion above */
-@keyframes hero-rise {
+/* ---------- D1 hero: entrance (photo never starts at opacity 0) ---------- */
+@keyframes d1-settle {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes d1-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes d1-fadeup {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-
-@keyframes hero-image-in {
-  from {
-    transform: scale(1.04);
+@keyframes d1-scroll-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.85;
   }
-  to {
-    transform: scale(1);
+  50% {
+    transform: translateY(6px);
+    opacity: 0.35;
   }
 }
 
-.hero-reveal {
-  animation: hero-rise var(--dur-reveal) var(--ease-out) both;
+.hero-pic {
+  animation: d1-settle 1800ms var(--ease-out) both;
+}
+.hero-line-inner {
+  animation: d1-rise 900ms var(--ease-out) both;
+  animation-delay: 160ms;
+}
+.hero-line-inner-2 {
+  animation-delay: 250ms;
+}
+.hero-a {
+  animation: d1-fadeup 600ms var(--ease-out) both;
+  animation-delay: 450ms;
+}
+.hero-band .support.hero-a {
+  animation-delay: 540ms;
+}
+.hero-band .ctas.hero-a {
+  animation-delay: 620ms;
+}
+.hero-band .hero-a:last-child {
+  animation-delay: 700ms;
 }
 
-.hero-reveal-delay-1 {
-  animation-delay: 80ms;
+.hero-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 39, 30, 0.58) 0,
+    rgba(20, 39, 30, 0) 15%,
+    rgba(20, 39, 30, 0) 30%,
+    rgba(20, 39, 30, 0.64) 50%,
+    rgba(20, 39, 30, 0.74) 78%,
+    rgba(20, 39, 30, 0.38) 100%
+  );
 }
-.hero-reveal-delay-2 {
-  animation-delay: 140ms;
-}
-.hero-reveal-delay-3 {
-  animation-delay: 200ms;
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 76px;
+  }
+  .hero-scrim {
+    background:
+      linear-gradient(to bottom, rgba(20, 39, 30, 0.5) 0, rgba(20, 39, 30, 0) 150px),
+      linear-gradient(
+        to top,
+        rgba(20, 39, 30, 0.86) 0%,
+        rgba(20, 39, 30, 0.66) 30%,
+        rgba(20, 39, 30, 0) 56%
+      );
+  }
+  .hero-d1 h1 {
+    font-stretch: 118%;
+  }
 }
 
-.hero-image {
-  animation: hero-image-in var(--dur-image) var(--ease-image) both;
+.hero-scroll-dot {
+  animation: d1-scroll-dot 1.8s var(--ease-in-out) infinite;
+}
+
+/* Scroll-driven hero exit — progressive enhancement */
+@supports (animation-timeline: view()) {
+  @keyframes d1-img-exit {
+    to {
+      transform: translateY(14%) scale(1.04);
+    }
+  }
+  @keyframes d1-copy-exit {
+    to {
+      opacity: 0;
+      transform: translateY(-6vh);
+    }
+  }
+  @keyframes d1-scrim-exit {
+    to {
+      background-color: rgba(20, 39, 30, 0.55);
+    }
+  }
+  .hero-img {
+    animation: d1-img-exit linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+  .hero-inner {
+    animation: d1-copy-exit linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 60%;
+  }
+}
+
+/* Forest mobile menu — spring open / faster close */
+.menu-sheet {
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 420ms var(--ease-drawer),
+    visibility 0s linear 420ms;
+}
+.menu-sheet.is-open {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path 420ms var(--ease-drawer),
+    visibility 0s;
+}
+.menu-sheet.is-closing {
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 260ms var(--ease-in-out),
+    visibility 0s linear 260ms;
+}
+.menu-sheet .menu-stagger,
+.menu-sheet nav a {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+  transition-delay: calc(120ms + var(--i, 0) * 40ms);
+}
+.menu-sheet.is-open .menu-stagger,
+.menu-sheet.is-open nav a {
+  opacity: 1;
+  transform: none;
+}
+.menu-sheet.is-closing .menu-stagger,
+.menu-sheet.is-closing nav a {
+  transition-duration: 160ms;
+  transition-delay: 0ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-reveal,
-  .hero-image {
+  .hero-pic,
+  .hero-line-inner,
+  .hero-a {
     animation: none !important;
+  }
+  .hero-img,
+  .hero-inner {
+    animation: none !important;
+  }
+  .hero-scroll-dot {
+    animation: none !important;
+  }
+  .menu-sheet,
+  .menu-sheet.is-open,
+  .menu-sheet.is-closing {
+    clip-path: none;
+    opacity: 0;
+    transition:
+      opacity 150ms linear,
+      visibility 0s linear 150ms;
+  }
+  .menu-sheet.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 150ms linear,
+      visibility 0s;
+  }
+  .menu-sheet .menu-stagger,
+  .menu-sheet nav a {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 

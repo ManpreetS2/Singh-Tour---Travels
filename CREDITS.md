@@ -4,7 +4,7 @@ All photographs are free-license stand-ins used for this demo. They are **not** 
 
 | File | Subject | Source | License | Author |
 |------|---------|--------|---------|--------|
-| `hero-road-desktop-lcp.jpg` / `hero-road-mobile-828.jpg` | Leh–Manali Highway, Ladakh (Phase 4 hero) | [Commons](https://commons.wikimedia.org/wiki/File:Leh-Manali_Highway,_Ladakh,_India.jpg) | CC BY 4.0 | Vyacheslav Argenberg |
+| `public/hero/rohtang-sunburst-*` | Near Rohtang Pass, Himachal Pradesh (D1 hero) | [Commons](https://commons.wikimedia.org/wiki/File:Radiant!_(8248298687).jpg) | CC BY 2.0 | Rajarshi Mitra |
 | `delhi-humayun.jpg` | Humayun's Tomb, Delhi | [Commons](https://commons.wikimedia.org/wiki/File:Humayun%27s_Tomb-Delhi_front_view.jpg) | CC0 | Komal Sambhudas |
 | `hero-golden-temple-night.jpg` | Golden Temple at night, Amritsar | [Commons](https://commons.wikimedia.org/wiki/File:Golden_Temple_nighttime.jpg) | CC BY-SA 4.0 | Marsmux |
 | `agra-taj.jpg` | Taj Mahal, Agra | [Commons](https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_India_edit2.jpg) | CC BY-SA 4.0 | Yann; edited by King of Hearts |
@@ -26,5 +26,6 @@ All photographs are free-license stand-ins used for this demo. They are **not** 
 
 | Font | Source | License | Notes |
 |------|--------|---------|-------|
-| Bricolage Grotesque (display 500 / wdth 110 + text 400/500) | [google/fonts OFL](https://github.com/google/fonts/tree/main/ofl/bricolagegrotesque) | OFL-1.1 | Self-hosted subsets in `public/fonts/` (~58 KiB) |
-| Yatra One (Hindi subset) | [google/fonts OFL](https://github.com/google/fonts/tree/main/ofl/yatraone) | OFL-1.1 | Self-hosted subset (~30 KiB); re-subset when Hindi copy changes |
+| Anybody (display VF wdth 100–125 / wght 300–400) | [google/fonts OFL](https://github.com/google/fonts/tree/main/ofl/anybody) | OFL-1.1 | Self-hosted axis subset (~24 KiB) |
+| Bricolage Grotesque (text 400/500) | [google/fonts OFL](https://github.com/google/fonts/tree/main/ofl/bricolagegrotesque) | OFL-1.1 | Body/UI (~38 KiB) |
+| Yatra One (Hindi subset) | [google/fonts OFL](https://github.com/google/fonts/tree/main/ofl/yatraone) | OFL-1.1 | Menu/wordmark (~30 KiB); re-subset when Hindi copy changes |

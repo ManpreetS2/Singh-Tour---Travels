@@ -249,8 +249,8 @@ export function TripPlanner() {
           Compose your journey
         </h2>
         <p className="mt-3 max-w-[42ch] text-stone">
-          No prices online. Choose places and dates, leave your name and phone,
-          then send the enquiry.
+          Request a personalized quote. Choose places and dates, leave your
+          name and phone, then send the enquiry.
         </p>
 
         <p
@@ -444,7 +444,7 @@ export function TripPlanner() {
             </div>
           </fieldset>
           <label className="block text-[14px] text-stone sm:col-span-2">
-            Vehicle preference (optional — not a confirmed fleet)
+            Vehicle preference (optional)
             <select
               className="mt-1 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
               value={state.vehiclePreference}
@@ -487,7 +487,9 @@ export function TripPlanner() {
           <pre className="mt-3 whitespace-pre-wrap font-sans text-[15px] leading-relaxed text-charcoal">
             {summaryText}
           </pre>
-          <p className="mt-4 text-[14px] text-stone">No prices online.</p>
+          <p className="mt-4 text-[14px] text-stone">
+            Request a personalized quote.
+          </p>
           {!hasDestination && (
             <p className="mt-3 text-[15px] text-stone" role="status">
               Add a destination (pick a place or type one) to send or SMS this
