@@ -3,8 +3,11 @@
  * Run: npx tsx scripts/test-inquiry-unit.mjs
  */
 import {
+  flexibleMonthLabel,
   isValidIndiaPhone,
+  nextOccurrenceYear,
   parseInquiryBody,
+  resolvePlannerStartDate,
 } from "../src/lib/inquiry.ts";
 
 function assert(cond, msg) {
@@ -74,5 +77,59 @@ console.log("PASS parseInquiryBody validation errors");
   assert(net.delivered === "fallback" && net.reason === "network", "network");
 }
 console.log("PASS delivery mapping (sent / not_configured / failure)");
+
+// next-occurrence month year (Bug Hunter P1: never fake past ISO dates)
+{
+  // Nov 29, 2026 — March has already passed → 2027
+  const fromNov2026 = new Date(2026, 10, 29);
+  assert(nextOccurrenceYear("March", fromNov2026) === 2027, "March→2027 from Nov 2026");
+  assert(
+    flexibleMonthLabel("March", fromNov2026) === "March 2027 (flexible dates)",
+    "flexible March label",
+  );
+
+  // Same month stays this year (still flexible)
+  assert(nextOccurrenceYear("November", fromNov2026) === 2026, "November stays 2026");
+  assert(
+    flexibleMonthLabel("November", fromNov2026) === "November 2026 (flexible dates)",
+    "flexible November label",
+  );
+
+  // Future month this year
+  assert(nextOccurrenceYear("December", fromNov2026) === 2026, "December stays 2026");
+
+  // Exact ISO when picked
+  assert(
+    resolvePlannerStartDate({
+      exactDate: "2027-03-15",
+      month: "March",
+      from: fromNov2026,
+    }) === "2027-03-15",
+    "exact date wins",
+  );
+
+  // Month-only → flexible label, NOT 2026-03-01
+  const monthOnly = resolvePlannerStartDate({
+    exactDate: "",
+    month: "March",
+    from: fromNov2026,
+  });
+  assert(monthOnly === "March 2027 (flexible dates)", "month-only flexible");
+  assert(!/^\d{4}-\d{2}-\d{2}$/.test(monthOnly), "month-only is not ISO");
+}
+console.log("PASS next-occurrence month / resolvePlannerStartDate");
+
+// Editable pickup passed through parseInquiryBody
+{
+  const { data, errors } = parseInquiryBody({
+    name: "Asha",
+    phone: "9876543210",
+    destination: "Amritsar",
+    pickup: "Tilak Nagar / airport",
+  });
+  assert(Object.keys(errors).length === 0, "no errors with pickup");
+  assert(data.pickup === "Tilak Nagar / airport", "custom pickup");
+}
+console.log("PASS custom pickup in parseInquiryBody");
 
 console.log("inquiry-unit: all checks passed");

@@ -8,9 +8,9 @@ const ALT = "Harmandir Sahib, Amritsar, glowing at night";
 
 /**
  * Server Hero — art-directed LCP via getImageProps + <picture>.
- * Mobile crop (828×1104) for phones; wider desktop source above md.
- * fetchPriority=high on the single <img> (Next 16: don't dual-preload).
- * Hero display type uses system fallback until Anek swaps (no font preload).
+ * Critical: override getImageProps defaults with loading="eager" +
+ * fetchPriority="high", and preload the mobile art-directed source so
+ * Lighthouse does not flag lcp-lazy-loaded.
  */
 export function Hero() {
   const common = { alt: ALT, sizes: "(max-width: 767px) 100vw, 60vw" };
@@ -26,7 +26,7 @@ export function Hero() {
   });
 
   const {
-    props: { srcSet: mobile, ...img },
+    props: { srcSet: mobile, src: mobileSrc, ...img },
   } = getImageProps({
     ...common,
     width: 828,
@@ -40,6 +40,17 @@ export function Hero() {
       className="relative overflow-hidden bg-ivory"
       aria-labelledby="hero-heading"
     >
+      {/* Preload mobile LCP candidate early (art-directed source). */}
+      <link
+        rel="preload"
+        as="image"
+        // React 19 maps these to imagesrcset / imagesizes
+        imageSrcSet={mobile}
+        imageSizes="100vw"
+        media="(max-width: 767px)"
+        fetchPriority="high"
+      />
+
       <h1 id="hero-heading" className="sr-only">
         {HEADLINE}
       </h1>
@@ -85,7 +96,10 @@ export function Hero() {
             <source media="(max-width: 767px)" srcSet={mobile} sizes="100vw" />
             <img
               {...img}
+              src={mobileSrc}
               alt={ALT}
+              // Must override getImageProps defaults (lazy) for LCP
+              loading="eager"
               fetchPriority="high"
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover object-[50%_40%] md:object-[48%_35%]"

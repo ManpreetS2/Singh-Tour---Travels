@@ -10,9 +10,11 @@ import {
   regions,
 } from "@/lib/destinations";
 import {
+  flexibleMonthLabel,
   formatDateDdMmYyyy,
   formatInquiryMessage,
   peopleLabel,
+  resolvePlannerStartDate,
   type InquiryPayload,
 } from "@/lib/inquiry";
 import { usePlanner } from "@/lib/planner-store";
@@ -51,7 +53,7 @@ const VEHICLES = [
 
 const PLACE_PLACEHOLDER = "a few places you choose";
 
-type Sheet = "places" | "month" | "details" | "note";
+type Sheet = "places" | "month" | "pickup" | "note";
 
 type SubmitState =
   | { status: "idle" }
@@ -61,23 +63,15 @@ type SubmitState =
   | { status: "failed"; message: string }
   | { status: "validation"; message: string };
 
-/** Concept demo year — avoid `new Date()` during prerender. */
-const DEMO_YEAR = 2026;
-
-function monthToIsoHint(month: string, year = DEMO_YEAR): string {
-  const idx = MONTHS.indexOf(month as (typeof MONTHS)[number]);
-  if (idx < 0) return "";
-  const m = String(idx + 1).padStart(2, "0");
-  return `${year}-${m}-01`;
-}
-
 export function TripPlanner() {
-  const { state, setField, togglePlace, removePlace } = usePlanner();
+  const { state, setField, togglePlace, removePlace, hydrated } = usePlanner();
   const [sheetRef, sheetDialog] = useDialog();
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [submit, setSubmit] = useState<SubmitState>({ status: "idle" });
   const [honeypot, setHoneypot] = useState("");
   const lastTrigger = useRef<HTMLElement | null>(null);
+  // Client-only clock via planner hydration — never call new Date() during prerender
+  const today = hydrated ? new Date() : null;
 
   const selectedPlaces = state.placeIds
     .map((id) => getPlace(id))
@@ -87,10 +81,22 @@ export function TripPlanner() {
   const destinationKey = placeNames.join(", ");
   const whenLabel = state.exactDate
     ? formatDateDdMmYyyy(state.exactDate)
-    : state.month;
+    : today
+      ? flexibleMonthLabel(state.month, today)
+      : state.month;
 
+  // Only resolve flexible labels after client clock hydrates — never call
+  // new Date() during prerender (Next cache Components).
   const startDate =
-    state.exactDate || monthToIsoHint(state.month) || "";
+    state.exactDate && /^\d{4}-\d{2}-\d{2}$/.test(state.exactDate)
+      ? state.exactDate
+      : today
+        ? resolvePlannerStartDate({
+            exactDate: "",
+            month: state.month,
+            from: today,
+          })
+        : "";
 
   const payload: InquiryPayload = {
     name: state.name,
@@ -225,9 +231,14 @@ export function TripPlanner() {
           aria-live="polite"
         >
           I&apos;d like to travel from{" "}
-          <span className="underline decoration-forest/40 underline-offset-4">
+          <button
+            type="button"
+            className="btn-press min-h-11 underline decoration-forest underline-offset-4 text-forest"
+            aria-haspopup="dialog"
+            onClick={(e) => openSheet("pickup", e.currentTarget)}
+          >
             {state.pickup || "Delhi"}
-          </span>{" "}
+          </button>{" "}
           to{" "}
           <button
             type="button"
@@ -321,6 +332,19 @@ export function TripPlanner() {
 
         {/* Contact + preferences */}
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          <label className="block text-[14px] text-stone sm:col-span-2">
+            Pickup location *
+            <input
+              type="text"
+              name="pickup"
+              autoComplete="street-address"
+              required
+              placeholder="Delhi, Tilak Nagar / airport / hotel"
+              value={state.pickup}
+              onChange={(e) => setField("pickup", e.target.value)}
+              className="mt-1 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
+            />
+          </label>
           <label className="block text-[14px] text-stone">
             Your name *
             <input
@@ -439,7 +463,7 @@ export function TripPlanner() {
               </p>
               <p className="text-[14px] text-stone">
                 Online delivery isn&apos;t configured on this preview. Use Call
-                or SMS with the summary below to reach us for real.
+                or SMS with the summary above to reach us for real.
               </p>
             </div>
           )}
@@ -513,8 +537,8 @@ export function TripPlanner() {
               >
                 {sheet === "places" && "Choose places"}
                 {sheet === "month" && "Choose dates"}
+                {sheet === "pickup" && "Pickup location"}
                 {sheet === "note" && "Add a note"}
-                {sheet === "details" && "Your details"}
               </h3>
               <button
                 type="button"
@@ -573,9 +597,33 @@ export function TripPlanner() {
               </div>
             )}
 
+            {sheet === "pickup" && (
+              <div className="mt-4">
+                <label className="block text-[14px] text-stone">
+                  Where should we pick you up?
+                  <input
+                    type="text"
+                    className="mt-2 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
+                    placeholder="Delhi, Tilak Nagar / airport / hotel"
+                    value={state.pickup}
+                    onChange={(e) => setField("pickup", e.target.value)}
+                    autoFocus
+                  />
+                </label>
+                <p className="mt-3 text-[13px] text-stone">
+                  Default is Delhi — change to a neighbourhood, airport, or
+                  hotel if you know it.
+                </p>
+              </div>
+            )}
+
             {sheet === "month" && (
               <div className="mt-4">
-                <div className="grid grid-cols-3 gap-2">
+                <p className="text-[14px] text-stone">
+                  Month only = flexible dates (next occurrence). Pick an exact
+                  date only if you know it.
+                </p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
                   {MONTHS.map((m) => (
                     <button
                       key={m}
@@ -595,6 +643,11 @@ export function TripPlanner() {
                     </button>
                   ))}
                 </div>
+                {today && !state.exactDate && (
+                  <p className="mt-3 text-[14px] text-forest">
+                    Sends as: {flexibleMonthLabel(state.month, today)}
+                  </p>
+                )}
                 <label className="mt-6 block text-[14px] text-stone">
                   Exact start date (optional, shown as dd/mm/yyyy)
                   <input
@@ -607,7 +660,7 @@ export function TripPlanner() {
                 </label>
                 {state.exactDate && (
                   <p className="mt-2 text-[14px] text-forest">
-                    Selected: {formatDateDdMmYyyy(state.exactDate)}
+                    Exact date: {formatDateDdMmYyyy(state.exactDate)}
                   </p>
                 )}
                 <label className="mt-4 block text-[14px] text-stone">

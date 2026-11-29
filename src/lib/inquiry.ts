@@ -126,7 +126,9 @@ export function parseInquiryBody(raw: unknown): {
 }
 
 export function formatDateEnIN(iso: string): string {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "?";
+  if (!iso) return "?";
+  // Pass through flexible month labels (e.g. "March 2027 (flexible dates)")
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
   const [y, m, d] = iso.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   return new Intl.DateTimeFormat("en-IN", {
@@ -135,6 +137,62 @@ export function formatDateEnIN(iso: string): string {
     year: "numeric",
     timeZone: "UTC",
   }).format(dt);
+}
+
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+/**
+ * Next occurrence of a calendar month relative to `from`.
+ * If the month has already started this year (month index &lt; current),
+ * roll to next year. Same month stays this year (still flexible).
+ */
+export function nextOccurrenceYear(
+  month: string,
+  from: Date = new Date(),
+): number {
+  const idx = MONTH_NAMES.indexOf(month as (typeof MONTH_NAMES)[number]);
+  if (idx < 0) return from.getFullYear();
+  const year = from.getFullYear();
+  return idx < from.getMonth() ? year + 1 : year;
+}
+
+/** e.g. "March 2027 (flexible dates)" — never a fake exact ISO day. */
+export function flexibleMonthLabel(
+  month: string,
+  from: Date = new Date(),
+): string {
+  const year = nextOccurrenceYear(month, from);
+  return `${month} ${year} (flexible dates)`;
+}
+
+/**
+ * Resolve what to send as startDate:
+ * - exact ISO date when the user picked one
+ * - otherwise a flexible month label with next-occurrence year
+ */
+export function resolvePlannerStartDate(opts: {
+  exactDate: string;
+  month: string;
+  from?: Date;
+}): string {
+  if (opts.exactDate && /^\d{4}-\d{2}-\d{2}$/.test(opts.exactDate)) {
+    return opts.exactDate;
+  }
+  if (opts.month) return flexibleMonthLabel(opts.month, opts.from);
+  return "";
 }
 
 export function formatDateDdMmYyyy(iso: string): string {
