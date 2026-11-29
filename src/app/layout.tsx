@@ -1,20 +1,18 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Anek_Devanagari, Mukta } from "next/font/google";
 import "./globals.css";
 import { business } from "@/lib/business";
 
 /**
- * Font budget target: &lt;150 KiB where practical.
- * - Anek: Latin only (hero/display) — one weight, preloaded (LCP font).
- * - Mukta: Latin + Devanagari for Hindi lines + body — two weights, no preload.
- * Hindi in the hero uses Mukta via inheritance on lang=hi where needed.
+ * Fonts: no preload on either face — hero display uses a system stack for LCP.
+ * Anek/Mukta swap in after paint (display: swap). Mukta carries Devanagari.
  */
 const anek = Anek_Devanagari({
   variable: "--font-anek",
   subsets: ["latin"],
   weight: ["400"],
   display: "swap",
-  preload: true,
+  preload: false,
 });
 
 const mukta = Mukta({
@@ -36,8 +34,7 @@ export const metadata: Metadata = {
   },
 };
 
-/** Hint the LCP hero image early (next/image still optimizes). */
-export const viewport = {
+export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#f6f1e7",

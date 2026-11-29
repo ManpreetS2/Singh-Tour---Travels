@@ -1,19 +1,40 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { DelhiClock } from "@/components/DelhiClock";
 
-const HERO_IMAGE = {
-  src: "/images/v2/hero-golden-temple-night-lcp.jpg",
-  alt: "Harmandir Sahib, Amritsar, glowing at night",
-  credit: "Harmandir Sahib, Amritsar · Marsmux · CC BY-SA 4.0",
-} as const;
-
+const CREDIT =
+  "Harmandir Sahib, Amritsar · Marsmux · CC BY-SA 4.0" as const;
 const HEADLINE = "North India, from Delhi.";
+const ALT = "Harmandir Sahib, Amritsar, glowing at night";
 
 /**
- * Server Hero — one priority image (shared LCP), single accessible h1.
- * Mobile stacks type then photo; desktop is ivory band + photo plane.
+ * Server Hero — art-directed LCP via getImageProps + <picture>.
+ * Mobile crop (828×1104) for phones; wider desktop source above md.
+ * fetchPriority=high on the single <img> (Next 16: don't dual-preload).
+ * Hero display type uses system fallback until Anek swaps (no font preload).
  */
 export function Hero() {
+  const common = { alt: ALT, sizes: "(max-width: 767px) 100vw, 60vw" };
+
+  const {
+    props: { srcSet: desktop },
+  } = getImageProps({
+    ...common,
+    width: 1600,
+    height: 1067,
+    quality: 72,
+    src: "/images/v2/hero-golden-temple-night-lcp.jpg",
+  });
+
+  const {
+    props: { srcSet: mobile, ...img },
+  } = getImageProps({
+    ...common,
+    width: 828,
+    height: 1104,
+    quality: 70,
+    src: "/images/v2/hero-mobile-828.jpg",
+  });
+
   return (
     <section
       className="relative overflow-hidden bg-ivory"
@@ -24,18 +45,17 @@ export function Hero() {
       </h1>
 
       <div className="pt-[var(--header-h)] md:grid md:min-h-[calc(100svh-var(--header-h))] md:grid-cols-[minmax(0,42%)_minmax(0,58%)] lg:grid-cols-[minmax(0,40%)_minmax(0,60%)]">
-        {/* Type band */}
         <div className="flex flex-col justify-center bg-ivory px-4 pb-4 pt-5 md:px-8 md:py-16 lg:px-12 xl:pl-16">
           <DelhiClock />
           <p
             aria-hidden="true"
-            className="font-display mt-3 max-w-[11ch] text-[clamp(2.35rem,9vw,2.85rem)] font-normal leading-[1.05] text-forest md:mt-5 md:text-[clamp(3.25rem,6.5vw,6rem)] md:leading-[1.02]"
+            className="hero-display mt-3 max-w-[11ch] text-[clamp(2.35rem,9vw,2.85rem)] font-normal leading-[1.05] text-forest md:mt-5 md:text-[clamp(3.25rem,6.5vw,6rem)] md:leading-[1.02]"
           >
             {HEADLINE}
           </p>
           <p
             lang="hi"
-            className="font-display mt-2 text-[1.15rem] font-normal text-stone md:mt-4 md:text-[clamp(1.35rem,2.2vw,1.85rem)]"
+            className="mt-2 text-[1.15rem] font-normal text-stone md:mt-4 md:text-[clamp(1.35rem,2.2vw,1.85rem)]"
           >
             दिल्ली से, आपके हिसाब से।
           </p>
@@ -59,18 +79,24 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Single LCP photo plane */}
         <figure className="relative left-1/2 h-[50svh] min-h-[300px] w-screen max-w-[100vw] -translate-x-1/2 md:left-auto md:h-auto md:min-h-full md:w-full md:max-w-none md:translate-x-0">
-          <Image
-            src={HERO_IMAGE.src}
-            alt={HERO_IMAGE.alt}
-            fill
-            priority
-            fetchPriority="high"
-            quality={72}
-            sizes="(min-width: 768px) 60vw, 100vw"
-            className="object-cover object-[50%_38%] md:object-[48%_35%]"
-          />
+          <picture>
+            <source media="(min-width: 768px)" srcSet={desktop} sizes="60vw" />
+            <source media="(max-width: 767px)" srcSet={mobile} sizes="100vw" />
+            <img
+              {...img}
+              alt={ALT}
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_40%] md:object-[48%_35%]"
+              style={{
+                ...img.style,
+                position: "absolute",
+                width: "100%",
+                height: "100%",
+              }}
+            />
+          </picture>
           <figcaption className="absolute inset-x-0 bottom-0 z-10 bg-[color-mix(in_srgb,var(--forest-deep)_80%,transparent)] px-4 py-2 text-[12px] text-mist md:inset-x-auto md:bottom-6 md:left-6 md:max-w-md md:px-3 md:text-[13px]">
             <a
               href="https://commons.wikimedia.org/wiki/File:Golden_Temple_nighttime.jpg"
@@ -78,7 +104,7 @@ export function Hero() {
               rel="noopener noreferrer"
               className="link-underline inline-flex min-h-11 items-center text-mist"
             >
-              {HERO_IMAGE.credit}
+              {CREDIT}
             </a>
           </figcaption>
         </figure>

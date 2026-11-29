@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev -p 43123",
     "build": "next build --webpack",
+    "analyze": "ANALYZE=true next build --webpack",
     "start": "next start -p 43123",
     "lint": "eslint",
     "test:inquiry": "node scripts/test-inquiry.mjs",
@@ -23,6 +24,7 @@
     "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
+    "@next/bundle-analyzer": "^16.4.6",
     "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",

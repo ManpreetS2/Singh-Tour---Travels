@@ -67,6 +67,9 @@ Preserves V3 at tag `v3.0` → `7da58d5`. No further pushes to `v3-luxury`.
 - Sticky map sibling in tall parent; Escape menu + `showModal` sheets; SMS beside Call; GSAP desktop-only; reduced-motion chapters full contrast; Amber interlude ≤100svh on mobile; single h1 (sr-only + aria-hidden visuals); contrast fixes for labels on forest-deep.
 
 ### Perf notes
-- Fonts: Anek Latin 400 (preload) + Mukta Latin/Devanagari 400 → ~100 KiB transferred.
+- Fonts: Anek Latin 400 + Mukta Latin/Devanagari 400, **no preload** → ~100 KiB; hero display uses system fallback until swap.
 - Webpack + `@tailwindcss/postcss` for production CSS (Turbopack prod CSS hrefs were broken).
-- Hero is a server component with one priority image; DelhiClock is the only hero client island.
+- Hero: server component + `getImageProps` art direction (`hero-mobile-828` / desktop LCP JPEG); `fetchPriority=high` on single `<img>`; next/image AVIF/WebP at 390w ≈11 KiB.
+- Islands: Header / Statement / PlannerIsland (Gallery+TripPlanner) / BelowFold (WindowOpens+RoutesMap, dynamic) / MobileStickyBar. Reviews/Contact/Footer server.
+- Bundle (first load, no below-fold scroll): ~533 KiB JS — dominated by Next/React framework chunks (~480 KiB); app `page` ~38 KiB; GSAP only in lazy RoutesMap chunks (not on mobile first load).
+- Mobile LCP under slow-4G simulate stays ~3.3s; 2.5s not reachable without leaving React/Next or gutting above-fold media.
