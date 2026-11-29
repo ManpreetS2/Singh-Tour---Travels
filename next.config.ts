@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     // Include 390 for Moto-class LCP srcset
     deviceSizes: [390, 640, 750, 828, 1080, 1200, 1920],
     imageSizes: [64, 96, 128, 256, 384],
+    // Allow hero qualities below the default 75
+    qualities: [60, 65, 70, 72, 75],
   },
   // Dev (Turbopack) CSS; production uses webpack + postcss (@tailwindcss/postcss).
   turbopack: {

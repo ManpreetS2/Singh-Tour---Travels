@@ -7,17 +7,26 @@ const HEADLINE = "Every journey, made yours.";
 
 /**
  * Server Hero — art-directed LCP.
- * One URL per viewport; media-gated ReactDOM.preload matches picture sources.
+ * One preload URL per viewport; picture srcSet lets the browser pick width.
  */
 export function Hero() {
-  const { desktopSrc, mobileSrc, alt, credit, creditUrl } = getHeroImageUrls();
+  const {
+    mobilePreload,
+    desktopPreload,
+    mobileSrcSet,
+    desktopSrcSet,
+    mobileFallback,
+    alt,
+    credit,
+    creditUrl,
+  } = getHeroImageUrls();
 
-  preload(mobileSrc, {
+  preload(mobilePreload, {
     as: "image",
     media: "(max-width: 767px)",
     fetchPriority: "high",
   });
-  preload(desktopSrc, {
+  preload(desktopPreload, {
     as: "image",
     media: "(min-width: 768px)",
     fetchPriority: "high",
@@ -75,9 +84,15 @@ export function Hero() {
 
         <figure className="hero-image-frame relative left-1/2 h-[50svh] min-h-[300px] w-screen max-w-[100vw] -translate-x-1/2 md:left-auto md:h-auto md:min-h-full md:w-full md:max-w-none md:translate-x-0">
           <picture>
-            <source media="(min-width: 768px)" srcSet={desktopSrc} />
+            <source
+              media="(min-width: 768px)"
+              srcSet={desktopSrcSet}
+              sizes="60vw"
+            />
             <img
-              src={mobileSrc}
+              src={mobileFallback}
+              srcSet={mobileSrcSet}
+              sizes="100vw"
               alt={alt}
               width={828}
               height={1104}
