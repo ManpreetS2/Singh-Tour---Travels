@@ -4,15 +4,15 @@ import { ServicesPhoto } from "@/components/ServicesPhoto";
 const HOW = [
   {
     title: "Tell us the trip",
-    body: "Places, dates, and how many of you.",
+    body: "Places, dates and how many of you, in the planner below or on a call.",
   },
   {
-    title: "We send a quote",
-    body: "A personalized price on our own number.",
+    title: "Get a personalized quote",
+    body: "We reply with a quote made for your trip.",
   },
   {
-    title: "Your driver arrives",
-    body: "At the time and place you asked for.",
+    title: "Travel with a driver",
+    body: "A private car and its driver take you from Delhi.",
   },
 ] as const;
 
@@ -34,8 +34,8 @@ export function Services() {
             A car, a driver, and the road out of Delhi.
           </h2>
           <p className="s3-lede rv3">
-            One private car with a driver. You choose the places and the day —
-            we take the road.
+            A private car with a driver, arranged around your plan. You choose
+            the places and the dates; we come back with a personalized quote.
           </p>
         </div>
       </div>
@@ -47,7 +47,8 @@ export function Services() {
         </div>
       </div>
 
-      <div className="s3-wrap">
+      <div className="s3-wrap s3-how-wrap">
+        <p className="s3-eyebrow s3-how-eyebrow rv3">How it works</p>
         <ol className="s3-how rv3">
           {HOW.map((step, i) => (
             <li key={step.title}>

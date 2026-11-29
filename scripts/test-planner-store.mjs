@@ -128,5 +128,30 @@ selectTripType("outstation");
 assert.equal(getPlannerSnapshotForTest().placeIds[0], "agra");
 assert.equal(getPlannerSnapshotForTest().tripType, "outstation");
 
-console.log("PASS selectTripType merge + clean()");
+// 5) Future v>1 must not be downgraded on read or selectTripType write
+__resetPlannerStoreForTest({
+  v: 3,
+  placeIds: ["jaipur"],
+  pickup: "Delhi",
+  month: "June",
+  people: 4,
+  tripType: "local",
+  name: "Future",
+  phone: "",
+  email: "",
+  note: "",
+  vehiclePreference: "",
+  exactDate: "",
+  endDate: "",
+  customDestination: "",
+});
+assert.equal(getPlannerSnapshotForTest().v, 3);
+assert.equal(getPlannerSnapshotForTest().tripType, "local");
+selectTripType("other", "services");
+const future = getPlannerSnapshotForTest();
+assert.equal(future.v, 3, "must not rewrite v>1 down to STORE_VERSION");
+assert.equal(future.tripType, "other");
+assert.deepEqual(future.placeIds, ["jaipur"]);
+
+console.log("PASS selectTripType merge + clean() + future v");
 console.log("planner-store: all checks passed");

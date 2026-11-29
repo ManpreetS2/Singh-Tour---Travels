@@ -1311,6 +1311,7 @@ dialog[open] {
 }
 
 .sb-photo {
+  position: relative;
   margin: 0;
   width: 100%;
   aspect-ratio: 4 / 5;
@@ -1318,20 +1319,52 @@ dialog[open] {
   overflow: hidden;
 }
 
-.sb-photo picture,
-.sb-photo img {
+/* JS picture fills the box once hydrated; hide empty pre-src shell */
+.sb-photo > .sb-photo-js {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.sb-photo > .sb-photo-js.is-ready {
+  display: block;
+}
+
+.sb-photo > .sb-photo-js img,
+.sb-photo-fallback,
+.sb-photo-fallback img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Right-biased 4:5 source already keeps the Harsil sign in frame */
-  object-position: center;
+  /* Keep HARSIL above the overlapping panel on small screens */
+  object-position: right 28%;
+}
+
+.sb-photo noscript {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sb-photo-fallback {
+  width: 100%;
+  height: 100%;
+  margin: 0;
 }
 
 @media (min-width: 768px) {
   .sb-photo {
     aspect-ratio: 21 / 9;
     background: var(--s3-avg-d);
+  }
+
+  .sb-photo > .sb-photo-js img,
+  .sb-photo-fallback img {
+    object-position: center;
   }
 }
 
@@ -1348,7 +1381,8 @@ dialog[open] {
 }
 
 .sb-panel {
-  margin: -4.5rem 0 0;
+  /* Shallower overlap on mobile so हर्षिल / HARSIL stays clear of the panel */
+  margin: -3rem 0 0;
   padding: 1.5rem 1.25rem;
   background: var(--ivory);
   color: var(--forest);
@@ -1389,10 +1423,14 @@ dialog[open] {
   color: var(--forest);
 }
 
+/* Joined segmented control — forest border ≥3:1 on ivory */
 .sb-segments {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  gap: 0;
+  border: 1.5px solid var(--forest);
+  border-radius: 2px;
+  overflow: hidden;
 }
 
 .sb-seg {
@@ -1402,19 +1440,23 @@ dialog[open] {
   justify-content: center;
   min-height: 48px;
   padding: 0.65rem 0.75rem;
-  border: 1.5px solid color-mix(in srgb, var(--forest) 28%, transparent);
-  border-radius: 2px;
+  border: 0;
+  border-radius: 0;
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.25;
   text-align: center;
   color: var(--forest);
+  background: var(--ivory);
   cursor: pointer;
+}
+
+.sb-seg + .sb-seg {
+  border-left: 1.5px solid var(--forest);
 }
 
 .sb-seg:has(input:checked) {
   background: var(--forest);
-  border-color: var(--forest);
   color: var(--ivory);
 }
 
@@ -1426,9 +1468,16 @@ dialog[open] {
   cursor: pointer;
 }
 
-.sb-seg:focus-within {
-  outline: 2px solid var(--brick);
-  outline-offset: -4px;
+/* Focus ring only for keyboard — ivory/gold on forest fill (≥3:1) */
+.sb-seg:has(input:focus-visible) {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+  z-index: 1;
+}
+
+.sb-seg:has(input:checked):has(input:focus-visible) {
+  outline-color: var(--ivory);
+  box-shadow: 0 0 0 1px var(--forest);
 }
 
 .sb-panes {
@@ -1448,6 +1497,7 @@ dialog[open] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.4rem;
   min-height: 48px;
   width: 100%;
   padding: 0.75rem 1.25rem;
@@ -1459,6 +1509,11 @@ dialog[open] {
   font-weight: 500;
   cursor: pointer;
   transition: transform var(--dur-press) var(--ease-out);
+}
+
+.sb-submit-arrow {
+  font-weight: 400;
+  line-height: 1;
 }
 
 .sb-submit:active {
@@ -1484,35 +1539,62 @@ dialog[open] {
 }
 
 /* How it works — compact under the overlapping panel */
+.s3-how-wrap {
+  margin-top: 2.5rem;
+}
+
+.s3-how-eyebrow {
+  margin-bottom: 1.25rem;
+}
+
 .s3-how {
   list-style: none;
-  margin: 2.5rem 0 0;
-  padding: 0;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
   display: grid;
   gap: 1.5rem;
+  position: relative;
+}
+
+/* Mobile / tablet: vertical route line */
+.s3-how::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  bottom: 0.55rem;
+  left: 0.35rem;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    var(--brick-light),
+    color-mix(in srgb, var(--gold-light) 55%, transparent)
+  );
+  pointer-events: none;
 }
 
 @media (min-width: 1024px) {
-  .s3-how {
+  .s3-how-wrap {
     margin-top: 3rem;
+  }
+
+  .s3-how {
     grid-template-columns: repeat(3, 1fr);
     gap: 1.75rem;
-    position: relative;
+    padding-left: 0;
   }
 
   .s3-how::before {
-    content: "";
-    position: absolute;
     top: 0.55rem;
+    bottom: auto;
     left: 0.35rem;
     right: 0.35rem;
+    width: auto;
     height: 2px;
     background: linear-gradient(
       90deg,
       var(--brick-light),
       color-mix(in srgb, var(--gold-light) 55%, transparent)
     );
-    pointer-events: none;
   }
 }
 
@@ -1523,11 +1605,18 @@ dialog[open] {
   width: 12px;
   height: 12px;
   margin-bottom: 0.75rem;
+  margin-left: -1.05rem;
   border-radius: 50%;
   background: var(--brick-light);
   font-size: 0;
   position: relative;
   z-index: 1;
+}
+
+@media (min-width: 1024px) {
+  .s3-how-n {
+    margin-left: 0;
+  }
 }
 
 .s3-how h3 {

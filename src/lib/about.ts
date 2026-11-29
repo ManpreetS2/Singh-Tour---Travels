@@ -1,12 +1,6 @@
 import { business, callUrl } from "@/lib/business";
 
 /**
- * Section 2 (Brand & Trust) copy.
- * H2 is provisional until the owner consents to naming drivers — change here only.
- */
-export const ABOUT_H2 = "From Tilak Nagar, at any hour.";
-
-/**
  * Pull quotes: verbatim review text with driver names trimmed via ellipsis.
  * Sources (business.ts reviews) — not shown on screen:
  * - Ravinder Singh: "Travelled from panipat… sukhwant ji was very punctual…"
@@ -52,7 +46,6 @@ export const aboutReasons = [
   {
     id: "03",
     title: "A local business",
-    // Sole Tilak Nagar mention outside ABOUT_H2 — address for directions.
     body: "We are based in Tilak Nagar, Delhi, and you are welcome to find us at 1457, TC Camp, Tagore Garden Extension, Delhi 110027.",
     action: {
       href: business.googleMapsDirections,

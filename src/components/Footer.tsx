@@ -62,6 +62,7 @@ export function Footer() {
             className="text-gold-light underline underline-offset-2"
           >
             {HERO_CREDIT.author}
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
           ,{" "}
           <a
@@ -71,11 +72,12 @@ export function Footer() {
             className="text-gold-light underline underline-offset-2"
           >
             {HERO_CREDIT.license}
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </p>
 
         <p className="mt-3 max-w-[72ch] text-[14px] leading-relaxed">
-          Section photos via Pexels: Harsil winter road —{" "}
+          Section photo via Pexels: Harsil winter road —{" "}
           <a
             href="https://www.pexels.com/photo/scenic-winter-road-through-harsil-uttarakhand-29855009/"
             target="_blank"
@@ -83,6 +85,7 @@ export function Footer() {
             className="text-gold-light underline underline-offset-2"
           >
             Hrishav Jha
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
           ,{" "}
           <a
@@ -92,6 +95,7 @@ export function Footer() {
             className="text-gold-light underline underline-offset-2"
           >
             Pexels License
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </p>
 
@@ -109,6 +113,7 @@ export function Footer() {
                   className="link-underline inline-flex min-h-11 items-center py-1 text-mist"
                 >
                   {c.place} — {c.credit} · {c.license}
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
             ))}

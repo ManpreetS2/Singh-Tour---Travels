@@ -2,9 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
+const ALT =
+  "Winter road through Harsil, Uttarakhand, with a Hindi and English road sign for Uttarkashi, Harsil and Mukhba";
+
 /**
  * Deferred Harsil landscape — sources stay on data-* until window load +
  * IntersectionObserver (rootMargin 200px). Prevents S3 from racing hero LCP.
+ * No-JS: <noscript> picture with the 828 4:5 sources (not the 1920 WebP).
  */
 export function ServicesPhoto() {
   const figRef = useRef<HTMLElement | null>(null);
@@ -23,16 +27,20 @@ export function ServicesPhoto() {
           if (!entries.some((e) => e.isIntersecting)) return;
           io?.disconnect();
           io = null;
+          const pic = fig.querySelector("picture.sb-photo-js");
           fig.querySelectorAll("source[data-srcset]").forEach((el) => {
             const s = el as HTMLSourceElement;
             s.srcset = s.dataset.srcset || "";
             s.removeAttribute("data-srcset");
           });
-          const img = fig.querySelector("img[data-src]") as HTMLImageElement | null;
+          const img = fig.querySelector(
+            "img[data-src]",
+          ) as HTMLImageElement | null;
           if (img?.dataset.src) {
             img.src = img.dataset.src;
             img.removeAttribute("data-src");
           }
+          pic?.classList.add("is-ready");
         },
         { rootMargin: "200px 0px" },
       );
@@ -54,7 +62,7 @@ export function ServicesPhoto() {
 
   return (
     <figure ref={figRef} className="sb-photo">
-      <picture>
+      <picture className="sb-photo-js">
         <source
           media="(min-width: 768px)"
           type="image/avif"
@@ -78,21 +86,44 @@ export function ServicesPhoto() {
           sizes="100vw"
         />
         <img
-          alt="Winter road through Harsil, Uttarakhand, with a Hindi and English road sign for Uttarkashi, Harsil and Mukhba"
-          width={1920}
-          height={823}
+          alt={ALT}
+          width={828}
+          height={1035}
           decoding="async"
-          data-src="/images/services/harsil-road-21x9-1920.webp"
+          data-src="/images/services/harsil-road-4x5-828.webp"
         />
       </picture>
       <noscript>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/services/harsil-road-21x9-1920.webp"
-          alt="Winter road through Harsil, Uttarakhand, with a Hindi and English road sign for Uttarkashi, Harsil and Mukhba"
-          width={1920}
-          height={823}
-        />
+        <picture className="sb-photo-fallback">
+          <source
+            media="(min-width: 768px)"
+            type="image/avif"
+            srcSet="/images/services/harsil-road-21x9-1280.avif 1280w, /images/services/harsil-road-21x9-1920.avif 1920w"
+            sizes="100vw"
+          />
+          <source
+            media="(min-width: 768px)"
+            type="image/webp"
+            srcSet="/images/services/harsil-road-21x9-1280.webp 1280w, /images/services/harsil-road-21x9-1920.webp 1920w"
+            sizes="100vw"
+          />
+          <source
+            type="image/avif"
+            srcSet="/images/services/harsil-road-4x5-480.avif 480w, /images/services/harsil-road-4x5-828.avif 828w"
+            sizes="100vw"
+          />
+          <source
+            type="image/webp"
+            srcSet="/images/services/harsil-road-4x5-480.webp 480w, /images/services/harsil-road-4x5-828.webp 828w"
+            sizes="100vw"
+          />
+          <img
+            src="/images/services/harsil-road-4x5-828.webp"
+            alt={ALT}
+            width={828}
+            height={1035}
+          />
+        </picture>
       </noscript>
     </figure>
   );

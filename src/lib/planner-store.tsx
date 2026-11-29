@@ -121,8 +121,12 @@ function clean(raw: unknown): PlannerState {
   next.email = asString(o.email, 120);
 
   const v = o.v;
-  next.v =
-    typeof v === "number" && Number.isFinite(v) ? Math.max(1, Math.floor(v)) : STORE_VERSION;
+  if (typeof v === "number" && Number.isFinite(v) && v >= 1) {
+    // Keep a future schema version as-is — never downgrade v>STORE_VERSION.
+    next.v = Math.floor(v);
+  } else {
+    next.v = STORE_VERSION;
+  }
 
   return next;
 }
@@ -194,7 +198,10 @@ export function selectTripType(
   const previous = memory.tripType;
   const persisted = write((prev) => ({
     ...prev,
-    v: STORE_VERSION,
+    // Do not rewrite a future payload's v downward.
+    ...(typeof prev.v === "number" && prev.v > STORE_VERSION
+      ? {}
+      : { v: STORE_VERSION }),
     tripType: nextType,
   }));
 

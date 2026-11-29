@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { selectTripType } from "@/lib/planner-store";
 
 type Svc = "outstation" | "other";
@@ -11,24 +11,24 @@ const COPY: Record<
 > = {
   outstation: {
     label: "Trip out of Delhi",
-    pane: "Hills, river towns, and the old cities — we drive you from Delhi and bring you back when you are ready.",
+    pane: "A private car with a driver for your journey out of Delhi. Choose places and dates in the planner; we come back with a personalized quote.",
     button: "Plan a trip out of Delhi",
     statusLabel: "Outstation",
   },
   other: {
     label: "Something else",
-    pane: "An airport run, a day in the city, or a plan that does not fit a label. Tell us what you need.",
+    pane: "Need a different kind of journey? Tell us what you have in mind and we will tell you whether we can arrange it.",
     button: "Tell us your plan",
-    statusLabel: "Something else",
+    statusLabel: "Other",
   },
 };
 
 /**
  * Client island: journey choice → merge tripType into planner store, then
  * scroll/focus #plan. No PlannerProvider required.
+ * Single announcement: role=status only (no planner note / no extra live region).
  */
 export function ServicesChoice() {
-  const legendId = useId();
   const [svc, setSvc] = useState<Svc>("outstation");
   const [status, setStatus] = useState("");
 
@@ -67,15 +67,11 @@ export function ServicesChoice() {
       onSubmit={onSubmit}
     >
       <fieldset>
-        <legend id={legendId}>
+        <legend>
           <h3 className="sb-legend">What kind of journey?</h3>
         </legend>
 
-        <div
-          className="sb-segments"
-          role="radiogroup"
-          aria-labelledby={legendId}
-        >
+        <div className="sb-segments">
           {(Object.keys(COPY) as Svc[]).map((id) => (
             <label key={id} className="sb-seg">
               <input
@@ -105,10 +101,14 @@ export function ServicesChoice() {
 
         <button type="submit" className="sb-submit">
           {COPY[svc].button}
+          <span className="sb-submit-arrow" aria-hidden="true">
+            →
+          </span>
         </button>
       </fieldset>
 
-      <p className="s3-status" role="status" aria-live="polite">
+      {/* role=status implies polite live region — do not also set aria-live */}
+      <p className="s3-status" role="status">
         {status}
       </p>
     </form>
