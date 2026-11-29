@@ -1225,3 +1225,373 @@ dialog[open] {
     padding-bottom: 4.5rem;
   }
 }
+
+/* ——— Section 3 · Services (Direction B) ——— */
+.s3 {
+  --s3-avg-m: #413c32;
+  --s3-avg-d: #484137;
+  background: var(--forest-deep);
+  color: var(--ivory);
+  padding: 5.5rem 0 6.5rem;
+}
+
+@media (min-width: 1024px) {
+  .s3 {
+    padding: 7rem 0 8rem;
+  }
+}
+
+.s3-wrap {
+  width: min(1200px, 100%);
+  margin-inline: auto;
+  padding-inline: max(var(--s2-g), env(safe-area-inset-left))
+    max(var(--s2-g), env(safe-area-inset-right));
+}
+
+.s3-eyebrow {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-bricolage-text), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--gold-light);
+}
+
+.s3-head {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .s3-head {
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: 24px;
+    align-items: end;
+  }
+}
+
+.s3-h2 {
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
+  font-weight: 340;
+  font-stretch: 114%;
+  line-height: 1.02;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+
+@media (min-width: 1024px) {
+  .s3-h2 {
+    grid-column: 1 / span 7;
+  }
+}
+
+.s3-lede {
+  margin: 0;
+  max-width: 40ch;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--mist);
+}
+
+@media (min-width: 1024px) {
+  .s3-lede {
+    grid-column: 9 / span 4;
+    justify-self: end;
+    text-align: left;
+  }
+}
+
+.s3-band {
+  margin-top: 3rem;
+}
+
+.sb-photo {
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: var(--s3-avg-m);
+  overflow: hidden;
+}
+
+.sb-photo picture,
+.sb-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Right-biased 4:5 source already keeps the Harsil sign in frame */
+  object-position: center;
+}
+
+@media (min-width: 768px) {
+  .sb-photo {
+    aspect-ratio: 21 / 9;
+    background: var(--s3-avg-d);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sb-photo {
+    aspect-ratio: auto;
+    height: min(43vw, 640px);
+  }
+}
+
+.s3-panel-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.sb-panel {
+  margin: -4.5rem 0 0;
+  padding: 1.5rem 1.25rem;
+  background: var(--ivory);
+  color: var(--forest);
+  border-radius: 2px;
+}
+
+@media (min-width: 768px) {
+  .sb-panel {
+    max-width: 520px;
+    margin-top: -7.5rem;
+    padding: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sb-panel {
+    width: calc(41.666% - 8px);
+    max-width: none;
+    margin-top: -10.5rem;
+    padding: 2.25rem 2.25rem 2rem;
+  }
+}
+
+.sb-panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.sb-legend {
+  margin: 0 0 1rem;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  font-weight: 340;
+  font-stretch: 110%;
+  line-height: 1.15;
+  color: var(--forest);
+}
+
+.sb-segments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.sb-seg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.65rem 0.75rem;
+  border: 1.5px solid color-mix(in srgb, var(--forest) 28%, transparent);
+  border-radius: 2px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--forest);
+  cursor: pointer;
+}
+
+.sb-seg:has(input:checked) {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--ivory);
+}
+
+.sb-seg input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.sb-seg:focus-within {
+  outline: 2px solid var(--brick);
+  outline-offset: -4px;
+}
+
+.sb-panes {
+  margin-top: 1rem;
+}
+
+.sb-pane {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--stone);
+}
+
+.sb-submit {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--ivory);
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.sb-submit:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sb-submit:hover {
+    background: var(--garden);
+  }
+}
+
+.s3-status {
+  margin: 0.75rem 0 0;
+  min-height: 1.25em;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--stone);
+}
+
+.s3-status:empty {
+  display: none;
+}
+
+/* How it works — compact under the overlapping panel */
+.s3-how {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .s3-how {
+    margin-top: 3rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem;
+    position: relative;
+  }
+
+  .s3-how::before {
+    content: "";
+    position: absolute;
+    top: 0.55rem;
+    left: 0.35rem;
+    right: 0.35rem;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      var(--brick-light),
+      color-mix(in srgb, var(--gold-light) 55%, transparent)
+    );
+    pointer-events: none;
+  }
+}
+
+.s3-how-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: var(--brick-light);
+  font-size: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.s3-how h3 {
+  margin: 0;
+  font-family: var(--font-bricolage-text), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ivory);
+}
+
+.s3-how p {
+  margin: 0.35rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--mist);
+  max-width: 36ch;
+}
+
+#plan-heading:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes s3-rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @keyframes s3-photo {
+      from {
+        transform: scale(1.06);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+    .rv3 {
+      animation: s3-rise var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 55%;
+    }
+    .sb-photo img {
+      animation: s3-photo var(--ease-image) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv3,
+  .sb-photo img,
+  .sb-submit {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

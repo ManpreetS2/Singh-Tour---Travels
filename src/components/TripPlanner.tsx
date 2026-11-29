@@ -261,6 +261,7 @@ export function TripPlanner() {
         <p className="font-label">Trip planner</p>
         <h2
           id="plan-heading"
+          tabIndex={-1}
           className="font-display mt-3 text-[clamp(1.85rem,4vw,3rem)] font-normal leading-tight text-forest"
         >
           Compose your journey

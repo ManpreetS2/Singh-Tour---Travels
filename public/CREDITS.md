@@ -17,6 +17,7 @@ All photographs are free-license stand-ins used for this demo. They are **not** 
 | `public/images/mountain-pass.jpg` | Mountain pass | [Unsplash](https://unsplash.com/photos/photo-1464822759023-fed622ff2c3b) | Unsplash License |
 | `public/images/weekend-near-delhi.jpg` | Heritage / weekend mood | [Unsplash](https://unsplash.com/photos/photo-1582979512210-99b6a53386f9) | Unsplash License |
 | `public/images/rishikesh.jpg` | Spiritual temple (archive / unused card) | [Unsplash](https://unsplash.com/photos/photo-1582510003544-4d00b7f74220) | Unsplash License |
+| `public/images/services/harsil-road-*` | Harsil winter road + Hindi/English sign (S3) | [Pexels](https://www.pexels.com/photo/scenic-winter-road-through-harsil-uttarakhand-29855009/) — Hrishav Jha | Pexels License |
 
 Unsplash License: https://unsplash.com/license  
 Pexels License: https://www.pexels.com/license/

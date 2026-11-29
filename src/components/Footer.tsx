@@ -74,6 +74,27 @@ export function Footer() {
           </a>
         </p>
 
+        <p className="mt-3 max-w-[72ch] text-[14px] leading-relaxed">
+          Section photos via Pexels: Harsil winter road —{" "}
+          <a
+            href="https://www.pexels.com/photo/scenic-winter-road-through-harsil-uttarakhand-29855009/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gold-light underline underline-offset-2"
+          >
+            Hrishav Jha
+          </a>
+          ,{" "}
+          <a
+            href="https://www.pexels.com/license/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gold-light underline underline-offset-2"
+          >
+            Pexels License
+          </a>
+        </p>
+
         <details className="mt-10 border-t border-garden pt-8">
           <summary className="cursor-pointer text-[14px] font-medium text-gold-light">
             Photo credits ({unique.length})

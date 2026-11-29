@@ -12,7 +12,8 @@
     "test:inquiry-unit": "npx --yes tsx scripts/test-inquiry-unit.mjs",
     "test:map": "node scripts/map-coverage.mjs",
     "test:planner": "node scripts/test-planner-persist.mjs",
-    "test": "npm run test:inquiry-unit && npm run test:inquiry && npm run test:map && npm run test:planner",
+    "test:planner-store": "npx --yes tsx scripts/test-planner-store.mjs",
+    "test": "npm run test:inquiry-unit && npm run test:inquiry && npm run test:map && npm run test:planner && npm run test:planner-store",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
