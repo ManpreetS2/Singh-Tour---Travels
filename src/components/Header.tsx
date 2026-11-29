@@ -135,8 +135,9 @@ export function Header() {
             <Wordmark compact light={overPhoto} />
           </a>
 
+          {/* Full desktop nav from xl (1280+). Below that: compact header + menu. */}
           <nav
-            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0 lg:flex xl:gap-1"
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 xl:flex"
             aria-label="Primary"
           >
             {nav.map((item) => (
@@ -144,10 +145,7 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 text-[14px] font-medium transition-colors duration-160 xl:px-3.5 xl:text-[15px]",
-                  // About stays in the mobile menu; show in desktop nav only from xl
-                  // so "Plan your journey" never wraps at 1024–1100.
-                  item.href === "#about" && "hidden xl:inline-flex",
+                  "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-[15px] font-medium transition-colors duration-160",
                   overPhoto
                     ? "hover:bg-ivory/14"
                     : "hover:bg-forest/8",
@@ -158,26 +156,26 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <a
               href={callUrl()}
               aria-label={`Call ${business.phoneDisplay}`}
               className={cn(
-                "btn-press inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border px-3 text-[15px] font-medium transition-colors duration-160 max-[399px]:px-0 lg:px-4",
+                "btn-press inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border px-3 text-[15px] font-medium transition-colors duration-160 max-[399px]:px-0 xl:px-4",
                 overPhoto
                   ? "border-ivory/45 hover:bg-ivory/14"
                   : "border-forest/28 hover:bg-forest/8",
               )}
             >
               <PhoneIcon />
-              <span className="hidden lg:inline">{business.phoneDisplay}</span>
-              <span className="hidden min-[400px]:inline lg:hidden">Call</span>
+              <span className="hidden xl:inline">{business.phoneDisplay}</span>
+              <span className="hidden min-[400px]:inline xl:hidden">Call</span>
             </a>
             <button
               ref={menuBtnRef}
               type="button"
               className={cn(
-                "btn-press inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-[15px] font-medium lg:hidden",
+                "btn-press inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-[15px] font-medium xl:hidden",
                 overPhoto
                   ? "border-ivory/45 hover:bg-ivory/14"
                   : "border-forest/28",
@@ -209,7 +207,7 @@ export function Header() {
         aria-labelledby={titleId}
         hidden={!open && !closing}
         className={cn(
-          "menu-sheet fixed inset-0 z-[60] flex flex-col overflow-y-auto overscroll-contain bg-forest-deep text-ivory lg:hidden",
+          "menu-sheet fixed inset-0 z-[60] flex flex-col overflow-y-auto overscroll-contain bg-forest-deep text-ivory xl:hidden",
           "pt-[env(safe-area-inset-top)] pr-[max(1.5rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.5rem,env(safe-area-inset-left))]",
           open && !closing && "is-open",
           closing && "is-closing",

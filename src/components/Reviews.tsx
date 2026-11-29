@@ -29,6 +29,7 @@ export function Reviews() {
           className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-forest underline decoration-forest/55 underline-offset-[3px]"
         >
           Read all {business.reviewCount} reviews on Google
+          <span className="sr-only"> (opens in a new tab)</span>
           <svg
             className="h-4 w-4 shrink-0"
             aria-hidden

@@ -63,6 +63,10 @@ type SubmitState =
   | { status: "failed"; message: string }
   | { status: "validation"; message: string };
 
+/** Shared online-failure copy — shown once in the alert (no duplicate heading). */
+const FAILED_ONLINE_MESSAGE =
+  "Couldn't complete online. Please Call or SMS us with the summary.";
+
 export function TripPlanner() {
   const { state, setField, togglePlace, removePlace, hydrated } = usePlanner();
   const [sheetRef, sheetDialog] = useDialog();
@@ -190,8 +194,7 @@ export function TripPlanner() {
         if ((!res.ok && res.status >= 500) || !json.errors) {
           setSubmit({
             status: "failed",
-            message:
-              "We couldn't complete online. Please Call or SMS us with the summary.",
+            message: FAILED_ONLINE_MESSAGE,
           });
           return;
         }
@@ -228,20 +231,19 @@ export function TripPlanner() {
       if (json.delivered === "fallback") {
         setSubmit({
           status: "failed",
-          message:
-            "We couldn't reach the online channel. Please Call or SMS us with the summary.",
+          message: FAILED_ONLINE_MESSAGE,
         });
         return;
       }
 
       setSubmit({
         status: "failed",
-        message: "Something went wrong. Please Call or SMS us.",
+        message: FAILED_ONLINE_MESSAGE,
       });
     } catch {
       setSubmit({
         status: "failed",
-        message: "Network error. Please Call or SMS us with the summary.",
+        message: FAILED_ONLINE_MESSAGE,
       });
     }
   };
@@ -531,12 +533,9 @@ export function TripPlanner() {
             </div>
           )}
           {submit.status === "failed" && (
-            <div className="mt-4 space-y-2" role="alert">
-              <p className="text-[15px] font-medium text-charcoal">
-                Couldn&apos;t complete online.
-              </p>
-              <p className="text-[14px] text-stone">{submit.message}</p>
-            </div>
+            <p className="mt-4 text-[15px] text-stone" role="alert">
+              {submit.message}
+            </p>
           )}
           {submit.status === "validation" && (
             <p className="mt-4 text-[15px] text-stone" role="alert">

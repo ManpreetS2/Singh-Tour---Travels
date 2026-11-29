@@ -15,7 +15,6 @@ All photographs are free-license stand-ins used for this demo. They are **not** 
 | `public/images/delhi-india-gate.jpg` | India Gate, Delhi | [Unsplash](https://unsplash.com/photos/photo-1587474260584-136574528ed5) | Unsplash License |
 | `public/images/ladakh-road.jpg` | High mountain landscape | [Unsplash](https://unsplash.com/photos/photo-1464822759023-fed622ff2c3b) | Unsplash License |
 | `public/images/mountain-pass.jpg` | Mountain pass | [Unsplash](https://unsplash.com/photos/photo-1464822759023-fed622ff2c3b) | Unsplash License |
-| `public/images/car-journey.jpg` | Road journey atmosphere | [Unsplash](https://unsplash.com/photos/photo-1449965408869-eaa3f722e40d) | Unsplash License |
 | `public/images/weekend-near-delhi.jpg` | Heritage / weekend mood | [Unsplash](https://unsplash.com/photos/photo-1582979512210-99b6a53386f9) | Unsplash License |
 | `public/images/rishikesh.jpg` | Spiritual temple (archive / unused card) | [Unsplash](https://unsplash.com/photos/photo-1582510003544-4d00b7f74220) | Unsplash License |
 

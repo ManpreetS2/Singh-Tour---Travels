@@ -2,7 +2,7 @@ import { MilestoneMark } from "@/components/icons/MilestoneMark";
 import { HindiNameMark } from "@/components/icons/HindiNameMark";
 import { PhoneIcon } from "@/components/icons/PhoneIcon";
 import { business } from "@/lib/business";
-import { ABOUT_H2, aboutQuotes, aboutReasons } from "@/lib/about";
+import { aboutQuotes, aboutReasons } from "@/lib/about";
 
 /**
  * Section 2 — Brand & Trust (A2 + Manpreet refinements).
@@ -36,7 +36,8 @@ export function AboutBrand() {
           <div className="s2-copy">
             <p className="s2-eyebrow s2-rv">About {business.name}</p>
             <h2 id="about-h" className="s2-h2 s2-rv">
-              {ABOUT_H2}
+              <span className="whitespace-nowrap">From Tilak&nbsp;Nagar,</span>{" "}
+              at any hour.
             </h2>
             <p className="s2-lede s2-rv">
               {business.name} is a travel agency in Delhi. We arrange a private
