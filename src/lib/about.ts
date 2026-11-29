@@ -52,6 +52,7 @@ export const aboutReasons = [
   {
     id: "03",
     title: "A local business",
+    // Sole Tilak Nagar mention outside ABOUT_H2 — address for directions.
     body: "We are based in Tilak Nagar, Delhi, and you are welcome to find us at 1457, TC Camp, Tagore Garden Extension, Delhi 110027.",
     action: {
       href: business.googleMapsDirections,

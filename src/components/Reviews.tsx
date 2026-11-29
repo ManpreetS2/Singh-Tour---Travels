@@ -15,7 +15,7 @@ export function Reviews() {
         <p className="font-label">Google reviews</p>
         <h2
           id="reviews-heading"
-          className="font-display mt-2 max-w-[18ch] text-[clamp(1.5rem,3vw,2.25rem)] font-normal leading-tight text-forest"
+          className="font-display mt-2 max-w-[20ch] text-[clamp(1.5rem,3vw,2.25rem)] font-normal leading-tight text-balance text-forest"
         >
           What travellers say
         </h2>
@@ -26,9 +26,17 @@ export function Reviews() {
           href={business.googleMapsSearch}
           target="_blank"
           rel="noopener noreferrer"
-          className="link-underline mt-4 inline-flex min-h-11 items-center text-[15px] font-medium text-forest"
+          className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-forest underline decoration-forest/55 underline-offset-[3px]"
         >
           Read all {business.reviewCount} reviews on Google
+          <svg
+            className="h-4 w-4 shrink-0"
+            aria-hidden
+            viewBox="0 0 256 256"
+            fill="currentColor"
+          >
+            <path d="M198,64V168a6,6,0,0,1-12,0V78.48L68.24,196.24a6,6,0,0,1-8.48-8.48L177.52,70H88a6,6,0,0,1,0-12H192A6,6,0,0,1,198,64Z" />
+          </svg>
         </a>
       </div>
     </section>

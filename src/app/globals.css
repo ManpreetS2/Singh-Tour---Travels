@@ -931,7 +931,8 @@ dialog[open] {
 
 .s2-h2 {
   margin: 0;
-  max-width: 12ch;
+  /* Wide enough for "From Tilak Nagar," then balance wraps "at any hour." */
+  max-width: min(100%, 17.5ch);
   font-family: var(--font-anybody), system-ui, sans-serif;
   font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
   font-weight: 340;

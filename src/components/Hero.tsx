@@ -202,7 +202,7 @@ export function Hero() {
       <a
         href="#about"
         className="hero-scroll-indicator absolute bottom-6 left-1/2 z-[3] hidden min-h-11 min-w-11 -translate-x-1/2 flex-col items-center justify-center gap-2 text-ivory/80 lg:flex"
-        aria-label="Scroll to about"
+        aria-label="Scroll to About us"
       >
         <span className="hero-scroll-mouse block h-8 w-5 rounded-full border border-ivory/55">
           <span className="hero-scroll-dot mx-auto mt-1.5 block h-1.5 w-1 rounded-full bg-ivory/80" />

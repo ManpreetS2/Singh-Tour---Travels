@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 import "./globals.css";
 import { business } from "@/lib/business";
+import { HindiNameSprite } from "@/components/icons/HindiNameSprite";
 
 export const metadata: Metadata = {
   title: `${business.name} | Private car with driver from Delhi`,
@@ -48,6 +49,7 @@ export default function RootLayout({
   return (
     <html lang="en-IN" className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-ivory font-sans text-charcoal">
+        <HindiNameSprite />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[10px] focus:bg-forest focus:px-4 focus:py-3 focus:text-ivory"

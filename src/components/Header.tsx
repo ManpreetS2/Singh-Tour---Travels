@@ -136,7 +136,7 @@ export function Header() {
           </a>
 
           <nav
-            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex"
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0 lg:flex xl:gap-1"
             aria-label="Primary"
           >
             {nav.map((item) => (
@@ -144,7 +144,10 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-full px-3.5 text-[15px] font-medium transition-colors duration-160",
+                  "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 text-[14px] font-medium transition-colors duration-160 xl:px-3.5 xl:text-[15px]",
+                  // About stays in the mobile menu; show in desktop nav only from xl
+                  // so "Plan your journey" never wraps at 1024–1100.
+                  item.href === "#about" && "hidden xl:inline-flex",
                   overPhoto
                     ? "hover:bg-ivory/14"
                     : "hover:bg-forest/8",

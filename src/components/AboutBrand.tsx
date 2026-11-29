@@ -39,8 +39,8 @@ export function AboutBrand() {
               {ABOUT_H2}
             </h2>
             <p className="s2-lede s2-rv">
-              {business.name} is a travel agency in Tilak Nagar, Delhi. We
-              arrange a private car with a driver for your trip from Delhi.
+              {business.name} is a travel agency in Delhi. We arrange a private
+              car with a driver for your trip from Delhi.
             </p>
 
             <div className="s2-pull s2-rv">
@@ -108,7 +108,6 @@ export function AboutBrand() {
 
           <div className="s2-sign s2-rv">
             <HindiNameMark className="s2-sign-hindi" fill="#A9471F" />
-            <p>Our name, as it reads on Google Maps.</p>
           </div>
         </div>
       </div>
