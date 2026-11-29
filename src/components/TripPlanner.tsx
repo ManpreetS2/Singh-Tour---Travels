@@ -178,9 +178,16 @@ export function TripPlanner() {
       };
 
       if (!res.ok || json.ok === false) {
-        const firstErr = json.errors
-          ? Object.values(json.errors)[0]
-          : json.error;
+        // 5xx / ok:false without field errors → failed (Call/SMS), not validation
+        if ((!res.ok && res.status >= 500) || !json.errors) {
+          setSubmit({
+            status: "failed",
+            message:
+              "We couldn't complete online. Please Call or SMS us with the summary.",
+          });
+          return;
+        }
+        const firstErr = Object.values(json.errors)[0];
         setSubmit({
           status: "validation",
           message: firstErr || "Please check the enquiry details.",

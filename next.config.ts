@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
     // Allow hero qualities below the default 75
     qualities: [60, 65, 70, 72, 75],
   },
+  // Paint hero/h1 before the CSS request waterfall + low-priority chunks.
+  experimental: {
+    inlineCss: true,
+  },
   // Dev (Turbopack) CSS; production uses webpack + postcss (@tailwindcss/postcss).
   turbopack: {
     rules: {

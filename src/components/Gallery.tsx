@@ -16,8 +16,10 @@ export function Gallery() {
   const cards = useMemo(() => galleryCards(), []);
   const [activePlaceId, setActivePlaceId] = useState(cards[0]?.id ?? "amritsar");
   const [sheetPlaceId, setSheetPlaceId] = useState<string | null>(null);
+  const [railReady, setRailReady] = useState(false);
   const [dialogRef, dialogApi] = useDialog();
   const sheetTrigger = useRef<HTMLElement | null>(null);
+  const railRef = useRef<HTMLDivElement>(null);
 
   const activePlace = getPlace(activePlaceId) ?? cards[0];
   const activeRegion =
@@ -38,6 +40,23 @@ export function Gallery() {
   useEffect(() => {
     if (sheetPlaceId) dialogApi.open(sheetTrigger.current);
   }, [sheetPlaceId, dialogApi]);
+
+  // Defer mobile carousel image mounts until near viewport (~300px).
+  useEffect(() => {
+    const el = railRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setRailReady(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "300px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <section
@@ -60,27 +79,31 @@ export function Gallery() {
       </div>
 
       <div
+        ref={railRef}
         className="mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 md:hidden"
         style={{ scrollbarWidth: "none" }}
         aria-label="Destination photos"
       >
-        {cards.map((place) => (
+        {cards.map((place, index) => (
           <button
             key={place.id}
             type="button"
-            className="btn-press relative w-[72vw] max-w-[300px] shrink-0 snap-center overflow-hidden text-left"
+            className="btn-press relative w-[72vw] max-w-[300px] shrink-0 snap-center overflow-hidden bg-forest/10 text-left"
             style={{ aspectRatio: "3 / 4" }}
             onClick={(e) => openSheet(place.id, e.currentTarget)}
             aria-haspopup="dialog"
           >
-            <Image
-              src={place.image}
-              alt=""
-              fill
-              sizes="72vw"
-              loading="lazy"
-              className="object-cover"
-            />
+            {railReady ? (
+              <Image
+                src={place.image}
+                alt=""
+                fill
+                sizes="72vw"
+                loading="lazy"
+                fetchPriority={index < 2 ? "auto" : "low"}
+                className="object-cover"
+              />
+            ) : null}
             <span className="absolute inset-x-0 bottom-0 bg-[color-mix(in_srgb,var(--forest-deep)_80%,transparent)] px-3 py-3">
               <span className="font-label block text-gold-light">
                 {place.region}

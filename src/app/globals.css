@@ -8,14 +8,15 @@
   font-weight: 300 400;
   font-stretch: 100% 125%;
   font-style: normal;
-  font-display: swap;
+  /* optional: paint h1 with fallback before low-priority JS/chunks finish */
+  font-display: optional;
 }
 @font-face {
   font-family: "Bricolage Text";
   src: url("/fonts/bricolage-text-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: "Bricolage Text";
@@ -362,11 +363,21 @@ section[id] {
     font-size: 0.875rem !important;
     line-height: 1.35 !important;
   }
-  .hero-d1 .demo-pill,
-  .hero-d1 .hero-band > p:last-child {
+  /* Keep Concept demo visible; hide only the photo-credit link to save space */
+  .hero-d1 .hero-photo-credit {
     display: none;
   }
+  .hero-d1 .hero-demo {
+    margin-top: 0.35rem !important;
+  }
   .hero-scroll-indicator {
+    display: none !important;
+  }
+}
+
+/* No sticky-bar chrome in short landscape (avoids 1px border strip) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mobile-sticky-bar {
     display: none !important;
   }
 }

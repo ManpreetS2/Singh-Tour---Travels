@@ -5,7 +5,7 @@
  */
 
 export const HERO_ALT =
-  "Sunrise over the Pir Panjal range near Rohtang Pass, Himachal Pradesh, with a winding mountain road and vehicles on the valley floor";
+  "Sunrise over the Pir Panjal range near Rohtang Pass, Himachal Pradesh, with a switchback mountain road, a truck and people on the hillside in the foreground.";
 
 export const HERO_CREDIT = {
   label: "Near Rohtang Pass, Himachal Pradesh",

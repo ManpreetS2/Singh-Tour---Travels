@@ -140,21 +140,23 @@ export function Hero() {
             hours.
           </p>
 
-          <div className="hero-a ctas mt-6 flex flex-col gap-3 min-[430px]:flex-row min-[430px]:flex-wrap lg:col-span-5 lg:mt-0 lg:justify-center">
+          <div className="hero-a ctas mt-6 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap lg:col-span-5 lg:mt-0 lg:justify-center">
             <a
               href="#plan"
-              className="btn-press inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-ivory px-[22px] text-[16px] font-medium text-forest min-[430px]:w-auto lg:flex-none"
+              className="btn-press inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-ivory px-[22px] text-[16px] font-medium text-forest min-[480px]:w-auto lg:flex-none"
             >
               Plan your journey
             </a>
             <a
               href={callUrl()}
-              className="btn-press inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full border-[1.5px] border-ivory/70 px-[22px] text-[16px] font-medium text-ivory min-[430px]:w-auto lg:flex-none"
-              aria-label={`Call ${business.phoneDisplay}`}
+              className="btn-press inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full border-[1.5px] border-ivory/70 px-[22px] text-[16px] font-medium text-ivory min-[480px]:w-auto lg:flex-none"
             >
               <PhoneIcon />
-              <span className="min-[430px]:hidden">Call us</span>
-              <span className="hidden min-[430px]:inline">
+              <span className="min-[480px]:hidden">
+                Call us
+                <span className="sr-only">, {business.phoneDisplay}</span>
+              </span>
+              <span className="hidden min-[480px]:inline">
                 Call {business.phoneDisplay}
               </span>
             </a>
@@ -166,13 +168,13 @@ export function Hero() {
               rel="noopener noreferrer"
               target="_blank"
               className="inline-flex min-h-11 items-center gap-3 rounded-[10px] text-ivory"
-              aria-label={`${business.rating} out of 5, ${business.reviewCount} reviews on Google`}
             >
               <span
                 className="font-display text-[40px] leading-none tracking-[-0.01em]"
                 style={{ fontStretch: "110%", fontWeight: 360 }}
               >
                 {business.rating}
+                <span className="sr-only"> out of 5,</span>
               </span>
               <span className="grid gap-1.5">
                 <Stars />
@@ -183,14 +185,14 @@ export function Hero() {
             </a>
           </div>
 
-          {/* Demo + credit on the band rule — off the photo */}
-          <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ivory/90 lg:col-span-12 lg:mt-6">
+          {/* Demo + credit on the band — demo stays visible in landscape */}
+          <p className="hero-demo mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ivory/90 lg:col-span-12 lg:mt-6">
             <span className="demo-pill inline-flex items-center rounded-full border border-ivory/45 px-2.5 py-1.5 text-[12px] font-medium text-ivory">
               Concept demo
             </span>
             <a
               href="#credits"
-              className="inline-flex min-h-11 items-center underline decoration-ivory/45 underline-offset-2"
+              className="hero-photo-credit inline-flex min-h-11 items-center underline decoration-ivory/45 underline-offset-2"
             >
               Photo credit
             </a>
