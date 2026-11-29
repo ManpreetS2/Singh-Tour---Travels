@@ -4,6 +4,7 @@
  */
 import {
   flexibleMonthLabel,
+  formatInquiryMessage,
   isValidIndiaPhone,
   nextOccurrenceYear,
   parseInquiryBody,
@@ -131,5 +132,49 @@ console.log("PASS next-occurrence month / resolvePlannerStartDate");
   assert(data.pickup === "Tilak Nagar / airport", "custom pickup");
 }
 console.log("PASS custom pickup in parseInquiryBody");
+
+// startDate cap allows longest flexible month label (~33 chars → max 64)
+{
+  const longest = "September 2027 (flexible dates)";
+  assert(longest.length === 31, `expected 31, got ${longest.length}`);
+  const { data, errors } = parseInquiryBody({
+    name: "Asha",
+    phone: "9876543210",
+    destination: "Amritsar",
+    startDate: longest,
+  });
+  assert(Object.keys(errors).length === 0, "no errors for flexible label");
+  assert(data.startDate === longest, "full flexible label preserved (cap 64)");
+  // Old cap 32 would have kept the full 31-char label; pad to prove 64 headroom
+  const padded = longest + "!!!!"; // 35 chars — would truncate at 32
+  const again = parseInquiryBody({
+    name: "Asha",
+    phone: "9876543210",
+    destination: "Amritsar",
+    startDate: padded,
+  });
+  assert(again.data.startDate === padded, "35-char startDate kept under cap 64");
+}
+console.log("PASS startDate cap preserves flexible month label");
+
+// Empty destination omitted from summary (never placeholder copy)
+{
+  const msg = formatInquiryMessage({
+    name: "Asha",
+    phone: "9876543210",
+    email: "",
+    pickup: "Delhi",
+    destination: "",
+    startDate: "March 2027 (flexible dates)",
+    endDate: "",
+    travellers: "2",
+    tripType: "outstation",
+    vehiclePreference: "",
+    message: "",
+  });
+  assert(!msg.includes("To:"), "no To line without destination");
+  assert(!msg.includes("a few places you choose"), "no placeholder in summary");
+}
+console.log("PASS summary omits empty destination / placeholder");
 
 console.log("inquiry-unit: all checks passed");

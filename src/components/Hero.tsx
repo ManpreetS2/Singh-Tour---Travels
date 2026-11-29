@@ -1,38 +1,29 @@
-import { getImageProps } from "next/image";
+import { preload } from "react-dom";
 import { DelhiClock } from "@/components/DelhiClock";
+import { getHeroImageUrls } from "@/lib/hero-images";
 
 const CREDIT =
   "Harmandir Sahib, Amritsar · Marsmux · CC BY-SA 4.0" as const;
 const HEADLINE = "North India, from Delhi.";
-const ALT = "Harmandir Sahib, Amritsar, glowing at night";
 
 /**
- * Server Hero — art-directed LCP via getImageProps + <picture>.
- * Critical: override getImageProps defaults with loading="eager" +
- * fetchPriority="high", and preload the mobile art-directed source so
- * Lighthouse does not flag lcp-lazy-loaded.
+ * Server Hero — art-directed LCP.
+ * One URL per viewport (desktop <source> + mobile <img src>).
+ * Media-gated ReactDOM.preload (not <link> tags) so App Router does not
+ * double-emit head hints; href matches the visible candidate exactly.
  */
 export function Hero() {
-  const common = { alt: ALT, sizes: "(max-width: 767px) 100vw, 60vw" };
+  const { desktopSrc, mobileSrc, alt } = getHeroImageUrls();
 
-  const {
-    props: { srcSet: desktop },
-  } = getImageProps({
-    ...common,
-    width: 1600,
-    height: 1067,
-    quality: 72,
-    src: "/images/v2/hero-golden-temple-night-lcp.jpg",
+  preload(mobileSrc, {
+    as: "image",
+    media: "(max-width: 767px)",
+    fetchPriority: "high",
   });
-
-  const {
-    props: { srcSet: mobile, src: mobileSrc, ...img },
-  } = getImageProps({
-    ...common,
-    width: 828,
-    height: 1104,
-    quality: 70,
-    src: "/images/v2/hero-mobile-828.jpg",
+  preload(desktopSrc, {
+    as: "image",
+    media: "(min-width: 768px)",
+    fetchPriority: "high",
   });
 
   return (
@@ -40,17 +31,6 @@ export function Hero() {
       className="relative overflow-hidden bg-ivory"
       aria-labelledby="hero-heading"
     >
-      {/* Preload mobile LCP candidate early (art-directed source). */}
-      <link
-        rel="preload"
-        as="image"
-        // React 19 maps these to imagesrcset / imagesizes
-        imageSrcSet={mobile}
-        imageSizes="100vw"
-        media="(max-width: 767px)"
-        fetchPriority="high"
-      />
-
       <h1 id="hero-heading" className="sr-only">
         {HEADLINE}
       </h1>
@@ -92,19 +72,18 @@ export function Hero() {
 
         <figure className="relative left-1/2 h-[50svh] min-h-[300px] w-screen max-w-[100vw] -translate-x-1/2 md:left-auto md:h-auto md:min-h-full md:w-full md:max-w-none md:translate-x-0">
           <picture>
-            <source media="(min-width: 768px)" srcSet={desktop} sizes="60vw" />
-            <source media="(max-width: 767px)" srcSet={mobile} sizes="100vw" />
+            <source media="(min-width: 768px)" srcSet={desktopSrc} />
             <img
-              {...img}
               src={mobileSrc}
-              alt={ALT}
-              // Must override getImageProps defaults (lazy) for LCP
+              alt={alt}
+              width={828}
+              height={1104}
               loading="eager"
               fetchPriority="high"
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover object-[50%_40%] md:object-[48%_35%]"
               style={{
-                ...img.style,
+                color: "transparent",
                 position: "absolute",
                 width: "100%",
                 height: "100%",

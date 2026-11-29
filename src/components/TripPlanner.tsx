@@ -78,6 +78,7 @@ export function TripPlanner() {
     .filter(Boolean) as NonNullable<ReturnType<typeof getPlace>>[];
 
   const placeNames = selectedPlaces.map((p) => p.name);
+  const hasPlaces = placeNames.length > 0;
   const destinationKey = placeNames.join(", ");
   const whenLabel = state.exactDate
     ? formatDateDdMmYyyy(state.exactDate)
@@ -113,15 +114,12 @@ export function TripPlanner() {
     company: honeypot,
   };
 
-  const summaryText = formatInquiryMessage({
-    ...payload,
-    destination: placeNames.length
-      ? placeNames.join(", ")
-      : PLACE_PLACEHOLDER,
-  });
+  // Summary/SMS never use the sentence placeholder ("a few places you choose")
+  const summaryText = formatInquiryMessage(payload);
 
-  const wa = config.whatsappEnabled ? whatsappUrl(summaryText) : null;
-  const sms = smsUrl(summaryText);
+  const wa =
+    config.whatsappEnabled && hasPlaces ? whatsappUrl(summaryText) : null;
+  const sms = hasPlaces ? smsUrl(summaryText) : null;
 
   const openSheet = (kind: Sheet, trigger: HTMLElement | null) => {
     lastTrigger.current = trigger;
@@ -139,6 +137,13 @@ export function TripPlanner() {
   }, [sheet, sheetDialog]);
 
   const onSubmit = async () => {
+    if (!hasPlaces) {
+      setSubmit({
+        status: "validation",
+        message: "Please choose at least one place before sending.",
+      });
+      return;
+    }
     setSubmit({ status: "sending" });
     try {
       const res = await fetch("/api/inquiry", {
@@ -448,6 +453,11 @@ export function TripPlanner() {
             {summaryText}
           </pre>
           <p className="mt-4 text-[14px] text-stone">No prices online.</p>
+          {!hasPlaces && (
+            <p className="mt-3 text-[15px] text-stone" role="status">
+              Choose at least one place to send or SMS this enquiry.
+            </p>
+          )}
 
           {submit.status === "sent" && (
             <p className="mt-4 text-[15px] text-forest" role="status">
@@ -485,7 +495,7 @@ export function TripPlanner() {
             <button
               type="button"
               className="btn-press btn-forest inline-flex min-h-12 items-center rounded-sm bg-forest px-6 text-ivory disabled:opacity-60"
-              disabled={submit.status === "sending"}
+              disabled={submit.status === "sending" || !hasPlaces}
               onClick={onSubmit}
             >
               {submit.status === "sending" ? "Sending…" : "Send enquiry"}
@@ -496,12 +506,24 @@ export function TripPlanner() {
             >
               Call
             </a>
-            <a
-              href={sms}
-              className="btn-press inline-flex min-h-12 items-center rounded-sm border border-forest px-6 text-forest"
-            >
-              SMS
-            </a>
+            {sms ? (
+              <a
+                href={sms}
+                className="btn-press inline-flex min-h-12 items-center rounded-sm border border-forest px-6 text-forest"
+              >
+                SMS
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                title="Choose at least one place to SMS this enquiry"
+                className="inline-flex min-h-12 items-center rounded-sm border border-forest/40 px-6 text-stone opacity-60"
+              >
+                SMS
+              </button>
+            )}
             {wa && (
               <a
                 href={wa}

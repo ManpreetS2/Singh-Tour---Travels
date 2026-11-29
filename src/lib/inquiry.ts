@@ -37,8 +37,9 @@ const MAX = {
   email: 120,
   pickup: 120,
   destination: 200,
-  startDate: 32,
-  endDate: 32,
+  // Flexible labels e.g. "September 2027 (flexible dates)" (~33); headroom for copy tweaks
+  startDate: 64,
+  endDate: 64,
   travellers: 8,
   tripType: 40,
   vehiclePreference: 40,
@@ -215,7 +216,7 @@ export function formatInquiryMessage(data: InquiryPayload): string {
     `Phone: ${data.phone}`,
     data.email ? `Email: ${data.email}` : "",
     `Pickup: ${data.pickup || "Delhi"}`,
-    `To: ${data.destination}`,
+    data.destination ? `To: ${data.destination}` : "",
     `When: ${dates || "?"}`,
     `Travellers: ${data.travellers || "?"}`,
     data.tripType ? `Trip type: ${data.tripType}` : "",
@@ -240,7 +241,9 @@ export function formatTelegramHtml(data: InquiryPayload): string {
     `<b>Phone:</b> ${esc(data.phone)}`,
     data.email ? `<b>Email:</b> ${esc(data.email)}` : "",
     `<b>Pickup:</b> ${esc(data.pickup || "Delhi")}`,
-    `<b>Destination:</b> ${esc(data.destination)}`,
+    data.destination
+      ? `<b>Destination:</b> ${esc(data.destination)}`
+      : "",
     `<b>Dates:</b> ${esc(formatDateEnIN(data.startDate))}${data.endDate ? ` → ${esc(formatDateEnIN(data.endDate))}` : ""}`,
     `<b>Travellers:</b> ${esc(data.travellers || "?")}`,
     data.tripType ? `<b>Trip type:</b> ${esc(data.tripType)}` : "",
