@@ -37,17 +37,17 @@ export function getHeroImageUrls() {
     sizes: "100vw",
     width: 828,
     height: 1104,
-    quality: 65,
+    quality: 60,
     src: MOBILE_SRC,
   });
 
   return {
     /** Exact preload targets — one URL per viewport, no srcset race. */
-    mobilePreload: imageUrl(MOBILE_SRC, 828, 65),
+    mobilePreload: imageUrl(MOBILE_SRC, 828, 60),
     desktopPreload: imageUrl(DESKTOP_SRC, 1200, 72),
     mobileSrcSet,
     desktopSrcSet,
-    mobileFallback: imageUrl(MOBILE_SRC, 828, 65),
+    mobileFallback: imageUrl(MOBILE_SRC, 828, 60),
     alt: ALT,
     credit: "Leh–Manali Highway, Ladakh · Vyacheslav Argenberg · CC BY 4.0",
     creditUrl:
