@@ -178,6 +178,14 @@ export function TripPlanner() {
       };
 
       if (!res.ok || json.ok === false) {
+        if (!res.ok && res.status === 429) {
+          setSubmit({
+            status: "failed",
+            message:
+              "Please try again in a minute — or Call or SMS us with the summary.",
+          });
+          return;
+        }
         // 5xx / ok:false without field errors → failed (Call/SMS), not validation
         if ((!res.ok && res.status >= 500) || !json.errors) {
           setSubmit({
@@ -527,10 +535,7 @@ export function TripPlanner() {
               <p className="text-[15px] font-medium text-charcoal">
                 Couldn&apos;t complete online.
               </p>
-              <p className="text-[14px] text-stone">
-                Please Call or SMS us with the summary — we&apos;ll take it from
-                there.
-              </p>
+              <p className="text-[14px] text-stone">{submit.message}</p>
             </div>
           )}
           {submit.status === "validation" && (

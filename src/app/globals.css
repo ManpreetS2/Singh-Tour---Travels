@@ -8,15 +8,32 @@
   font-weight: 300 400;
   font-stretch: 100% 125%;
   font-style: normal;
-  /* optional: paint h1 with fallback before low-priority JS/chunks finish */
-  font-display: optional;
+  font-display: swap;
 }
 @font-face {
   font-family: "Bricolage Text";
   src: url("/fonts/bricolage-text-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
+}
+
+/* Metric-matched system fallbacks — limit CLS on swap, no new deps. */
+@font-face {
+  font-family: "Anybody Fallback";
+  src: local("Arial");
+  size-adjust: 102%;
+  ascent-override: 92%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial");
+  size-adjust: 100%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: "Bricolage Text";
@@ -50,10 +67,11 @@
   --mist: #c9d3c9;
   --hairline: #d9cfbc;
 
-  --font-anybody: "Anybody", "Bricolage Text", ui-sans-serif, system-ui,
-    sans-serif;
+  --font-anybody: "Anybody", "Anybody Fallback", "Bricolage Text",
+    "Bricolage Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-bricolage: var(--font-anybody);
-  --font-bricolage-text: "Bricolage Text", ui-sans-serif, system-ui, sans-serif;
+  --font-bricolage-text: "Bricolage Text", "Bricolage Fallback", ui-sans-serif,
+    system-ui, sans-serif;
   --font-yatra: "Yatra One", ui-serif, system-ui, sans-serif;
 
   --header-h: 64px;

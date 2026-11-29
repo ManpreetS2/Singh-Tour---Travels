@@ -153,8 +153,7 @@ export function Hero() {
             >
               <PhoneIcon />
               <span className="min-[480px]:hidden">
-                Call us
-                <span className="sr-only">, {business.phoneDisplay}</span>
+                Call us<span className="sr-only">, {business.phoneDisplay}</span>
               </span>
               <span className="hidden min-[480px]:inline">
                 Call {business.phoneDisplay}

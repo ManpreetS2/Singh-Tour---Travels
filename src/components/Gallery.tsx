@@ -17,6 +17,7 @@ export function Gallery() {
   const [activePlaceId, setActivePlaceId] = useState(cards[0]?.id ?? "amritsar");
   const [sheetPlaceId, setSheetPlaceId] = useState<string | null>(null);
   const [railReady, setRailReady] = useState(false);
+  const [isMd, setIsMd] = useState(false);
   const [dialogRef, dialogApi] = useDialog();
   const sheetTrigger = useRef<HTMLElement | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
@@ -56,6 +57,15 @@ export function Gallery() {
     );
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  // Desktop panel images must not download on phones (hidden md:grid is not enough).
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const sync = () => setIsMd(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
   }, []);
 
   return (
@@ -161,20 +171,20 @@ export function Gallery() {
           <div className="sticky top-[calc(var(--header-h)+24px)]">
             <div className="relative">
               <div className="relative aspect-[4/5] w-[88%] overflow-hidden bg-forest/10">
-                {activePlace ? (
+                {isMd && activePlace ? (
                   <Image
                     key={activePlace.id}
                     src={activePlace.image}
                     alt={`${activePlace.name}, ${activePlace.region}`}
                     fill
-                    sizes="(min-width: 768px) 44vw, 0px"
+                    sizes="44vw"
                     loading="lazy"
                     className="object-cover"
                   />
                 ) : null}
               </div>
 
-              {secondary && secondary.id !== activePlace?.id && (
+              {isMd && secondary && secondary.id !== activePlace?.id && (
                 <div className="absolute -bottom-8 right-0 z-10 aspect-[4/5] w-[38%] overflow-hidden shadow-[0_16px_48px_rgba(30,33,32,0.22)]">
                   <Image
                     key={secondary.id}

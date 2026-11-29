@@ -10,9 +10,9 @@ type Props = {
 };
 
 /**
- * Full business name at every width. Below ~380px: intentional two-line
- * lockup ("Singh Tour &" / "Travels"). From 380 up: one line (Call is
- * icon-only below 400 so the name fits). Never truncate — that clipped the "g".
+ * Full business name at every width. Below 380px: intentional two-line
+ * lockup ("Singh Tour &" / "Travels"). From 380 up: one line. Exactly one
+ * lockup renders at every width (shared 380px breakpoint, no gap).
  */
 export function Wordmark({ compact = true, className, light }: Props) {
   return (
@@ -30,7 +30,7 @@ export function Wordmark({ compact = true, className, light }: Props) {
           compact ? "text-[14px] leading-[1.2] sm:text-[17px]" : "text-[20px] leading-[1.2]",
         )}
       >
-        <span className="max-[379px]:hidden whitespace-nowrap">
+        <span className="hidden whitespace-nowrap min-[380px]:inline">
           {business.name}
         </span>
         <span className="block leading-[1.05] min-[380px]:hidden">
