@@ -1382,6 +1382,7 @@ dialog[open] {
 
 .sb-panel {
   /* Shallower overlap on mobile so हर्षिल / HARSIL stays clear of the panel */
+  position: relative;
   margin: -3rem 0 0;
   padding: 1.5rem 1.25rem;
   background: var(--ivory);
@@ -1468,16 +1469,21 @@ dialog[open] {
   cursor: pointer;
 }
 
-/* Focus ring only for keyboard — ivory/gold on forest fill (≥3:1) */
+/* Keyboard focus only — inset rings (not clipped by overflow:hidden).
+   Unselected: forest on ivory (~10.8:1). Selected: ivory on forest (~10.8:1). */
+.sb-seg input:focus,
+.sb-seg input:focus-visible {
+  outline: none;
+}
+
 .sb-seg:has(input:focus-visible) {
-  outline: 2px solid var(--gold-light);
-  outline-offset: 3px;
+  outline: none;
   z-index: 1;
+  box-shadow: inset 0 0 0 2px var(--forest);
 }
 
 .sb-seg:has(input:checked):has(input:focus-visible) {
-  outline-color: var(--ivory);
-  box-shadow: 0 0 0 1px var(--forest);
+  box-shadow: inset 0 0 0 2px var(--ivory);
 }
 
 .sb-panes {
@@ -1534,8 +1540,17 @@ dialog[open] {
   color: var(--stone);
 }
 
+/* Keep live region in the a11y tree when empty — never display:none */
 .s3-status:empty {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* How it works — compact under the overlapping panel */
@@ -1550,19 +1565,39 @@ dialog[open] {
 .s3-how {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 1.25rem;
+  padding: 0;
   display: grid;
   gap: 1.5rem;
   position: relative;
 }
 
-/* Mobile / tablet: vertical route line */
-.s3-how::before {
+.s3-how > li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+/* Dot: 12px, centred on a 2px rail at x=5→7 (center 6) */
+.s3-how-n {
+  position: absolute;
+  top: 0.2em;
+  left: 0;
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--brick-light);
+  font-size: 0;
+  z-index: 1;
+}
+
+/* Mobile / tablet: vertical segments from this dot to the next (no overshoot) */
+.s3-how > li:not(:last-child)::after {
   content: "";
   position: absolute;
-  top: 0.55rem;
-  bottom: 0.55rem;
-  left: 0.35rem;
+  left: 5px;
+  top: calc(0.2em + 12px);
+  bottom: -1.5rem;
   width: 2px;
   background: linear-gradient(
     180deg,
@@ -1580,42 +1615,39 @@ dialog[open] {
   .s3-how {
     grid-template-columns: repeat(3, 1fr);
     gap: 1.75rem;
+  }
+
+  .s3-how > li {
     padding-left: 0;
   }
 
+  .s3-how-n {
+    position: relative;
+    top: auto;
+    left: auto;
+    display: inline-flex;
+    margin-bottom: 0.75rem;
+  }
+
+  .s3-how > li:not(:last-child)::after {
+    display: none;
+  }
+
+  /* Horizontal rail through dot centres (12px dots → line at y=5px) */
   .s3-how::before {
-    top: 0.55rem;
-    bottom: auto;
-    left: 0.35rem;
-    right: 0.35rem;
-    width: auto;
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 6px;
+    right: calc(100% / 3 - 6px);
     height: 2px;
+    width: auto;
     background: linear-gradient(
       90deg,
       var(--brick-light),
       color-mix(in srgb, var(--gold-light) 55%, transparent)
     );
-  }
-}
-
-.s3-how-n {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 12px;
-  height: 12px;
-  margin-bottom: 0.75rem;
-  margin-left: -1.05rem;
-  border-radius: 50%;
-  background: var(--brick-light);
-  font-size: 0;
-  position: relative;
-  z-index: 1;
-}
-
-@media (min-width: 1024px) {
-  .s3-how-n {
-    margin-left: 0;
+    pointer-events: none;
   }
 }
 
