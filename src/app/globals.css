@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./destinations.css";
 
 /* Self-hosted OFL — Anybody (display) + Bricolage Text + Yatra ≈ 91 KiB. */
 @font-face {

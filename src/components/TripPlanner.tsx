@@ -17,7 +17,11 @@ import {
   resolvePlannerStartDate,
   type InquiryPayload,
 } from "@/lib/inquiry";
-import { usePlanner } from "@/lib/planner-store";
+import {
+  customList,
+  removeCustomDestination,
+  usePlanner,
+} from "@/lib/planner-store";
 import { useDialog } from "@/hooks/useDialog";
 import { cn } from "@/lib/utils";
 
@@ -82,11 +86,8 @@ export function TripPlanner() {
     .filter(Boolean) as NonNullable<ReturnType<typeof getPlace>>[];
 
   const placeNames = selectedPlaces.map((p) => p.name);
-  const customDest = state.customDestination.trim();
-  const destinationParts = [
-    ...placeNames,
-    ...(customDest ? [customDest] : []),
-  ];
+  const customEntries = customList(state.customDestination);
+  const destinationParts = [...placeNames, ...customEntries];
   const destinationKey = destinationParts.join(", ");
   const hasDestination = destinationKey.length > 0;
   const destinationLabel = hasDestination
@@ -366,19 +367,20 @@ export function TripPlanner() {
               </span>
             </button>
           ))}
-          {customDest && (
+          {customEntries.map((entry) => (
             <button
+              key={entry}
               type="button"
               className="btn-press inline-flex min-h-11 items-center gap-2 rounded-sm bg-forest py-1 px-3 text-ivory"
-              onClick={() => setField("customDestination", "")}
-              aria-label={`Remove ${customDest}`}
+              onClick={() => removeCustomDestination(entry, "planner")}
+              aria-label={`Remove ${entry}`}
             >
-              <span className="text-[14px]">{customDest}</span>
+              <span className="text-[14px]">{entry}</span>
               <span aria-hidden className="text-mist">
                 ×
               </span>
             </button>
-          )}
+          ))}
           <button
             type="button"
             className="btn-press inline-flex min-h-11 items-center gap-2 rounded-sm border border-forest/30 px-3 text-forest"

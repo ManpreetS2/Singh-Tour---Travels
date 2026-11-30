@@ -13,7 +13,8 @@
     "test:map": "node scripts/map-coverage.mjs",
     "test:planner": "node scripts/test-planner-persist.mjs",
     "test:planner-store": "npx --yes tsx scripts/test-planner-store.mjs",
-    "test": "npm run test:inquiry-unit && npm run test:inquiry && npm run test:map && npm run test:planner && npm run test:planner-store",
+    "test:planner-destinations": "npx --yes tsx scripts/test-planner-destinations.mjs",
+    "test": "npm run test:inquiry-unit && npm run test:inquiry && npm run test:map && npm run test:planner && npm run test:planner-store && npm run test:planner-destinations",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {

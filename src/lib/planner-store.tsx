@@ -8,9 +8,22 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import {
+  getPlace,
+  PLACE_ALIASES,
+  PLANNER_PLACE_IDS,
+  placeOrder,
+} from "@/lib/destinations";
 
 const STORAGE_KEY = "stt-planner-v4";
 const STORE_VERSION = 1;
+
+const MAX_PLACES = 20;
+const MAX_CUSTOM = 3;
+const CUSTOM_MIN = 2;
+const CUSTOM_MAX = 40;
+/** Matches inquiry.ts MAX.destination */
+const DEST_MAX = 200;
 
 /** Trip types the planner recognises (S3 writes outstation | other only). */
 export const PLANNER_TRIP_TYPES = [
@@ -57,6 +70,18 @@ const defaults: PlannerState = {
   email: "",
 };
 
+export type PlaceAction = "add" | "remove" | "noop" | "invalid" | "full" | "rejected";
+
+export type PlaceResult = {
+  action: PlaceAction;
+  value: string;
+  persisted?: boolean;
+  mapped?: string;
+  typed?: string;
+  msg?: string;
+  error?: string;
+};
+
 type PlannerContextValue = {
   state: PlannerState;
   hydrated: boolean;
@@ -64,9 +89,11 @@ type PlannerContextValue = {
     key: K,
     value: PlannerState[K],
   ) => void;
-  addPlace: (id: string) => void;
-  removePlace: (id: string) => void;
-  togglePlace: (id: string) => void;
+  addPlace: (id: string, source?: string) => PlaceResult;
+  removePlace: (id: string, source?: string) => PlaceResult;
+  togglePlace: (id: string, source?: string) => PlaceResult;
+  addCustomDestination: (text: string, source?: string) => PlaceResult;
+  removeCustomDestination: (entry: string, source?: string) => PlaceResult;
   reset: () => void;
 };
 
@@ -94,7 +121,7 @@ function clean(raw: unknown): PlannerState {
     next.placeIds = o.placeIds
       .filter((id): id is string => typeof id === "string" && id.length > 0)
       .map((id) => id.slice(0, 40))
-      .slice(0, 20);
+      .slice(0, MAX_PLACES);
   }
 
   next.customDestination = asString(o.customDestination);
@@ -172,11 +199,82 @@ function getSnapshot(): PlannerState {
   return memory;
 }
 
+function ensureHydrated() {
+  if (!clientHydrated) {
+    memory = loadStored();
+    clientHydrated = true;
+  }
+}
+
 function write(updater: (prev: PlannerState) => PlannerState): boolean {
   memory = updater(memory);
   const persisted = persist(memory);
   emit();
   return persisted;
+}
+
+function keepVersion(prev: PlannerState): Partial<PlannerState> {
+  return typeof prev.v === "number" && prev.v > STORE_VERSION
+    ? {}
+    : { v: STORE_VERSION };
+}
+
+function dispatchChange(detail: Record<string, unknown>) {
+  if (typeof document === "undefined") return;
+  document.dispatchEvent(
+    new CustomEvent("stt:planner-change", {
+      detail: { source: "destinations", ...detail },
+    }),
+  );
+}
+
+/* ——— normalisation (S4 §4) ——— */
+
+export function normId(id: string): string {
+  return String(id ?? "")
+    .trim()
+    .toLowerCase();
+}
+
+export function normText(t: string): string {
+  return String(t ?? "")
+    .normalize("NFC")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028\u2029\ufeff]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^[\s.\-–—_·•]+|[\s.\-–—_·•]+$/g, "");
+}
+
+export function key(t: string): string {
+  return normText(t)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[’'`]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+export function customList(cd: string): string[] {
+  return cd.split(",").map(normText).filter(Boolean);
+}
+
+function placeName(id: string): string {
+  return getPlace(id)?.name ?? id;
+}
+
+function destLength(st: { placeIds: string[]; customDestination: string }): number {
+  const names = st.placeIds.map(placeName);
+  const c = st.customDestination.trim();
+  return [...names, ...(c ? [c] : [])].join(", ").length;
+}
+
+const LOOKUP: Record<string, string> = {};
+for (const id of PLANNER_PLACE_IDS) {
+  LOOKUP[key(id)] = id;
+  const p = getPlace(id);
+  if (p) LOOKUP[key(p.name)] = id;
+  for (const a of PLACE_ALIASES[id] ?? []) LOOKUP[key(a)] = id;
 }
 
 /**
@@ -187,10 +285,7 @@ export function selectTripType(
   value: PlannerTripType | string,
   source: string = "services",
 ): { previous: string; value: string; persisted: boolean } {
-  if (!clientHydrated) {
-    memory = loadStored();
-    clientHydrated = true;
-  }
+  ensureHydrated();
   const trip = asString(value, 40);
   const nextType = (PLANNER_TRIP_TYPES as readonly string[]).includes(trip)
     ? trip
@@ -198,28 +293,241 @@ export function selectTripType(
   const previous = memory.tripType;
   const persisted = write((prev) => ({
     ...prev,
-    // Do not rewrite a future payload's v downward.
-    ...(typeof prev.v === "number" && prev.v > STORE_VERSION
-      ? {}
-      : { v: STORE_VERSION }),
+    ...keepVersion(prev),
     tripType: nextType,
   }));
 
-  if (typeof document !== "undefined") {
-    document.dispatchEvent(
-      new CustomEvent("stt:planner-change", {
-        detail: {
-          field: "tripType",
-          value: nextType,
-          previous,
-          source,
-          persisted,
-        },
-      }),
-    );
-  }
+  dispatchChange({
+    field: "tripType",
+    value: nextType,
+    previous,
+    source,
+    persisted,
+  });
 
   return { previous, value: nextType, persisted };
+}
+
+export function validateCustom(
+  text: string,
+): { ok: true; value: string } | { ok: false; error: string; msg: string } {
+  const v = normText(text);
+  if (v.length < CUSTOM_MIN) {
+    return {
+      ok: false,
+      error: "empty",
+      msg: "Type a place name, at least 2 letters.",
+    };
+  }
+  if (v.length > CUSTOM_MAX) {
+    return {
+      ok: false,
+      error: "long",
+      msg: `Keep it under ${CUSTOM_MAX} characters. Add details in the planner note.`,
+    };
+  }
+  if (!/\p{L}/u.test(v)) {
+    return {
+      ok: false,
+      error: "noletters",
+      msg: "Type a place name using letters.",
+    };
+  }
+  if (/[<>{}\[\]\\|]|:\/\/|www\./i.test(v)) {
+    return {
+      ok: false,
+      error: "chars",
+      msg: "Type just the place name, without links or symbols.",
+    };
+  }
+  if (/[,;]/.test(v)) {
+    return {
+      ok: false,
+      error: "multi",
+      msg: "Add one place at a time.",
+    };
+  }
+  return { ok: true, value: v };
+}
+
+export function addPlace(
+  id: string,
+  source: string = "destinations",
+): PlaceResult {
+  ensureHydrated();
+  const pid = normId(id);
+  const prev = memory;
+  if (!(PLANNER_PLACE_IDS as readonly string[]).includes(pid)) {
+    return { action: "invalid", value: pid };
+  }
+  if (prev.placeIds.includes(pid)) {
+    dispatchChange({
+      field: "placeIds",
+      action: "noop",
+      value: pid,
+      previous: prev.placeIds.slice(),
+      placeIds: prev.placeIds.slice(),
+      persisted: true,
+      source,
+    });
+    return { action: "noop", value: pid };
+  }
+  const next = [...prev.placeIds, pid];
+  if (
+    next.length > MAX_PLACES ||
+    destLength({ placeIds: next, customDestination: prev.customDestination }) >
+      DEST_MAX
+  ) {
+    return { action: "full", value: pid };
+  }
+  const persisted = write((p) => ({
+    ...p,
+    ...keepVersion(p),
+    placeIds: next,
+  }));
+  dispatchChange({
+    field: "placeIds",
+    action: "add",
+    value: pid,
+    previous: prev.placeIds.slice(),
+    placeIds: next.slice(),
+    persisted,
+    source,
+  });
+  return { action: "add", value: pid, persisted };
+}
+
+export function removePlace(
+  id: string,
+  source: string = "destinations",
+): PlaceResult {
+  ensureHydrated();
+  const pid = normId(id);
+  const prev = memory;
+  if (!prev.placeIds.includes(pid)) {
+    return { action: "noop", value: pid };
+  }
+  const next = prev.placeIds.filter((x) => x !== pid);
+  const persisted = write((p) => ({
+    ...p,
+    ...keepVersion(p),
+    placeIds: next,
+  }));
+  dispatchChange({
+    field: "placeIds",
+    action: "remove",
+    value: pid,
+    previous: prev.placeIds.slice(),
+    placeIds: next.slice(),
+    persisted,
+    source,
+  });
+  return { action: "remove", value: pid, persisted };
+}
+
+export function togglePlace(
+  id: string,
+  source: string = "destinations",
+): PlaceResult {
+  ensureHydrated();
+  return memory.placeIds.includes(normId(id))
+    ? removePlace(id, source)
+    : addPlace(id, source);
+}
+
+export function addCustomDestination(
+  text: string,
+  source: string = "destinations",
+): PlaceResult {
+  ensureHydrated();
+  const chk = validateCustom(text);
+  if (!chk.ok) {
+    return { action: "rejected", value: text, error: chk.error, msg: chk.msg };
+  }
+  const v = chk.value;
+  const k = key(v);
+  const prev = memory;
+
+  if (LOOKUP[k]) {
+    const r = addPlace(LOOKUP[k], source);
+    return { ...r, mapped: LOOKUP[k], typed: v };
+  }
+
+  const list = customList(prev.customDestination);
+  if (list.some((x) => key(x) === k)) {
+    dispatchChange({
+      field: "customDestination",
+      action: "noop",
+      value: v,
+      previous: prev.customDestination,
+      customDestination: prev.customDestination,
+      persisted: true,
+      source,
+    });
+    return { action: "noop", value: v };
+  }
+  if (list.length >= MAX_CUSTOM) {
+    return {
+      action: "full",
+      value: v,
+      msg: `You can add up to ${MAX_CUSTOM} of your own places here. Add more in the planner note.`,
+    };
+  }
+  const cd = prev.customDestination.trim()
+    ? `${prev.customDestination.trim().replace(/[,\s]+$/, "")}, ${v}`
+    : v;
+  if (destLength({ placeIds: prev.placeIds, customDestination: cd }) > DEST_MAX) {
+    return {
+      action: "full",
+      value: v,
+      msg: "Your list of places is full. Remove one first.",
+    };
+  }
+  const persisted = write((p) => ({
+    ...p,
+    ...keepVersion(p),
+    customDestination: cd,
+  }));
+  dispatchChange({
+    field: "customDestination",
+    action: "add",
+    value: v,
+    previous: prev.customDestination,
+    customDestination: cd,
+    persisted,
+    source,
+  });
+  return { action: "add", value: v, persisted };
+}
+
+export function removeCustomDestination(
+  entry: string,
+  source: string = "destinations",
+): PlaceResult {
+  ensureHydrated();
+  const k = key(entry);
+  const prev = memory;
+  const list = customList(prev.customDestination);
+  const keep = list.filter((x) => key(x) !== k);
+  if (keep.length === list.length) {
+    return { action: "noop", value: entry };
+  }
+  const cd = keep.join(", ");
+  const persisted = write((p) => ({
+    ...p,
+    ...keepVersion(p),
+    customDestination: cd,
+  }));
+  dispatchChange({
+    field: "customDestination",
+    action: "remove",
+    value: normText(entry),
+    previous: prev.customDestination,
+    customDestination: cd,
+    persisted,
+    source,
+  });
+  return { action: "remove", value: normText(entry), persisted };
 }
 
 /** Test / advanced: read cleaned snapshot without React. */
@@ -245,6 +553,18 @@ export function __resetPlannerStoreForTest(seed?: Partial<PlannerState> | null) 
   emit();
 }
 
+export const KEY = STORAGE_KEY;
+export const LIMITS = {
+  MAX_PLACES,
+  MAX_CUSTOM,
+  CUSTOM_MIN,
+  CUSTOM_MAX,
+  DEST_MAX,
+} as const;
+
+/** Stage opener when no pin yet. */
+export const DEFAULT_PIN = placeOrder[0] ?? "shimla";
+
 function useIsClient() {
   return useSyncExternalStore(
     () => () => {},
@@ -259,34 +579,33 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
 
   const setField = useCallback(
     <K extends keyof PlannerState>(key: K, value: PlannerState[K]) => {
-      write((prev) => ({ ...prev, [key]: value }));
+      write((prev) => ({ ...prev, ...keepVersion(prev), [key]: value }));
     },
     [],
   );
 
-  const addPlace = useCallback((id: string) => {
-    write((prev) =>
-      prev.placeIds.includes(id)
-        ? prev
-        : { ...prev, placeIds: [...prev.placeIds, id] },
-    );
-  }, []);
-
-  const removePlace = useCallback((id: string) => {
-    write((prev) => ({
-      ...prev,
-      placeIds: prev.placeIds.filter((p) => p !== id),
-    }));
-  }, []);
-
-  const togglePlace = useCallback((id: string) => {
-    write((prev) => ({
-      ...prev,
-      placeIds: prev.placeIds.includes(id)
-        ? prev.placeIds.filter((p) => p !== id)
-        : [...prev.placeIds, id],
-    }));
-  }, []);
+  const addPlaceCb = useCallback(
+    (id: string, source = "destinations") => addPlace(id, source),
+    [],
+  );
+  const removePlaceCb = useCallback(
+    (id: string, source = "destinations") => removePlace(id, source),
+    [],
+  );
+  const togglePlaceCb = useCallback(
+    (id: string, source = "destinations") => togglePlace(id, source),
+    [],
+  );
+  const addCustomCb = useCallback(
+    (text: string, source = "destinations") =>
+      addCustomDestination(text, source),
+    [],
+  );
+  const removeCustomCb = useCallback(
+    (entry: string, source = "destinations") =>
+      removeCustomDestination(entry, source),
+    [],
+  );
 
   const reset = useCallback(() => {
     write(() => ({ ...defaults }));
@@ -297,12 +616,24 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       state,
       hydrated,
       setField,
-      addPlace,
-      removePlace,
-      togglePlace,
+      addPlace: addPlaceCb,
+      removePlace: removePlaceCb,
+      togglePlace: togglePlaceCb,
+      addCustomDestination: addCustomCb,
+      removeCustomDestination: removeCustomCb,
       reset,
     }),
-    [state, hydrated, setField, addPlace, removePlace, togglePlace, reset],
+    [
+      state,
+      hydrated,
+      setField,
+      addPlaceCb,
+      removePlaceCb,
+      togglePlaceCb,
+      addCustomCb,
+      removeCustomCb,
+      reset,
+    ],
   );
 
   return (

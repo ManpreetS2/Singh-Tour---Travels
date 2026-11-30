@@ -99,6 +99,28 @@ export function Footer() {
           </a>
         </p>
 
+        <p className="mt-3 max-w-[72ch] text-[14px] leading-relaxed">
+          Destination photos via Wikimedia Commons, cropped and resized:{" "}
+          {places
+            .filter((p) => p.role !== "secondary")
+            .map((p, i, arr) => (
+              <span key={p.id}>
+                {p.name} by{" "}
+                <a
+                  href={p.creditUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gold-light underline underline-offset-2"
+                >
+                  {p.credit}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>{" "}
+                ({p.license})
+                {i < arr.length - 1 ? "; " : "."}
+              </span>
+            ))}
+        </p>
+
         <details className="mt-10 border-t border-garden pt-8">
           <summary className="cursor-pointer text-[14px] font-medium text-gold-light">
             Photo credits ({unique.length})

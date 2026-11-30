@@ -1,17 +1,16 @@
 "use client";
 
-import { Gallery } from "@/components/Gallery";
+import { Destinations } from "@/components/Destinations";
 import { TripPlanner } from "@/components/TripPlanner";
 import { PlannerProvider } from "@/lib/planner-store";
 
 /**
- * Only interactive planner surface that needs shared store:
- * Gallery (add place) + TripPlanner. Everything else stays server / separate islands.
+ * Interactive planner surface: Destinations (S4 C3) + TripPlanner.
  */
 export function PlannerIsland() {
   return (
     <PlannerProvider>
-      <Gallery />
+      <Destinations />
       <TripPlanner />
     </PlannerProvider>
   );

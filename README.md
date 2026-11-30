@@ -1,8 +1,8 @@
 # Singh Tour & Travels — Courtyard (V4 Premium)
 
-Contemporary luxury marketing site for **Singh Tour & Travels** (Tagore Garden Extension, Delhi). Ivory / forest / charcoal / restrained gold; Anek (Latin display) + Mukta (Latin + Devanagari); cinematic Commons photography; sentence trip planner with real `POST /api/inquiry`; illustrative “Roads north from Delhi” map.
+Marketing site for **Singh Tour & Travels** (Tagore Garden Extension, Delhi). Ivory / forest / charcoal / gold; Anybody + Bricolage Text; Commons photography; trip planner with `POST /api/inquiry`; Destinations (S4 C3 light table); illustrative “Roads north from Delhi” map.
 
-Branch: **`v4-premium`**. V3 is frozen at tag `v3.0` (`7da58d5`) on `v3-luxury` — do not push there.
+Branch: **`v4-premium`**. V3 is frozen — do not push there.
 
 ## Run locally
 
@@ -12,9 +12,11 @@ npm run dev          # http://127.0.0.1:43123
 npm run build        # webpack + PostCSS Tailwind
 npm run start
 npm run lint
-npm test             # inquiry unit + API + map coverage + planner persist
+npm test             # inquiry + map + planner store/persist + destinations store
 npm run screenshots  # writes PNGs under /opt/cursor/artifacts
 ```
+
+Destination photo derivatives: `node scripts/gen-s4-photos.mjs` (requires originals in `/tmp/s4-orig`).
 
 ## Enquiry API — demo vs live
 
@@ -32,10 +34,10 @@ Do **not** set paid services or Telegram env vars for the preview — demo mode 
 
 ## Planner state
 
-`PlannerProvider` + `sessionStorage` — gallery “Add to my journey” never remounts the planner. Covered by `npm run test:planner`.
+`sessionStorage` key `stt-planner-v4`. Destinations writers (`addPlace` / `togglePlace` / custom destinations) share the same merge-only write path as S3 `selectTripType`. Covered by `npm run test:planner-store`, `test:planner-destinations`, and `test:planner`.
 
 ## Notes
 
-- Production CSS must use **webpack** (`next build --webpack`); Turbopack prod previously emitted broken CSS hrefs.
-- GSAP loads only on desktop via dynamic import + `matchMedia`.
-- Fonts targeted &lt;150 KiB (Anek Latin 400 preloaded; Mukta Latin+Devanagari 400, no preload).
+- Production CSS must use **webpack** (`next build --webpack`).
+- S4 images defer until after `window.load` and within 200px of the viewport (no S4 bytes before hero).
+- Fonts: Anybody (display) + Bricolage Text (text) + Yatra One (Hindi).
