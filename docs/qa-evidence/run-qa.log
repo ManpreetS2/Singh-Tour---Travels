@@ -1,0 +1,425 @@
+{
+  "shotCount": 31,
+  "overflows": {
+    "d1440": {
+      "overflow": false,
+      "offenders": 0
+    },
+    "m390": {
+      "overflow": false,
+      "offenders": 1,
+      "sample": ""
+    },
+    "w320": {
+      "overflow": false,
+      "offenders": 3,
+      "sample": ""
+    },
+    "w375": {
+      "overflow": false,
+      "offenders": 3,
+      "sample": ""
+    },
+    "w390": {
+      "overflow": false,
+      "offenders": 3,
+      "sample": ""
+    },
+    "w430": {
+      "overflow": false,
+      "offenders": 3,
+      "sample": ""
+    },
+    "w768": {
+      "overflow": false,
+      "offenders": 2,
+      "sample": "hero-pic absolute inset-0"
+    },
+    "w1024": {
+      "overflow": false,
+      "offenders": 2,
+      "sample": "hero-pic absolute inset-0"
+    },
+    "w1440": {
+      "overflow": false,
+      "offenders": 2,
+      "sample": "hero-pic absolute inset-0"
+    },
+    "w1920": {
+      "overflow": false,
+      "offenders": 2,
+      "sample": "hero-pic absolute inset-0"
+    }
+  },
+  "scrolls": {
+    "dest": {
+      "label": "dest",
+      "negDown": 0,
+      "jumpDownWhileUp": 0,
+      "bigJumps": 0,
+      "stalls": 6,
+      "avgDy": 116.38571428571429
+    },
+    "routes": {
+      "label": "routes",
+      "negDown": 0,
+      "jumpDownWhileUp": 0,
+      "bigJumps": 0,
+      "stalls": 31,
+      "avgDy": 38.84
+    },
+    "mobileDest": {
+      "label": "m-dest",
+      "negDown": 0,
+      "jumpDownWhileUp": 0,
+      "bigJumps": 0,
+      "stalls": 0,
+      "avgDy": 100
+    }
+  },
+  "keyboard": {
+    "ok": true,
+    "before": "01Golden TriangleDelhi · Agra · Jaipur",
+    "afterArrow": "01Golden TriangleDelhi · Agra · Jaipur",
+    "selected": ""
+  },
+  "dest": {
+    "filterCount": 30,
+    "filterOk": true,
+    "addLabel": "Add \nLadakh\nto trip",
+    "addOk": true,
+    "tripBar": {
+      "h": 628,
+      "visible": true,
+      "text": "ShimlaThe old hill capital, spread along a ridgeAdd Shimla to tripIn your trip: Shimla"
+    }
+  },
+  "collisions": {
+    "m390Atlas": [],
+    "w320": [],
+    "w375": [],
+    "w390": [],
+    "w430": []
+  },
+  "chipScrollers": [
+    {
+      "cls": "atlas-list",
+      "sw": 1355,
+      "cw": 354,
+      "touchAction": "auto"
+    }
+  ],
+  "mobileNav": "opened",
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "a11yIssueCount": 0,
+  "a11yIssues": [],
+  "motionSuspicious": [],
+  "reducedMotionRules": 11,
+  "mobileNative": {
+    "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
+    "tap": "rgba(0, 0, 0, 0)",
+    "overscroll": "auto",
+    "themeColors": [
+      {
+        "content": "#14271E",
+        "media": null
+      }
+    ],
+    "heroMinH": "900px",
+    "barPads": [],
+    "unguardedHoverApprox": 1,
+    "inputFs": [
+      {
+        "tag": "INPUT",
+        "type": "radio",
+        "fs": "15px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "radio",
+        "fs": "15px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "radio",
+        "fs": "16px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "radio",
+        "fs": "16px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "radio",
+        "fs": "16px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "radio",
+        "fs": "16px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "radio",
+        "fs": "16px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "text",
+        "fs": "16px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "text",
+        "fs": "14px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "text",
+        "fs": "14px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "tel",
+        "fs": "14px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "email",
+        "fs": "14px"
+      },
+      {
+        "tag": "SELECT",
+        "type": null,
+        "fs": "14px"
+      },
+      {
+        "tag": "INPUT",
+        "type": "text",
+        "fs": "16px"
+      }
+    ]
+  },
+  "layout": {
+    "d1440": {
+      "top": {
+        "h": 900,
+        "w": 1440,
+        "top": 0,
+        "padT": "0px",
+        "padB": "0px",
+        "gap": "normal"
+      },
+      "about": {
+        "h": 1489,
+        "w": 1440,
+        "top": 900,
+        "padT": "0px",
+        "padB": "0px",
+        "gap": "normal"
+      },
+      "services": {
+        "h": 1614,
+        "w": 1440,
+        "top": 2389,
+        "padT": "112px",
+        "padB": "128px",
+        "gap": "normal"
+      },
+      "destinations": {
+        "h": 6886,
+        "w": 1440,
+        "top": 4020,
+        "padT": "104px",
+        "padB": "128px",
+        "gap": "normal"
+      },
+      "routes": {
+        "h": 1131,
+        "w": 1440,
+        "top": 13103,
+        "padT": "88px",
+        "padB": "100px",
+        "gap": "normal"
+      },
+      "how": {
+        "h": 98,
+        "w": 960,
+        "top": 3789,
+        "padT": "0px",
+        "padB": "0px",
+        "gap": "28px"
+      },
+      "gaps": [
+        {
+          "from": "top",
+          "to": "about",
+          "gapPx": 0
+        },
+        {
+          "from": "about",
+          "to": "services",
+          "gapPx": 0
+        },
+        {
+          "from": "services",
+          "to": "destinations",
+          "gapPx": 17
+        },
+        {
+          "from": "destinations",
+          "to": "routes",
+          "gapPx": 2196
+        }
+      ],
+      "stage": {
+        "w": 820,
+        "h": 768,
+        "ratio": 1.068
+      },
+      "mapBox": {
+        "w": 730,
+        "h": 650
+      }
+    },
+    "m390": {
+      "top": {
+        "h": 844,
+        "w": 390,
+        "top": 0,
+        "padT": "0px",
+        "padB": "0px",
+        "gap": "normal"
+      },
+      "about": {
+        "h": 1856,
+        "w": 390,
+        "top": 844,
+        "padT": "0px",
+        "padB": "0px",
+        "gap": "normal"
+      },
+      "services": {
+        "h": 1595,
+        "w": 390,
+        "top": 2700,
+        "padT": "88px",
+        "padB": "104px",
+        "gap": "normal"
+      },
+      "destinations": {
+        "h": 8848,
+        "w": 390,
+        "top": 4312,
+        "padT": "64px",
+        "padB": "168px",
+        "gap": "normal"
+      },
+      "routes": {
+        "h": 1474,
+        "w": 390,
+        "top": 15502,
+        "padT": "68px",
+        "padB": "136px",
+        "gap": "normal"
+      },
+      "how": {
+        "h": 247,
+        "w": 342,
+        "top": 3955,
+        "padT": "0px",
+        "padB": "0px",
+        "gap": "24px"
+      },
+      "gaps": [
+        {
+          "from": "top",
+          "to": "about",
+          "gapPx": 0
+        },
+        {
+          "from": "about",
+          "to": "services",
+          "gapPx": 0
+        },
+        {
+          "from": "services",
+          "to": "destinations",
+          "gapPx": 17
+        },
+        {
+          "from": "destinations",
+          "to": "routes",
+          "gapPx": 2343
+        }
+      ],
+      "stage": {
+        "w": 390,
+        "h": 488,
+        "ratio": 0.8
+      },
+      "mapBox": {
+        "w": 354,
+        "h": 491
+      }
+    }
+  },
+  "reducedMotion": [
+    {
+      "dash": "0px",
+      "dur": "1e-05s",
+      "tf": "ease"
+    },
+    {
+      "dash": "0px",
+      "dur": "1e-05s",
+      "tf": "ease"
+    },
+    {
+      "dash": "0px",
+      "dur": "1e-05s",
+      "tf": "ease"
+    },
+    {
+      "dash": "0px",
+      "dur": "1e-05s",
+      "tf": "ease"
+    },
+    {
+      "dash": "0px",
+      "dur": "1e-05s",
+      "tf": "ease"
+    },
+    {
+      "dash": "0px",
+      "dur": "1e-05s",
+      "tf": "ease"
+    },
+    {
+      "dash": "0px",
+      "dur": "1e-05s",
+      "tf": "ease"
+    }
+  ],
+  "otherBrowsers": {
+    "webkit": {
+      "ok": true,
+      "scroll": {
+        "label": "webkit",
+        "negDown": 0,
+        "jumpDownWhileUp": 0,
+        "bigJumps": 0,
+        "stalls": 0,
+        "avgDy": 120
+      },
+      "errors": []
+    },
+    "firefox": {
+      "ok": false,
+      "error": "Error: browserType.launch: Executable doesn't exist at /Users/manpreetsingh/Library/Caches/ms-playwright/firefox-1466/firefox/Nightly.app/Contents/MacOS/firefox\n╔══════════════════════════════════════════════════════════"
+    }
+  }
+}
