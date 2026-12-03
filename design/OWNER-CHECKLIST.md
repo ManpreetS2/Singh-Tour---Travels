@@ -27,3 +27,17 @@ Name, category (travel agency), address, Plus Code, phone, "Open 24 hours", 4.6 
 ## Not on the site, and deliberately not invented
 
 Prices, fares or "from" rates; fleet list; years in business; number of trips or customers; awards, licences or certifications; insurance or safety guarantees; social media accounts; an email address; a registered company number. If any should appear, supply it and the maintainer will add it with its source.
+
+## Release verification requiring the owner
+
+- Confirm the traveller cap, Indian mobile number requirement, typed-stop
+  limit, vehicle options and callback wording shown by the planner.
+- Supply and approve the privacy policy in item 10 before public launch.
+  Confirm host support for a trusted client IP and cross-instance abuse
+  protection before enabling online delivery.
+- After approving the private Telegram recipient and retention, authorize
+  one synthetic end-to-end receipt check. Mocked tests cover confirmation,
+  rejection, timeout and demo mode.
+- Test on a physical iPhone and Android with the keyboard open, safe-area
+  controls visible and an SMS handoff. Verify the journey with VoiceOver
+  and TalkBack, including planner errors and status announcements.

@@ -102,3 +102,39 @@ lockfile-installed tools.
   cutover. If an authorized cutover fails, restore that deployment using the
   Vercel dashboard, verify the public URL and inquiry configuration, and repair
   the candidate on its branch before retrying.
+
+## Final consolidation and paint experiment
+
+The tested Claude checkpoint is `22b82d1`, merging closing `9b1d2d1`
+and planner `1468f51`. Vercel reported a successful preview deployment
+for that SHA. Cursor's published `7012549` was merged on top of both
+Claude branches, preserving the shared planner provider and the
+destination panel sizing, scroll anchoring and reserved space.
+
+The CSS comparison used two webpack builds of `22b82d1` on the same
+machine, with only `experimental.inlineCss` toggled. Lighthouse 12.8.2
+and Chromium 140 used the established mobile profiles.
+
+| Inline CSS | HTML raw / gzip | Simulated mobile LCP | Observed mobile LCP |
+| --- | --- | --- | --- |
+| On | 443 / 96 KB | 3.163 s | 1.627 s |
+| Off | 203 / 45 KB | 3.387 s | 1.817 s |
+
+The on build includes a 120 KB style element and repeats its CSS in the
+React Flight data. The off build moves it to two render-blocking style
+requests (27 KB transferred). Simulated LCP selected the headline in
+both builds. Applied throttling selected the support paragraph with
+inlining and the headline without it. Applied first contentful paint
+also rose from 0.961 s to 1.817 s with inlining off. Keep inlining for
+this candidate. The current mobile hero already preloads its selected
+responsive photograph and both above-the-fold fonts. The benchmark
+transferred approximately 189 KB of scripts with either setting.
+
+Preview delivery is explicitly disabled in code. The inquiry endpoint
+still streams at most 16 KiB, checks its honeypot, and times out the
+Telegram POST after eight seconds. Throttling is local to each server
+instance and depends on a trusted forwarded client IP. The planner
+retains drafts and confirmed receipt signatures in tab session storage
+and lets visitors clear contact details. Its SMS fallback omits their
+phone number and email. For external release gates, use the
+[owner checklist](design/OWNER-CHECKLIST.md).

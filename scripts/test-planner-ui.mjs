@@ -5,7 +5,7 @@
  * The demo and honeypot checks do reach the real, unconfigured server.
  */
 import assert from "node:assert/strict";
-import { chromium, webkit } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 
 const BASE = process.env.TEST_BASE_URL || "http://127.0.0.1:43123";
 const KEY = "stt-planner-v4";
@@ -25,8 +25,10 @@ const READY = {
   phone: "9876543210",
 };
 
-// TEST_BROWSER=webkit runs the same checks on the engine iPhones use.
-const engine = process.env.TEST_BROWSER === "webkit" ? webkit : chromium;
+const engines = { chromium, firefox, webkit };
+const browserName = process.env.TEST_BROWSER || "chromium";
+assert.ok(Object.hasOwn(engines, browserName), `Unsupported browser: ${browserName}`);
+const engine = engines[browserName];
 const browser = await engine.launch({ headless: true });
 const pageErrors = [];
 
