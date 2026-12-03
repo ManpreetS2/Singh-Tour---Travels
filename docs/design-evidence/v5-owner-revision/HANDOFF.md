@@ -1,8 +1,12 @@
 # V5 owner revision — handoff
 
 **Branch:** `v5-owner-revision`  
-**Base:** `origin/v4-integration` @ `99a99ce`  
-**Owner:** Cursor (frontend). Codex owns final integration/deploy.
+**Commit:** `f26109a`  
+**Base:** `v4-integration` @ `99a99cea742c6e7116d2abcaad4fbfc884273027` (ancestor verified)  
+**Owner preview:** https://singh-tour-travels-git-v5-own-f74348-manpreetsm2-1762s-projects.vercel.app  
+**Vercel deployment:** https://vercel.com/manpreetsm2-1762s-projects/singh-tour-travels/HvAefJfdRqzszo2z8V5avdgb3RUJ  
+**Owner:** Cursor (frontend). Codex owns final integration/deploy.  
+**Scope note:** Preview only — does not modify V4 integration or V1 production.
 
 ## Completed visual changes
 
