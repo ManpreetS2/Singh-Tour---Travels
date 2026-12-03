@@ -38,7 +38,6 @@ import {
   upcomingMonths,
   MONTH_NAMES,
   validateTripDraft,
-  VEHICLE_LABELS,
   type DraftError,
   type DraftField,
   type InquiryFieldErrors,
@@ -54,8 +53,6 @@ import {
   type PlannerState,
 } from "@/lib/planner-store";
 import { cn } from "@/lib/utils";
-
-const VEHICLES = ["", "sedan", "suv", "tempo-traveller"] as const;
 
 const STEP_FIELDS: DraftField[][] = [
   ["pickup", "destination"],
@@ -224,9 +221,7 @@ export function TripPlanner() {
         : state.month
       : "Flexible, month not decided";
 
-  const vehicleText = state.vehiclePreference
-    ? labelFor(VEHICLE_LABELS, state.vehiclePreference)
-    : "No preference";
+  const vehicleText = "Suzuki Ertiga";
 
   const contact = [state.name.trim(), state.phone.trim()]
     .filter(Boolean)
@@ -257,7 +252,7 @@ export function TripPlanner() {
     {
       label: "Car",
       value: vehicleText,
-      edit: '#plan input[name="vehicle"]:checked',
+      edit: "#plan .tp-vehicle-fact",
     },
     {
       label: "Kind",
@@ -381,8 +376,8 @@ export function TripPlanner() {
             </h2>
           </div>
           <p className="tp-lede">
-            Choose where to go, when and who is coming. We come back to you with
-            a personalized quote.
+            Choose where to go, when and who is coming. We reply with what we can
+            arrange in our Suzuki Ertiga.
           </p>
         </header>
 
@@ -686,28 +681,14 @@ export function TripPlanner() {
                 />
               </div>
 
-              <fieldset className="tp-field">
-                <legend className="tp-label">
-                  Vehicle preference <span className="tp-opt">(optional)</span>
-                </legend>
-                <div className="tp-cars">
-                  {VEHICLES.map((id) => (
-                    <label key={id || "none"}>
-                      <input
-                        type="radio"
-                        name="vehicle"
-                        value={id}
-                        checked={state.vehiclePreference === id}
-                        onChange={() => setField("vehiclePreference", id)}
-                      />
-                      <span>{id ? VEHICLE_LABELS[id] : "No preference"}</span>
-                    </label>
-                  ))}
-                </div>
-                <p className="tp-help">
-                  A preference only. We confirm the vehicle with your quote.
+              <div className="tp-field">
+                <p className="tp-label">Vehicle</p>
+                <p className="tp-vehicle-fact">
+                  We currently operate one Suzuki Ertiga. Seating for your group
+                  is confirmed when we reply — we do not publish a capacity
+                  figure here.
                 </p>
-              </fieldset>
+              </div>
 
               <div className="tp-field">
                 <label className="tp-label" htmlFor="tp-note">

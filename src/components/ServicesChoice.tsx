@@ -11,7 +11,7 @@ const COPY: Record<
 > = {
   outstation: {
     label: "Trip out of Delhi",
-    pane: "A private car with a driver for your journey out of Delhi. Choose places and dates in the planner.",
+    pane: "Travel in our Suzuki Ertiga for a journey out of Delhi. Choose places and dates in the planner.",
     button: "Plan a trip out of Delhi",
     statusLabel: "Outstation",
   },

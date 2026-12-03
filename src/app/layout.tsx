@@ -5,7 +5,8 @@ import { business } from "@/lib/business";
 import { HindiNameSprite } from "@/components/icons/HindiNameSprite";
 import { indexable, siteOrigin } from "@/lib/site";
 
-const shareDescription = "Private car with a driver for trips from Delhi.";
+const shareDescription =
+  "Private Suzuki Ertiga with a driver for journeys from Delhi. Message us on WhatsApp.";
 const shareImages = siteOrigin
   ? [
       {
@@ -19,7 +20,7 @@ const shareImages = siteOrigin
 
 export const metadata: Metadata = {
   title: `${business.name} | Private car with driver from Delhi`,
-  description: `${business.name} — private car with a driver for trips from Tilak Nagar, Delhi. ${business.hours}. Call ${business.phoneDisplay}.`,
+  description: `${business.name} — private Suzuki Ertiga with a driver for journeys from Tilak Nagar, Delhi. Prefer WhatsApp; call ${business.phoneDisplay} as a secondary option.`,
   metadataBase: siteOrigin,
   alternates: indexable ? { canonical: "/" } : undefined,
   robots: { index: indexable, follow: indexable },

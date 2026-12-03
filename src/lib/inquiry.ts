@@ -7,11 +7,8 @@ export type TripType =
   | "pilgrimage"
   | "other";
 
-export type VehiclePreference =
-  | ""
-  | "sedan"
-  | "suv"
-  | "tempo-traveller"
+/** Legacy field retained for API compatibility; UI no longer offers a fleet. */
+export type VehiclePreference = string
   | "no-preference";
 
 export type InquiryPayload = {
@@ -54,13 +51,12 @@ export const TRIP_TYPE_LABELS: Record<string, string> = {
 };
 
 export const VEHICLE_LABELS: Record<string, string> = {
-  sedan: "Sedan",
-  suv: "SUV",
-  "tempo-traveller": "Tempo traveller",
+  ertiga: "Suzuki Ertiga",
   "no-preference": "No preference",
 };
 
-export const MAX_TRAVELLERS = 40;
+/** Enquiry form limit — not a confirmed vehicle capacity. Owner to confirm. */
+export const MAX_TRAVELLERS = 8;
 /**
  * Characters for the joined destination list. All listed places plus three
  * typed 40-character ones come to about 235; keep headroom above that.
@@ -184,7 +180,7 @@ export function parseInquiryBody(raw: unknown): {
   }
   const n = Number(data.travellers || "0");
   if (data.travellers && (n < 1 || n > MAX_TRAVELLERS)) {
-    errors.travellers = "Travellers should be between 1 and 40.";
+    errors.travellers = `Travellers should be between 1 and ${MAX_TRAVELLERS}.`;
   }
   // ISO-shaped values must be real calendar days, in order. Flexible month
   // labels are free text and pass through untouched.
@@ -294,7 +290,7 @@ export function validateTripDraft(draft: TripDraft, today: string): DraftError[]
   } else if (draft.travellers > MAX_TRAVELLERS) {
     add(
       "travellers",
-      `This form takes up to ${MAX_TRAVELLERS} travellers. For a larger group, call or SMS us.`,
+      `This form takes up to ${MAX_TRAVELLERS} travellers. For a larger group, message or call us.`,
     );
   }
   if (draft.name.trim().length < 2) {

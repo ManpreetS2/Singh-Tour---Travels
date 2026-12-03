@@ -1,205 +1,81 @@
-import { HindiNameMark } from "@/components/icons/HindiNameMark";
 import { PhoneIcon } from "@/components/icons/PhoneIcon";
-import { business, callUrl, smsUrl, whatsappUrl } from "@/lib/business";
 import {
-  DESKTOP_AVIF_SRCSET,
-  DESKTOP_MEDIA,
-  DESKTOP_SIZES,
-  DESKTOP_WEBP_SRCSET,
-  HERO_CREDIT,
-  HERO_FALLBACK,
-  MOBILE_AVIF_SRCSET,
-  MOBILE_MEDIA,
-  MOBILE_SIZES,
-  MOBILE_WEBP_SRCSET,
-  TABLET_AVIF_SRCSET,
-  TABLET_MEDIA,
-  TABLET_SIZES,
-  TABLET_WEBP_SRCSET,
-} from "@/lib/hero-images";
+  business,
+  callUrl,
+  primaryContactHref,
+  smsUrl,
+} from "@/lib/business";
 
 const ENQUIRY = `Hello ${business.name}, I'd like to enquire about a journey from Delhi.`;
 
 /**
- * Closing · Contact. Server component, no client JS.
- *
- * The photograph is the D1 hero's sunrise again — same files and srcsets, so
- * the browser already holds them — as a bookend: the road that opened the page
- * ends at the door. It is decorative and sits behind a forest veil; no copy is
- * ever set on the raw photo. The ivory plaque echoes the ST milestone mark
- * (arched body, brick cap carrying the Hindi name, forest base).
+ * Concise contact — WhatsApp-first when enabled, call secondary.
+ * No 24-hour claims, no milestone plaque, no hero photo bookend.
  */
 export function Contact() {
-  const wa = whatsappUrl(ENQUIRY);
+  const primary = primaryContactHref(ENQUIRY);
 
   return (
-    <section id="contact" className="ct" aria-labelledby="contact-heading">
-      <div className="ct-photo" aria-hidden="true">
-        <picture>
-          <source
-            type="image/avif"
-            media={MOBILE_MEDIA}
-            srcSet={MOBILE_AVIF_SRCSET}
-            sizes={MOBILE_SIZES}
-          />
-          <source
-            type="image/webp"
-            media={MOBILE_MEDIA}
-            srcSet={MOBILE_WEBP_SRCSET}
-            sizes={MOBILE_SIZES}
-          />
-          <source
-            type="image/avif"
-            media={TABLET_MEDIA}
-            srcSet={TABLET_AVIF_SRCSET}
-            sizes={TABLET_SIZES}
-          />
-          <source
-            type="image/webp"
-            media={TABLET_MEDIA}
-            srcSet={TABLET_WEBP_SRCSET}
-            sizes={TABLET_SIZES}
-          />
-          <source
-            type="image/avif"
-            media={DESKTOP_MEDIA}
-            srcSet={DESKTOP_AVIF_SRCSET}
-            sizes={DESKTOP_SIZES}
-          />
-          <source
-            type="image/webp"
-            media={DESKTOP_MEDIA}
-            srcSet={DESKTOP_WEBP_SRCSET}
-            sizes={DESKTOP_SIZES}
-          />
-          <img
-            className="ct-img"
-            src={HERO_FALLBACK}
-            width={1280}
-            height={800}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-        <div className="ct-veil" />
-      </div>
-
-      <div className="cl-wrap ct-wrap">
+    <section id="contact" className="ct ct-v5" aria-labelledby="contact-heading">
+      <div className="cl-wrap ct-wrap ct-v5-wrap">
         <div className="ct-copy">
-          <p className="ct-eyebrow cl-rv">
-            Contact · Tilak Nagar, Delhi
-          </p>
-          <h2 id="contact-heading" className="ct-h2">
-            <span className="ct-line">
-              <span className="ct-line-in">Tell us where</span>
-            </span>{" "}
-            <span className="ct-line">
-              <span className="ct-line-in ct-line-in-2">you’re going.</span>
-            </span>
+          <p className="ct-eyebrow">Contact</p>
+          <h2 id="contact-heading" className="ct-h2 ct-v5-h2">
+            Get in touch
           </h2>
-          <p className="ct-lede cl-rv">
-            Call at any hour, or plan your journey first and we will come back
-            with a quote made for your trip.
+          <p className="ct-lede">
+            Message us about your trip. We reply when we can — there is no
+            expectation of an immediate response.
           </p>
 
-          <a href={callUrl()} className="ct-call cl-rv">
-            <span className="ct-call-ico" aria-hidden="true">
-              <PhoneIcon />
-            </span>
-            <span className="ct-call-txt">
-              <span className="ct-call-cap">Call, any hour</span>
-              <span className="ct-call-num">
-                <span className="sr-only">Call </span>
-                {business.phoneDisplay}
-              </span>
-            </span>
-          </a>
-
-          <div className="ct-actions cl-rv">
-            <a href="#plan" className="ct-pill ct-pill-solid btn-press">
-              Plan your journey
-            </a>
-            <a href={smsUrl(ENQUIRY)} className="ct-link">
-              Text us
-            </a>
-            {wa ? (
-              <a
-                href={wa}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ct-link"
-              >
-                WhatsApp
+          <div className="ct-actions ct-v5-actions">
+            <a
+              href={primary.href}
+              {...(primary.kind === "whatsapp"
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+              className="ct-pill ct-pill-solid btn-press"
+            >
+              {primary.label}
+              {primary.kind === "whatsapp" ? (
                 <span className="sr-only"> (opens in a new tab)</span>
+              ) : null}
+            </a>
+            <a href={callUrl()} className="ct-link">
+              <PhoneIcon />
+              Call {business.phoneDisplay}
+            </a>
+            {primary.kind === "whatsapp" ? (
+              <a href={smsUrl(ENQUIRY)} className="ct-link">
+                Or send a text
               </a>
             ) : null}
           </div>
+
+          {business.whatsappPendingConfirmation ? (
+            <p className="ct-note">
+              WhatsApp will appear here once the owner confirms the number.
+              Text and call remain available.
+            </p>
+          ) : null}
         </div>
 
-        <aside className="ct-stone" aria-labelledby="ct-stone-h">
-          <div className="ct-stone-cap" aria-hidden="true">
-            <HindiNameMark className="ct-stone-hindi" fill="#F6F1E7" />
-          </div>
-          <div className="ct-stone-body">
-            <h3 id="ct-stone-h" className="ct-stone-name">
-              {business.name}
-            </h3>
-            <p className="ct-stone-cat">{business.category} · Delhi</p>
-
-            <address className="ct-stone-addr">{business.address}</address>
-
-            <dl className="ct-stone-dl">
-              <div>
-                <dt>Plus Code</dt>
-                <dd>{business.plusCode}</dd>
-              </div>
-              <div>
-                <dt>Hours</dt>
-                <dd>{business.hours}</dd>
-              </div>
-              <div>
-                <dt>Phone</dt>
-                <dd>
-                  <a href={callUrl()} className="ct-stone-tel">
-                    {business.phoneDisplay}
-                  </a>
-                </dd>
-              </div>
-            </dl>
-
-            <a
-              href={business.googleMapsDirections}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ct-dir btn-press"
-            >
-              Get directions
-              <span className="sr-only"> (opens Google Maps)</span>
-              <ArrowIcon />
-            </a>
-          </div>
-          <div className="ct-stone-base" aria-hidden="true" />
+        <aside className="ct-v5-aside" aria-labelledby="ct-aside-h">
+          <h3 id="ct-aside-h">{business.name}</h3>
+          <p>{business.category} · Delhi</p>
+          <address>{business.address}</address>
+          <p className="ct-v5-hours">{business.hours}</p>
+          <a
+            href={business.googleMapsDirections}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ct-link"
+          >
+            Get directions
+            <span className="sr-only"> (opens Google Maps)</span>
+          </a>
         </aside>
       </div>
-
-      <a href="#credits" className="ct-credit">
-        Photo credit
-        <span className="sr-only">: {HERO_CREDIT.label}</span>
-      </a>
     </section>
-  );
-}
-
-function ArrowIcon() {
-  return (
-    <svg
-      className="h-4 w-4 shrink-0"
-      aria-hidden
-      viewBox="0 0 256 256"
-      fill="currentColor"
-    >
-      <path d="M198,64V168a6,6,0,0,1-12,0V78.48L68.24,196.24a6,6,0,0,1-8.48-8.48L177.52,70H88a6,6,0,0,1,0-12H192A6,6,0,0,1,198,64Z" />
-    </svg>
   );
 }

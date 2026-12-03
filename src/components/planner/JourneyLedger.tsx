@@ -320,12 +320,14 @@ export function JourneyLedger({ errorsRef, ...props }: LedgerProps) {
               rel="noopener noreferrer"
               className="tp-btn tp-btn-line btn-press"
             >
-              WhatsApp
+              Send trip details on WhatsApp
             </a>
           )}
         </div>
         {!props.hasDestination && (
-          <p className="tp-fine">Add a destination to SMS your summary.</p>
+          <p className="tp-fine">
+            Add a destination to message your summary.
+          </p>
         )}
       </div>
     </section>

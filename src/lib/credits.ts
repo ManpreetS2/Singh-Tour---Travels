@@ -47,23 +47,14 @@ const PEXELS_HARSIL: PhotoCredit = {
     "https://www.pexels.com/photo/scenic-winter-road-through-harsil-uttarakhand-29855009/",
 };
 
-/** Amber Fort interlude (`WindowOpens`, a "Window opens" frame between Destinations and Atlas). */
-const COMMONS_AMBER: PhotoCredit = {
-  place: "Amber Fort, Jaipur",
-  author: "A.Savin",
-  license: "Free Art License",
-  licenseUrl: "https://artlibre.org/licence/lal/en/",
-  sourceUrl: "https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_02_Amber_Fort.jpg",
-};
-
 /**
  * Photographs that are not described by a data record, keyed by the path the
  * component references (relative to /images/). The credits test requires
  * every such path used in src/ to appear here.
+ * Amber Fort interlude removed in V5 — do not re-add unused credits.
  */
 export const FILE_CREDITS: Record<string, PhotoCredit> = {
   "services/harsil-road": PEXELS_HARSIL,
-  "v2/jaipur-amber": COMMONS_AMBER,
 };
 
 export const photoCredits: PhotoCredit[] = (() => {

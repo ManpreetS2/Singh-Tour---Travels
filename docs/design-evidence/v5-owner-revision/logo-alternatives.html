@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Singh Tour & Travels — logo alternatives (owner review)</title>
+    <style>
+      :root {
+        --forest: #1f3d2e;
+        --ivory: #f6f1e7;
+        --brick: #a9471f;
+        --mist: #d7e0d6;
+      }
+      body {
+        margin: 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+        background: #ebe6dc;
+        color: var(--forest);
+      }
+      main {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+      }
+      h1 {
+        font-weight: 500;
+        font-size: clamp(1.8rem, 1.4rem + 1.5vw, 2.4rem);
+        letter-spacing: -0.02em;
+      }
+      .note {
+        max-width: 60ch;
+        line-height: 1.5;
+        opacity: 0.85;
+      }
+      .grid {
+        display: grid;
+        gap: 28px;
+        margin-top: 36px;
+      }
+      @media (min-width: 800px) {
+        .grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      article {
+        background: var(--ivory);
+        border: 1px solid color-mix(in srgb, var(--forest) 18%, transparent);
+        padding: 28px 22px 24px;
+        min-height: 280px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .label {
+        font-family: system-ui, sans-serif;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0.7;
+      }
+      .preview {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        gap: 14px;
+        text-align: center;
+      }
+      .dark {
+        background: var(--forest);
+        color: var(--ivory);
+        padding: 22px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .a-mark {
+        width: 56px;
+        height: 56px;
+        border: 1.5px solid currentColor;
+        display: grid;
+        place-items: center;
+        font-family: system-ui, sans-serif;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+      }
+      .b-word {
+        font-size: 1.35rem;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+      }
+      .b-word small {
+        display: block;
+        margin-top: 6px;
+        font-size: 0.85rem;
+        opacity: 0.75;
+        font-family: system-ui, sans-serif;
+        letter-spacing: 0;
+      }
+      .c-bi {
+        display: grid;
+        gap: 8px;
+        justify-items: center;
+      }
+      .c-en {
+        font-size: 1.2rem;
+        letter-spacing: -0.015em;
+      }
+      .c-hi {
+        font-family: "Noto Sans Devanagari", "Mukta", system-ui, sans-serif;
+        font-size: 1rem;
+        color: var(--brick);
+      }
+      .c-dark .c-hi {
+        color: #e8b89a;
+      }
+      .pick {
+        font-family: system-ui, sans-serif;
+        font-size: 13px;
+        line-height: 1.45;
+        opacity: 0.85;
+      }
+      .provisional {
+        margin-top: 40px;
+        padding: 18px 20px;
+        border-left: 3px solid var(--brick);
+        background: color-mix(in srgb, var(--ivory) 70%, white);
+        font-family: system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Logo alternatives for owner review</h1>
+      <p class="note">
+        The previous ST milestone emblem is retired. These three directions are
+        restrained and reversible. None is claimed as approved.
+      </p>
+
+      <div class="grid">
+        <article>
+          <div class="label">A · Square monogram</div>
+          <div class="preview">
+            <div class="a-mark">ST</div>
+            <div class="dark">
+              <div class="a-mark" style="border-color: #f6f1e7; color: #f6f1e7; margin: 0 auto">
+                ST
+              </div>
+            </div>
+          </div>
+          <p class="pick">
+            Compact for favicon and header. Provisional implementation on the
+            site today.
+          </p>
+        </article>
+
+        <article>
+          <div class="label">B · Typographic wordmark</div>
+          <div class="preview">
+            <div class="b-word">
+              Singh Tour<br />&amp; Travels
+              <small>Private journeys from Delhi</small>
+            </div>
+            <div class="dark">
+              <div class="b-word">Singh Tour &amp; Travels</div>
+            </div>
+          </div>
+          <p class="pick">
+            No symbol — name only. Strongest when the photograph carries the
+            brand.
+          </p>
+        </article>
+
+        <article>
+          <div class="label">C · Bilingual lockup</div>
+          <div class="preview">
+            <div class="c-bi">
+              <div class="c-en">Singh Tour &amp; Travels</div>
+              <div class="c-hi">सिंह टूर &amp; ट्रेवल्स</div>
+            </div>
+            <div class="dark c-dark">
+              <div class="c-bi">
+                <div class="c-en">Singh Tour &amp; Travels</div>
+                <div class="c-hi">सिंह टूर &amp; ट्रेवल्स</div>
+              </div>
+            </div>
+          </div>
+          <p class="pick">
+            Keeps Hindi where it adds value. Spelling unchanged pending owner
+            confirmation.
+          </p>
+        </article>
+      </div>
+
+      <p class="provisional">
+        <strong>Provisional on branch <code>v5-owner-revision</code>:</strong>
+        Direction A (square ST monogram) plus English wordmark in the header.
+        Swap to B or C without changing page structure.
+      </p>
+    </main>
+  </body>
+</html>

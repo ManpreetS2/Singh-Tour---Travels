@@ -1775,3 +1775,15 @@ html:has(dialog.tp-sheet[open]) {
     transform: none;
   }
 }
+
+/* V5: factual vehicle note replaces fleet radios */
+.tp-vehicle-fact {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--tp-muted, var(--stone, #5c655f));
+}
+.tp-cars {
+  display: none !important;
+}

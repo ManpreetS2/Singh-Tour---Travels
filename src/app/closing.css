@@ -1035,3 +1035,17 @@
 .ct-stone :focus-visible {
   outline-color: var(--forest);
 }
+
+.ft-hindi-text {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+  color: color-mix(in srgb, var(--ivory) 75%, transparent);
+}
+.ft-lockup {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}

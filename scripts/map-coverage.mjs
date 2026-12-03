@@ -1,19 +1,9 @@
 /**
- * Playwright: Atlas map must not cover route controls, and headings stay readable
- * without sticky pin / scroll hijacking.
+ * Playwright: suggested journeys section remains usable without sticky atlas.
  */
 import { chromium } from "playwright";
 
 const BASE = process.env.TEST_BASE_URL || "http://localhost:43123";
-
-function overlaps(a, b) {
-  return !(
-    a.right <= b.left ||
-    a.left >= b.right ||
-    a.bottom <= b.top ||
-    a.top >= b.bottom
-  );
-}
 
 async function checkViewport(browser, width, height, label) {
   const context = await browser.newContext({
@@ -24,116 +14,54 @@ async function checkViewport(browser, width, height, label) {
   await page.goto(BASE, { waitUntil: "networkidle", timeout: 60000 });
 
   await page.locator("#routes").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(200);
 
   const failures = [];
   const heading = page.locator("#routes-heading");
-  const mapFrame = page.locator("[data-map-frame]").first();
-  const options = page.locator('.atlas-item[role="option"]');
-  const count = await options.count();
-  if (count < 1) throw new Error(`${label}: no atlas route options found`);
-
-  const headingBox = await heading.boundingBox();
-  if (!headingBox) failures.push(`${label}: routes heading missing`);
-
-  if ((await mapFrame.count()) > 0) {
-    const mapBox = await mapFrame.boundingBox();
-    if (mapBox && headingBox) {
-      const a = {
-        left: headingBox.x,
-        right: headingBox.x + headingBox.width,
-        top: headingBox.y,
-        bottom: headingBox.y + headingBox.height,
-      };
-      const b = {
-        left: mapBox.x,
-        right: mapBox.x + mapBox.width,
-        top: mapBox.y,
-        bottom: mapBox.y + mapBox.height,
-      };
-      if (overlaps(a, b)) {
-        failures.push(`${label}: routes heading covered by map`);
-      }
-    }
+  if (!(await heading.count())) {
+    failures.push(`${label}: journeys heading missing`);
   }
 
-  // Keyboard selection + click selection
-  await options.nth(0).click();
-  await page.waitForTimeout(120);
-  const firstSelected = await options.nth(0).getAttribute("aria-selected");
-  if (firstSelected !== "true") {
-    failures.push(`${label}: first route not selected after click`);
+  const items = page.locator(".journeys-item");
+  const count = await items.count();
+  if (count < 3) failures.push(`${label}: expected several journey ideas, got ${count}`);
+
+  // Atlas SVG must be gone
+  if ((await page.locator("[data-map-frame]").count()) > 0) {
+    failures.push(`${label}: abstract atlas map frame still present`);
+  }
+  if ((await page.locator(".atlas-svg, .atlas-item").count()) > 0) {
+    failures.push(`${label}: atlas controls still present`);
   }
 
-  await options.nth(Math.min(2, count - 1)).click();
-  await page.waitForTimeout(120);
-  const thirdSelected = await options
-    .nth(Math.min(2, count - 1))
-    .getAttribute("aria-selected");
-  if (thirdSelected !== "true") {
-    failures.push(`${label}: route selection did not update`);
+  // Add to trip works
+  const addBtn = page.locator(".journeys-add").first();
+  await addBtn.click();
+  await page.waitForTimeout(150);
+  const status = await page.locator(".journeys-status").textContent();
+  if (!status || !/Added|already/i.test(status)) {
+    failures.push(`${label}: journey add status missing`);
   }
 
-  // Sticky Call bar must not cover the active option label on phones
-  if (height >= width) {
-    const active = page.locator('.atlas-item[aria-selected="true"]');
-    const textBox = await active.boundingBox();
-    const bar = page.locator('[aria-label="Quick actions"]');
-    if (textBox && (await bar.count()) > 0 && (await bar.isVisible())) {
-      const barBox = await bar.boundingBox();
-      if (barBox) {
-        const a = {
-          left: textBox.x,
-          right: textBox.x + textBox.width,
-          top: textBox.y,
-          bottom: textBox.y + textBox.height,
-        };
-        const b = {
-          left: barBox.x,
-          right: barBox.x + barBox.width,
-          top: barBox.y,
-          bottom: barBox.y + barBox.height,
-        };
-        if (overlaps(a, b)) {
-          failures.push(`${label}: active route covered by sticky Call bar`);
-        }
-      }
-    }
-  }
-
-  // No GSAP ScrollTrigger / pin remnants expected
-  const stickyMaps = await page.evaluate(() => {
-    const el = document.querySelector("[data-map-frame]");
-    if (!el) return "missing";
-    return getComputedStyle(el).position;
+  // Confirm document can scroll (overflow not locked)
+  const scrollable = await page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollHeight > root.clientHeight + 40;
   });
-  if (stickyMaps === "sticky" || stickyMaps === "fixed") {
-    failures.push(
-      `${label}: atlas map should stay in normal flow (found position=${stickyMaps})`,
-    );
-  }
+  if (!scrollable) failures.push(`${label}: page is not scrollable`);
 
   await context.close();
-
   if (failures.length) {
-    console.error(`FAIL ${label}`);
-    failures.forEach((f) => console.error(" -", f));
-    return false;
+    throw new Error(failures.join("\n"));
   }
-  console.log(`PASS ${label}: ${count} routes, selection OK, no sticky map`);
-  return true;
+  console.log(`PASS ${label}: ${count} journeys, add OK, no atlas`);
 }
 
-async function run() {
-  const browser = await chromium.launch({ headless: true });
-  const portrait = await checkViewport(browser, 390, 844, "390x844-portrait");
-  const landscape = await checkViewport(browser, 844, 390, "844x390-landscape");
-  await browser.close();
-  if (!portrait || !landscape) process.exit(1);
+const browser = await chromium.launch({ headless: true });
+try {
+  await checkViewport(browser, 390, 844, "390x844-portrait");
+  await checkViewport(browser, 844, 390, "844x390-landscape");
   console.log("map-coverage: all checks passed");
+} finally {
+  await browser.close();
 }
-
-run().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});

@@ -49,42 +49,11 @@ function prefersReducedMotion() {
   );
 }
 
+/** Uniform collection cards — owner rejected asymmetric sizes. */
 function layoutForVisible(visible: Place[]): Map<string, LayoutItem> {
-  const byRegion = new Map<string, Place[]>();
-  for (const p of visible) {
-    const list = byRegion.get(p.regionId) ?? [];
-    list.push(p);
-    byRegion.set(p.regionId, list);
-  }
   const out = new Map<string, LayoutItem>();
-  let vr = 0;
-  for (const r of regions) {
-    const it = byRegion.get(r.id);
-    if (!it?.length) continue;
-    const n = it.length;
-    it.forEach((place, i) => {
-      let size: LayoutSize;
-      let flip: boolean;
-      if (n === 1) {
-        size = "w";
-        flip = vr % 2 === 1;
-      } else {
-        const p = Math.floor(i / 2);
-        flip = (vr + p) % 2 === 1;
-        size =
-          i === n - 1 && n % 2 === 1
-            ? "o"
-            : i % 2 === 0
-              ? flip
-                ? "m"
-                : "l"
-              : flip
-                ? "l"
-                : "m";
-      }
-      out.set(place.id, { place, size, flip });
-    });
-    vr++;
+  for (const place of visible) {
+    out.set(place.id, { place, size: "m", flip: false });
   }
   return out;
 }
@@ -426,7 +395,6 @@ export function Destinations() {
       const fig = figRef.current;
       if (!fig || !armed) return;
       const gen = ++stageGen.current;
-      fig.style.setProperty("--avg", place.avg);
       fig.dataset.pid = place.id;
 
       const pic = document.createElement("picture");
@@ -466,57 +434,59 @@ export function Destinations() {
         mkSource(null, "image/webp", srcsetStageMobile(place.id, "webp"), "100vw"),
       );
       const img = document.createElement("img");
-      img.src = `/images/destinations/${place.id}-4x5-480.webp`;
+      img.src = `/images/destinations/${place.id}-4x5-828.webp`;
       img.width = 1200;
       img.height = 1500;
       img.alt = place.alt;
       img.decoding = "async";
       pic.appendChild(img);
+      // Keep prior photo visible under the incoming layer until decode + fade.
       pic.style.position = "absolute";
       pic.style.inset = "0";
+      pic.style.opacity = "0";
+      pic.style.zIndex = "2";
       const old = Array.from(fig.querySelectorAll("picture"));
       fig.appendChild(pic);
 
       try {
         if (img.decode) await img.decode();
+        else await new Promise<void>((r) => {
+          if (img.complete) r();
+          else img.onload = () => r();
+        });
       } catch {
-        /* ignore decode errors */
+        /* decode may reject on abort; still attempt reveal */
       }
       if (gen !== stageGen.current) {
         pic.remove();
         return;
       }
 
+      fig.style.setProperty("--avg", place.avg);
+
       const done = () => {
+        if (gen !== stageGen.current) return;
         old.forEach((o) => {
           o.getAnimations?.().forEach((a) => a.cancel());
           o.remove();
         });
         pic.style.position = "";
         pic.style.inset = "";
+        pic.style.opacity = "";
+        pic.style.zIndex = "";
       };
 
       if (prefersReducedMotion() || !pic.animate) {
+        pic.style.opacity = "1";
         done();
         return;
       }
-      const ease = "cubic-bezier(.22,1,.36,1)";
-      old.forEach((o) => {
-        o.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 600,
-          easing: "ease-out",
-          fill: "forwards",
-        });
-      });
-      pic.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 700,
+      const fade = pic.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 320,
         easing: "ease-out",
+        fill: "forwards",
       });
-      img.animate([{ transform: "scale(1.06)" }, { transform: "scale(1)" }], {
-        duration: 1100,
-        easing: ease,
-      });
-      window.setTimeout(done, 720);
+      fade.finished.then(done).catch(done);
     },
     [armed],
   );
@@ -822,7 +792,7 @@ export function Destinations() {
             </h2>
             <p className="c2-lede">
               Twelve places people travel to from Delhi. Open a photograph, add
-              it to your trip, or name somewhere we have not shown.
+              it to your trip, or name somewhere else.
             </p>
           </div>
           <div

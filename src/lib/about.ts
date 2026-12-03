@@ -1,66 +1,20 @@
-import { business, callUrl } from "@/lib/business";
+import { business } from "@/lib/business";
 
-/**
- * Pull quotes: verbatim review text with driver names trimmed via ellipsis.
- * Sources (business.ts reviews) — not shown on screen:
- * - Ravinder Singh: "Travelled from panipat… sukhwant ji was very punctual…"
- * - Megha Nanda: "Very good experience with Sonu bhaiya .his driving…"
- */
-export const aboutQuotes = [
+/** Compact trust points for the combined About section — no 24-hour claims. */
+export const aboutPoints = [
   {
-    id: "ravinder",
-    text: "…was very punctual and polite. It was a great trip",
-    name: "Ravinder Singh",
+    id: "vehicle",
+    title: business.vehicle.name,
+    body: business.vehicle.summary,
   },
   {
-    id: "megha",
-    text: "…his driving is very safe and he is very punctual",
-    name: "Megha Nanda",
-  },
-] as const;
-
-/**
- * Why-choose rows. Evidence kept in comments/data only — no on-screen source columns.
- * 01 hours: business.hours · 03 address: business.address · 02 Gagan excerpt from reviews.
- */
-export const aboutReasons = [
-  {
-    id: "01",
-    title: "Any hour, one number",
-    body: "We are open 24 hours. Call us directly on our own number, day or night.",
-    action: {
-      href: callUrl(),
-      label: `Call ${business.phoneDisplay}`,
-      kind: "call" as const,
-    },
+    id: "delhi",
+    title: "Based in Tilak Nagar, Delhi",
+    body: "Private journeys arranged from Delhi. You choose places and dates; we reply with what we can arrange.",
   },
   {
-    id: "02",
-    title: "The person at the wheel",
-    body: "Punctual, polite, safe, professional: the words our guests use for the people who drive them.",
-    // Verbatim sentence from Gagan Grover (business.ts) — no driver name.
-    quote: "The driver was Professional and was just like a family.",
-    quoteBy: "Gagan Grover",
-    action: null,
-  },
-  {
-    id: "03",
-    title: "A local business",
-    body: "We are based in Tilak Nagar, Delhi, and you are welcome to find us at 1457, TC Camp, Tagore Garden Extension, Delhi 110027.",
-    action: {
-      href: business.googleMapsDirections,
-      label: "Get directions",
-      kind: "external" as const,
-    },
-  },
-  {
-    id: "04",
-    title: "A quote made for your trip",
-    body: "Tell us where you are going, when, and how many of you.",
-    action: {
-      href: "#plan",
-      label: "Plan your journey",
-      kind: "anchor" as const,
-    },
+    id: "contact",
+    title: "Message us directly",
+    body: "WhatsApp is the best way to reach us. Leave a message whenever it suits you — we reply when we can. Calling remains available as a secondary option.",
   },
 ] as const;

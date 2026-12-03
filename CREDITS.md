@@ -6,20 +6,13 @@ All photographs are free-license stand-ins used for this demo. They are **not** 
 
 | File | Subject | Source | License | Author |
 |------|---------|--------|---------|--------|
-| `public/hero/rohtang-sunburst-*` | Near Rohtang Pass, Himachal Pradesh (D1 hero) | [Commons](https://commons.wikimedia.org/wiki/File:Radiant!_(8248298687).jpg) | CC BY 2.0 | Rajarshi Mitra |
-| `public/images/v2/jaipur-amber-*` | Amber Fort, Jaipur (cinematic interlude) | [Commons](https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_02_Amber_Fort.jpg) | Free Art License | A.Savin |
+| `public/hero/rohtang-sunburst-*` | Near Rohtang Pass, Himachal Pradesh (hero; includes 2560w retina) | [Commons](https://commons.wikimedia.org/wiki/File:Radiant!_(8248298687).jpg) | CC BY 2.0 | Rajarshi Mitra |
 
 ## Services (S3)
 
 | File | Subject | Source | License | Author |
 |------|---------|--------|---------|--------|
 | `public/images/services/harsil-road-*` | Winter road through Harsil, Uttarakhand | [Pexels](https://www.pexels.com/photo/scenic-winter-road-through-harsil-uttarakhand-29855009/) | Pexels License | Hrishav Jha |
-
-## Amber Fort interlude (`WindowOpens`)
-
-| File | Subject | Source | License | Author |
-|------|---------|--------|---------|--------|
-| `public/images/v2/jaipur-amber-opt.jpg` | Amber Fort, Jaipur | [Commons](https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_02_Amber_Fort.jpg) | [Free Art License](https://artlibre.org/licence/lal/en/) | A.Savin |
 
 ## Destinations (S4 / C3) — `public/images/destinations/`
 

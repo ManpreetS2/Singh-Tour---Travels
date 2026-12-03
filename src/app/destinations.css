@@ -1327,3 +1327,66 @@ html.trip-bar-on .mobile-sticky-bar {
     gap: 6px;
   }
 }
+
+/* ===== V5 uniform collection (owner revision) ===== */
+.c3-groups {
+  gap: 40px;
+}
+.c3-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  column-gap: 18px !important;
+  row-gap: 28px !important;
+}
+.c3-i,
+.c3-i.is-l,
+.c3-i.is-l.flip,
+.c3-i.is-m,
+.c3-i.is-m.flip,
+.c3-i.is-o,
+.c3-i.is-o.flip,
+.c3-i.is-w,
+.c3-i.is-w.flip {
+  grid-column: auto !important;
+  margin-top: 0 !important;
+}
+.c3-i.is-w {
+  display: block !important;
+  grid-template-columns: none !important;
+}
+.c3-n,
+.c3-i.is-l .c3-n,
+.c3-i.is-m .c3-n,
+.c3-i.is-o .c3-n,
+.c3-i.is-w .c3-n {
+  font-size: 1.35rem !important;
+}
+.c3-cap {
+  padding-top: 12px;
+}
+.c3-d {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+@media (min-width: 768px) {
+  .c3-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    column-gap: 22px !important;
+    row-gap: 32px !important;
+  }
+}
+@media (min-width: 1100px) {
+  .c3-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+/* Mobile keeps horizontal region rows from earlier block */
+@media (max-width: 767px) {
+  .c3-row {
+    display: flex !important;
+    grid-template-columns: none !important;
+  }
+}

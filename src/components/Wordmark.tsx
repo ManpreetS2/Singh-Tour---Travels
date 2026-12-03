@@ -1,4 +1,4 @@
-import { MilestoneMark } from "@/components/icons/MilestoneMark";
+import { BrandMark } from "@/components/icons/BrandMark";
 import { business } from "@/lib/business";
 import { cn } from "@/lib/utils";
 
@@ -7,28 +7,39 @@ type Props = {
   className?: string;
   /** Ivory text for over-photo nav */
   light?: boolean;
+  /** Hide the monogram — typographic lockup only */
+  textOnly?: boolean;
 };
 
 /**
- * Full business name at every width. Below 380px: intentional two-line
- * lockup ("Singh Tour &" / "Travels"). From 380 up: one line. Exactly one
- * lockup renders at every width (shared 380px breakpoint, no gap).
+ * Provisional typographic wordmark + ST monogram.
+ * Not owner-approved — reversible while logo alternatives are reviewed.
  */
-export function Wordmark({ compact = true, className, light }: Props) {
+export function Wordmark({
+  compact = true,
+  className,
+  light,
+  textOnly,
+}: Props) {
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center gap-2",
+        "inline-flex max-w-full items-center gap-2.5",
         light ? "text-ivory" : "text-forest",
         className,
       )}
     >
-      <MilestoneMark size={compact ? 24 : 40} showHindi={!compact} />
+      {!textOnly ? (
+        <BrandMark size={compact ? 28 : 36} light={light} />
+      ) : null}
       <span
         className={cn(
-          "min-w-0 font-medium tracking-[-0.005em]",
-          compact ? "text-[14px] leading-[1.2] sm:text-[17px]" : "text-[20px] leading-[1.2]",
+          "min-w-0 font-medium tracking-[-0.01em]",
+          compact
+            ? "text-[14px] leading-[1.15] sm:text-[16px]"
+            : "text-[20px] leading-[1.15]",
         )}
+        style={{ fontFamily: "var(--font-anybody), system-ui, sans-serif", fontStretch: "108%" }}
       >
         <span className="hidden whitespace-nowrap min-[380px]:inline">
           {business.name}

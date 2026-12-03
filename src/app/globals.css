@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "./destinations.css";
-@import "./atlas.css";
 @import "./closing.css";
 
 /* Self-hosted OFL — Anybody (display) + Bricolage Text + Yatra ≈ 91 KiB. */
@@ -1744,4 +1743,291 @@ dialog[open] {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* ===== V5 owner revision — about, journeys, reviews, contact ===== */
+.about-v5 {
+  padding: 4rem 0 3.5rem;
+}
+.about-v5-wrap {
+  width: min(var(--page-max, 1200px), 100%);
+  margin-inline: auto;
+  padding-inline: max(var(--page-g, var(--s2-g)), env(safe-area-inset-left))
+    max(var(--page-g, var(--s2-g)), env(safe-area-inset-right));
+}
+.about-v5-head {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+@media (min-width: 900px) {
+  .about-v5-head {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: end;
+    gap: 2rem;
+  }
+}
+.about-v5-h2 {
+  max-width: 14ch;
+  font-size: var(--h2-mid) !important;
+}
+.about-v5-lede {
+  margin: 0;
+  max-width: 42ch;
+}
+.about-v5-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 768px) {
+  .about-v5-points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem 1.75rem;
+  }
+}
+.about-v5-points h3 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 340;
+  font-stretch: 110%;
+  color: var(--forest);
+}
+.about-v5-points p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--stone);
+}
+.about-v5-quote {
+  margin: 2.25rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hairline);
+  max-width: 48ch;
+}
+.about-v5-quote blockquote {
+  margin: 0;
+}
+.about-v5-quote p {
+  margin: 0;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 380;
+  line-height: 1.4;
+  color: var(--charcoal);
+}
+.about-v5-quote figcaption {
+  margin-top: 0.65rem;
+  font-size: 0.85rem;
+  color: var(--stone);
+}
+
+.journeys {
+  background: var(--ivory);
+  color: var(--charcoal);
+  padding: 3.5rem 0 4rem;
+  scroll-margin-top: 0;
+}
+.journeys-wrap {
+  width: min(var(--page-max, 1200px), calc(100% - 2 * var(--page-g, 1.25rem)));
+  margin-inline: auto;
+}
+.journeys-eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.journeys-h2 {
+  margin: 0;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: var(--h2-mid);
+  font-weight: 340;
+  font-stretch: 112%;
+  line-height: 1.05;
+  color: var(--forest);
+}
+.journeys-lede {
+  margin: 0.75rem 0 1.75rem;
+  max-width: 42ch;
+  color: var(--stone);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+.journeys-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--hairline);
+}
+.journeys-item {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+@media (min-width: 720px) {
+  .journeys-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+  }
+}
+.journeys-copy h3 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 340;
+  font-stretch: 110%;
+  color: var(--forest);
+}
+.journeys-places {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--charcoal);
+}
+.journeys-line {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--stone);
+  max-width: 48ch;
+}
+.journeys-add {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.1rem;
+  border: 1px solid var(--forest);
+  background: transparent;
+  color: var(--forest);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.journeys-add:hover {
+  background: color-mix(in srgb, var(--forest) 8%, transparent);
+}
+.journeys-status {
+  margin: 0.75rem 0 0;
+  min-height: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--stone);
+}
+
+.rv-v5 .rv-quotes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 800px) {
+  .rv-v5 .rv-quotes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+}
+.rv-quote blockquote {
+  margin: 0;
+}
+.rv-quote p {
+  margin: 0;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 380;
+  line-height: 1.4;
+  color: var(--charcoal);
+}
+.rv-quote cite {
+  display: block;
+  margin-top: 0.6rem;
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--stone);
+}
+.rv-v5 .rv-themes-wrap {
+  display: none;
+}
+
+.ct-v5 {
+  background: var(--forest-deep);
+  color: var(--ivory);
+  padding: 4rem 0 4.5rem;
+  position: relative;
+}
+.ct-v5 .ct-photo {
+  display: none;
+}
+.ct-v5-wrap {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (min-width: 900px) {
+  .ct-v5-wrap {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 3rem;
+    align-items: start;
+  }
+}
+.ct-v5-h2 {
+  font-size: var(--h2-mid) !important;
+  max-width: 12ch;
+}
+.ct-v5-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+.ct-note {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--mist);
+  max-width: 42ch;
+}
+.ct-v5-aside {
+  border-top: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
+  padding-top: 1.25rem;
+}
+@media (min-width: 900px) {
+  .ct-v5-aside {
+    border-top: 0;
+    border-left: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
+    padding: 0 0 0 1.75rem;
+  }
+}
+.ct-v5-aside h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 340;
+}
+.ct-v5-aside p,
+.ct-v5-aside address {
+  margin: 0 0 0.65rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-style: normal;
+  color: var(--mist);
+}
+.ct-v5-hours {
+  color: var(--gold-light) !important;
+}
+
+/* Quieter Services scroll reveals — prefer static */
+.rv3,
+.sb-photo img {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
 }

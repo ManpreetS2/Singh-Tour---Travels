@@ -1,0 +1,77 @@
+{
+  "desktop": {
+    "docH": 13161,
+    "hasAtlas": false,
+    "hasAmber": false,
+    "hasJourneys": true,
+    "hours24": false,
+    "sedanSuv": false,
+    "ertiga": true,
+    "themes": false,
+    "reviewQuotes": 7,
+    "sections": [
+      "top",
+      "about",
+      "services",
+      "destinations",
+      "routes",
+      "plan",
+      "tp-step-1",
+      "tp-step-2",
+      "tp-step-3",
+      "tp-step-4",
+      "reviews",
+      "contact"
+    ]
+  },
+  "tablet": {
+    "docH": 14870,
+    "hasAtlas": false,
+    "hasAmber": false,
+    "hasJourneys": true,
+    "hours24": false,
+    "sedanSuv": false,
+    "ertiga": true,
+    "themes": false,
+    "reviewQuotes": 6,
+    "sections": [
+      "top",
+      "about",
+      "services",
+      "destinations",
+      "routes",
+      "plan",
+      "tp-step-1",
+      "tp-step-2",
+      "tp-step-3",
+      "tp-step-4",
+      "reviews",
+      "contact"
+    ]
+  },
+  "mobile": {
+    "docH": 15412,
+    "hasAtlas": false,
+    "hasAmber": false,
+    "hasJourneys": true,
+    "hours24": false,
+    "sedanSuv": false,
+    "ertiga": true,
+    "themes": false,
+    "reviewQuotes": 6,
+    "sections": [
+      "top",
+      "about",
+      "services",
+      "destinations",
+      "routes",
+      "plan",
+      "tp-step-1",
+      "tp-step-2",
+      "tp-step-3",
+      "tp-step-4",
+      "reviews",
+      "contact"
+    ]
+  }
+}

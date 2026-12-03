@@ -10,10 +10,9 @@ import { MobileStickyBar } from "@/components/MobileStickyBar";
 import { SectionRule } from "@/components/SectionRule";
 
 /**
- * Server page composition.
- * Hydrated islands: Header, ServicesChoice/Photo, PlannerIsland
- * (Destinations + TripPlanner + WindowOpens + Routes Atlas), MobileStickyBar.
- * Hero / AboutBrand / Services shell / Reviews / Contact / Footer stay server.
+ * V5 owner revision composition.
+ * Hero → About → Services → Destinations → Suggested journeys → Planner →
+ * Reviews → Contact → Footer.
  */
 export default function Home() {
   return (

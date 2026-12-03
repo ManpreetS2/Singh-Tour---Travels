@@ -2,21 +2,22 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Wordmark } from "@/components/Wordmark";
-import { MilestoneMark } from "@/components/icons/MilestoneMark";
-import { ShirorekhaMark } from "@/components/icons/ShirorekhaMark";
+import { BrandMark } from "@/components/icons/BrandMark";
 import { PhoneIcon } from "@/components/icons/PhoneIcon";
-import { business, callUrl } from "@/lib/business";
+import { business, callUrl, primaryContactHref } from "@/lib/business";
 import { cn } from "@/lib/utils";
 
-/* Match DOM order: About → Services → Destinations → Routes → Plan → Reviews */
+/* Match DOM order after V5 consolidation */
 const nav = [
   { href: "#about", label: "About" },
   { href: "#services", label: "Services" },
   { href: "#destinations", label: "Destinations" },
-  { href: "#routes", label: "Routes" },
+  { href: "#routes", label: "Journeys" },
   { href: "#plan", label: "Plan your journey" },
   { href: "#reviews", label: "Reviews" },
 ] as const;
+
+const MENU_ENQUIRY = `Hello ${business.name}, I'd like to enquire about a journey from Delhi.`;
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -159,10 +160,30 @@ export function Header() {
 
           <div className="flex shrink-0 items-center gap-2">
             <a
+              href={primaryContactHref(MENU_ENQUIRY).href}
+              {...(primaryContactHref(MENU_ENQUIRY).kind === "whatsapp"
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+              aria-label={primaryContactHref(MENU_ENQUIRY).label}
+              className={cn(
+                "btn-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-3 text-[15px] font-medium transition-colors duration-160 max-[399px]:px-2.5 xl:px-4",
+                overPhoto
+                  ? "border-ivory/45 hover:bg-ivory/14"
+                  : "border-forest/28 hover:bg-forest/8",
+              )}
+            >
+              <span className="hidden min-[420px]:inline">
+                {primaryContactHref(MENU_ENQUIRY).kind === "whatsapp"
+                  ? "WhatsApp"
+                  : "Message"}
+              </span>
+              <span className="min-[420px]:hidden">Msg</span>
+            </a>
+            <a
               href={callUrl()}
               aria-label={`Call ${business.phoneDisplay}`}
               className={cn(
-                "btn-press inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border px-3 text-[15px] font-medium transition-colors duration-160 max-[399px]:px-0 xl:px-4",
+                "btn-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-0 text-[15px] font-medium transition-colors duration-160 xl:min-w-0 xl:gap-2 xl:px-3",
                 overPhoto
                   ? "border-ivory/45 hover:bg-ivory/14"
                   : "border-forest/28 hover:bg-forest/8",
@@ -170,7 +191,6 @@ export function Header() {
             >
               <PhoneIcon />
               <span className="hidden xl:inline">{business.phoneDisplay}</span>
-              <span className="hidden min-[400px]:inline xl:hidden">Call</span>
             </a>
             <button
               ref={menuBtnRef}
@@ -220,7 +240,7 @@ export function Header() {
             className="inline-flex min-h-11 items-center gap-2.5"
             onClick={() => closeMenu("top")}
           >
-            <MilestoneMark size={24} showHindi={false} />
+            <BrandMark size={24} light />
             <span id={titleId} className="text-[17px] font-medium">
               {business.name}
             </span>
@@ -260,48 +280,36 @@ export function Header() {
           className="menu-stagger mt-7 grid gap-2.5 text-[16px] leading-relaxed"
           style={{ ["--i" as string]: 4 }}
         >
-          <p className="m-0 text-[13px] font-medium tracking-[0.02em] text-gold-light">
-            Call any time
-          </p>
+          <a
+            href={primaryContactHref(MENU_ENQUIRY).href}
+            {...(primaryContactHref(MENU_ENQUIRY).kind === "whatsapp"
+              ? { target: "_blank", rel: "noopener noreferrer" }
+              : {})}
+            className="btn-press inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-ivory text-[16px] font-medium text-forest"
+            onClick={() => closeMenu()}
+          >
+            {primaryContactHref(MENU_ENQUIRY).label}
+          </a>
           <a
             href={callUrl()}
-            className="font-display inline-flex min-h-12 items-center gap-2.5 text-[26px] tracking-[-0.01em]"
-            style={{ fontStretch: "110%", fontWeight: 360 }}
+            className="inline-flex min-h-12 items-center gap-2.5 text-[18px]"
             onClick={() => closeMenu()}
           >
             <PhoneIcon className="text-brick-light" />
-            <span>{business.phoneDisplay}</span>
+            <span>Call {business.phoneDisplay}</span>
           </a>
-          <p className="m-0 flex items-start gap-2.5 text-mist">
-            <ClockIcon />
-            <span>{business.hours}</span>
-          </p>
-          <address className="m-0 flex items-start gap-2.5 text-mist not-italic">
-            <PinIcon />
-            <span>
-              1457, TC Camp, Tilak Nagar
-              <br />
-              Raghubir Nagar, Tagore Garden Extension
-              <br />
-              Delhi 110027
-            </span>
+          <p className="m-0 text-mist">{business.hours}</p>
+          <address className="m-0 text-mist not-italic">
+            1457, TC Camp, Tilak Nagar
+            <br />
+            Delhi 110027
           </address>
-          <a
-            href={business.googleMapsDirections}
-            rel="noopener noreferrer"
-            target="_blank"
-            className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium underline underline-offset-4"
-            onClick={() => closeMenu()}
-          >
-            Get directions
-            <ArrowUpRight />
-          </a>
         </div>
 
         <div className="menu-stagger mt-5" style={{ ["--i" as string]: 5 }}>
           <a
             href="#plan"
-            className="btn-press inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-ivory text-[16px] font-medium text-forest"
+            className="btn-press inline-flex min-h-[52px] w-full items-center justify-center rounded-full border border-ivory/55 text-[16px] font-medium text-ivory"
             onClick={() => closeMenu("plan")}
           >
             Plan your journey
@@ -312,7 +320,7 @@ export function Header() {
           className="menu-stagger mt-auto flex items-end justify-between gap-4 pt-8"
           style={{ ["--i" as string]: 6 }}
         >
-          <ShirorekhaMark inverted className="opacity-90" />
+          <span className="text-[13px] opacity-85">{business.nameHindi}</span>
           <span className="text-[12px] font-medium opacity-85">Concept demo</span>
         </div>
       </div>
@@ -320,26 +328,3 @@ export function Header() {
   );
 }
 
-function ClockIcon() {
-  return (
-    <svg className="mt-0.5 h-5 w-5 shrink-0" aria-hidden viewBox="0 0 256 256" fill="currentColor">
-      <path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218Zm62-90a6,6,0,0,1-6,6H128a6,6,0,0,1-6-6V72a6,6,0,0,1,12,0v50h50A6,6,0,0,1,190,128Z" />
-    </svg>
-  );
-}
-
-function PinIcon() {
-  return (
-    <svg className="mt-0.5 h-5 w-5 shrink-0" aria-hidden viewBox="0 0 256 256" fill="currentColor">
-      <path d="M128,66a38,38,0,1,0,38,38A38,38,0,0,0,128,66Zm0,64a26,26,0,1,1,26-26A26,26,0,0,1,128,130Zm0-112a86.1,86.1,0,0,0-86,86c0,30.91,14.34,63.74,41.47,94.94a252.32,252.32,0,0,0,41.09,38,6,6,0,0,0,6.88,0,252.32,252.32,0,0,0,41.09-38c27.13-31.2,41.47-64,41.47-94.94A86.1,86.1,0,0,0,128,18Zm0,206.51C113,212.93,54,163.62,54,104a74,74,0,0,1,148,0C202,163.62,143,212.93,128,224.51Z" />
-    </svg>
-  );
-}
-
-function ArrowUpRight() {
-  return (
-    <svg className="h-5 w-5" aria-hidden viewBox="0 0 256 256" fill="currentColor">
-      <path d="M198,64V168a6,6,0,0,1-12,0V78.48L68.24,196.24a6,6,0,0,1-8.48-8.48L177.52,70H88a6,6,0,0,1,0-12H192A6,6,0,0,1,198,64Z" />
-    </svg>
-  );
-}

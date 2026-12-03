@@ -190,7 +190,7 @@ try {
     await context.close();
   });
 
-  await test("travellers, vehicle, month and note reach the payload", async () => {
+  await test("travellers, vehicle fact, month and note reach the payload", async () => {
     const { context, page, requests } = await open({
       seed: READY,
       api: reply(200, { ok: true, mode: "live", delivered: "telegram" }),
@@ -201,12 +201,13 @@ try {
     assert.ok(await text(page, "#tp-err-travellers"));
     await send(page);
     assert.equal(requests.length, 0, "out-of-range count blocks sending");
-    await people.fill("39");
+    await people.fill("7");
     await page.getByRole("button", { name: "More people" }).click();
+    assert.equal(await people.inputValue(), "8");
     await page.getByRole("button", { name: "More people" }).click({ force: true });
-    assert.equal(await people.inputValue(), "40");
+    assert.equal(await people.inputValue(), "8", "cannot exceed enquiry max");
 
-    await page.locator("#plan .tp-cars label", { hasText: "SUV" }).click();
+    assert.match(await text(page, "#plan .tp-vehicle-fact"), /Suzuki Ertiga/);
     await page.locator("#plan .tp-months label").nth(2).click();
     await page.locator("#tp-duration").selectOption("4-6");
     await page.locator("#tp-note").fill("Two senior travellers");
@@ -215,8 +216,7 @@ try {
     await send(page);
     await shows(page, "Enquiry sent");
     const body = requests[0];
-    assert.equal(body.travellers, "40");
-    assert.equal(body.vehiclePreference, "suv");
+    assert.equal(body.travellers, "8");
     assert.match(body.startDate, /\d{4} \(flexible dates\)$/);
     assert.equal(body.duration, "4-6");
     assert.equal(body.journeyType, "round-trip");
@@ -365,7 +365,7 @@ try {
         note: "C".repeat(500),
         dateMode: "exact",
         exactDate: iso(5),
-        people: 40,
+        people: 8,
       },
     });
     const result = await page.evaluate(() => ({
@@ -495,7 +495,7 @@ try {
   await test("a large group is pointed to Call or SMS with the real number", async () => {
     const { context, page } = await open({ seed: READY });
     await page.locator("#tp-people").fill("45");
-    assert.match(await text(page, "#tp-err-travellers"), /call or SMS/);
+    assert.match(await text(page, "#tp-err-travellers"), /message or call/);
     assert.match(await smsBody(page), /Travellers: 45/);
     assert.match(await text(page, "#plan .tp-facts"), /45 people/);
     await context.close();
@@ -549,13 +549,14 @@ try {
   });
 
   for (const [width, height] of [[390, 844], [1440, 900]]) {
-    await test(`journey ${width}px: services → destinations → atlas → planner → outcome → fallback`, async () => {
+    await test(`journey ${width}px: services → destinations → journeys → planner → outcome → fallback`, async () => {
       const { context, page, requests } = await open({
         width,
         height,
         api: reply(200, { ok: true, mode: "live", delivered: "fallback", reason: "network" }),
       });
       await page.locator("#services .sb-submit").click();
+      await page.waitForTimeout(800);
       await page.locator("#destinations .c3-add").first().click();
       const custom = page.locator("#destinations .custom4 input");
       await custom.fill("Mussoorie");
@@ -563,18 +564,13 @@ try {
       const before = await stopNames(page);
       assert.equal(before.length, 2);
       await page.locator("#routes").scrollIntoViewIfNeeded();
-      await page.locator("#routes .atlas-item").nth(1).click();
-      await page.locator("#routes .atlas-btn-primary").click();
+      // Punjab suggested journey adds Amritsar
+      await page.locator(".journeys-item").nth(1).locator(".journeys-add").click();
       const after = await stopNames(page);
-      assert.deepEqual(after.slice(0, 2), before, "a route only adds");
+      assert.deepEqual(after.slice(0, 2), before, "a journey only adds");
       assert.ok(after.includes("Amritsar"));
-      await page.locator("#routes .atlas-btn-ghost").click();
-      await page.waitForTimeout(1500);
-      const top = await page.evaluate(() => ({
-        plan: document.getElementById("plan").getBoundingClientRect().top,
-        pad: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
-      }));
-      assert.ok(Math.abs(top.plan - top.pad) < 8, `lands under the header: ${JSON.stringify(top)}`);
+      await page.locator("#plan").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(100);
 
       await page.locator("#plan").getByRole("button", { name: "Move Amritsar earlier", exact: true }).click();
       const ordered = await stopNames(page);
