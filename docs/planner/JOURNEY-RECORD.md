@@ -93,7 +93,7 @@ Over the traveller limit, phone: ![](screenshots/final/after-phone-limits.jpg)
 | Journey at 390px and 1440px: services → destinations → atlas → planner → outcome → fallback | Pass |
 | axe-core 4.14.1, `#plan`, 8 states at 390px and 1440px | 0 violations; contrast on some layered backgrounds and the −/+ names left for manual review |
 | Keyboard Tab at 390×844 (40 stops), 1440×900 and 1280×640 (36) | No stop fully hidden behind fixed chrome |
-| Worst case at 320, 390, 844×390, 1024×640, 1440×600: 12 places and 3 long typed ones, Gurmukhi, Arabic-script and emoji text, 40 travellers, 500-character note | No horizontal overflow; no control under 24px |
+| Worst case at 320, 390, 844×390, 1024×640, 1440×600: 12 places and 3 long typed ones, Gurmukhi, Arabic-script and emoji text, 6 travellers, 500-character note | No horizontal overflow; no control under 24px |
 | Input text size | No field on the page computes under 16px |
 | Typing, 4× CPU slowdown | About 30ms of task time and 4ms of script per key; the store was not split further |
 
@@ -111,14 +111,18 @@ The planner's earlier simulated regression (about 0.15–0.3s over `v4-premium`)
 
 ## Owner confirmations
 
-Present in the product but not confirmed by the business:
+Confirmed for V5 (3 Dec 2026):
 
-1. The form takes 1–40 travellers; larger groups are asked to call or SMS.
-2. Vehicle preferences: Sedan, SUV, Tempo traveller. No capacities are claimed.
-3. "We call you back about the quote" as the contact policy, with no response time.
-4. Indian mobile numbers only; visitors from abroad call or SMS. Whether the business serves them by another channel is unknown.
+1. Enquiry form takes **1–6** travellers; larger groups are asked to message or call. Frontend clamp + `/api/inquiry` both enforce the cap.
+2. Vehicle is **Suzuki Ertiga only** (no Sedan / SUV / Tempo choices).
+3. WhatsApp is the primary contact channel (`+91 98187 49172`); Call is secondary. Prefill opens a draft for the customer to review — opening the link does not confirm delivery.
+
+Still open:
+
+4. Indian mobile numbers only; visitors from abroad call or message. Whether the business serves them by another channel is unknown.
 5. Up to 3 typed destinations and a 500-character note.
 6. Telegram recipient, retention and access before live delivery; whether the host can enforce a shared rate limit.
+7. Reply timing / published hours if any.
 
 ## Integration notes
 

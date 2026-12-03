@@ -14,7 +14,7 @@ export const aboutPoints = [
   },
   {
     id: "contact",
-    title: "Message us directly",
-    body: "WhatsApp is the best way to reach us. Leave a message whenever it suits you — we reply when we can. Calling remains available as a secondary option.",
+    title: "Message us on WhatsApp",
+    body: "WhatsApp is the best way to reach us (+91 98187 49172). Leave a message whenever it suits you — we reply when we can. Calling remains available as a secondary option.",
   },
 ] as const;

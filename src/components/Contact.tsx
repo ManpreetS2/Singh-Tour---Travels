@@ -52,12 +52,11 @@ export function Contact() {
             ) : null}
           </div>
 
-          {business.whatsappPendingConfirmation ? (
-            <p className="ct-note">
-              WhatsApp will appear here once the owner confirms the number.
-              Text and call remain available.
-            </p>
-          ) : null}
+          <p className="ct-note">
+            WhatsApp opens a draft for you to review before you send it. Calling
+            is available as a secondary option — we are not on the phone around
+            the clock.
+          </p>
         </div>
 
         <aside className="ct-v5-aside" aria-labelledby="ct-aside-h">

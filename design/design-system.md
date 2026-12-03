@@ -16,10 +16,10 @@ Condensed working copy for implementation. Full 17-section spec is archived in p
 | Plus Code | Verified | J4W4+P4 |
 | Phone (display) | Verified | +91 98187 49172 |
 | Phone (`tel:`) | Verified | +919818749172 |
-| Hours | Verified | Open 24 hours |
+| Hours | Owner-confirmed V5 | Prefer WhatsApp; no 24-hour phone claim (`business.hours`) |
 | Google rating | Owner to confirm before public launch | 4.6 · ~30 reviews shown in the current demo; live figures may differ |
-| Service model | Verified | Car with driver; **no fleet list or prices on site** |
-| WhatsApp channel | Owner to confirm | Env-gated `NEXT_PUBLIC_WHATSAPP_ENABLED` |
+| Service model | Owner-confirmed V5 | Suzuki Ertiga only; max **6** travellers on the enquiry form |
+| WhatsApp channel | Owner-confirmed | On by default (`config.ts` / `NEXT_PUBLIC_WHATSAPP_E164=919818749172`); Call secondary |
 | Telegram inquiry delivery | Owner to confirm | `TELEGRAM_ENABLED` + bot token |
 | Hero road LCP (`hero-road-*.jpg`) | Owner to confirm | Commons source + caption (files in `public/images/v2/`) |
 | Registered / trade styling | Owner to confirm | Signage, GST, fleet names |
@@ -147,10 +147,10 @@ No Lenis, hero video, or WebGL on default mobile budget.
 - **Height:** `var(--header-h)`.
 - **Left:** `MilestoneMark` (compact) + optional Latin single line at md+.
 - **Desktop links:** Destinations · Routes · Plan · Contact — **colour `gold-deep`**, underline on hover/focus (`link-underline`).
-- **Right:** primary **Call** (`tel:`), forest button.
-- **Mobile:** Call (landscape) + menu sheet; Escape closes; body scroll locked when open.
+- **Right:** primary **WhatsApp** (`wa.me` via `primaryContactHref`); Call secondary.
+- **Mobile:** WhatsApp + menu sheet; Escape closes; body scroll locked when open.
 - **Scrolled:** `border-b hairline`.
-- **Do not** hide WhatsApp when flag is off (omit control entirely).
+- **Do not** hide WhatsApp when disabled (omit control entirely; never CSS-hide a dead link).
 
 ---
 

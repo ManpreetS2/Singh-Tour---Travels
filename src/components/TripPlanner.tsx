@@ -684,9 +684,9 @@ export function TripPlanner() {
               <div className="tp-field">
                 <p className="tp-label">Vehicle</p>
                 <p className="tp-vehicle-fact">
-                  We currently operate one Suzuki Ertiga. Seating for your group
-                  is confirmed when we reply — we do not publish a capacity
-                  figure here.
+                  We currently operate one Suzuki Ertiga. This form takes up to{" "}
+                  {MAX_TRAVELLERS} travellers. For a larger group, message or
+                  call us.
                 </p>
               </div>
 

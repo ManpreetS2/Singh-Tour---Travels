@@ -93,7 +93,7 @@ Full-section captures hide the fixed header and bottom bar. iPhone images are Pl
 | Delivery states | Sent, channel failure, 500, 429, 400 field errors, dropped connection, unrecognised reply and offline simulated in the browser; demo and honeypot against the real unconfigured server. **No real Telegram delivery was attempted** |
 | axe-core 4.14.1, WCAG 2.2 AA and best practice, `#plan` at 390px and 1440px in 7 states | 0 violations. Left for manual review by axe: contrast on selects and milestone numerals (forest or charcoal on near-white), and the − / + button names ("Fewer people", "More people") |
 | Keyboard, Tab through the planner at 390×844, 1440×900, 1280×640 | 29 stops each; none fully hidden behind fixed chrome |
-| Worst-case content at 320, 390, 844×390, 1024×640, 1440×600: all 12 places and 3 forty-character custom ones, Gurmukhi, Arabic-script and emoji names, 40 travellers, 500-character note | No horizontal overflow; no control under 24px |
+| Worst-case content at 320, 390, 844×390, 1024×640, 1440×600: all 12 places and 3 forty-character custom ones, Gurmukhi, Arabic-script and emoji names, 6 travellers, 500-character note | No horizontal overflow; no control under 24px |
 | Screen reader, physical iPhone or Android | **Not tested** |
 
 ## Performance

@@ -13,7 +13,7 @@ For future agents and developers. Read [`AGENTS.md`](../AGENTS.md), [`design-sys
 
 ## Contact details
 
-Edit `src/lib/business.ts` only. `callUrl()`, `smsUrl()` and the Directions / Google-reviews links are derived from it, so the header, hero, Contact, Footer and planner update together. Keep `phoneDisplay` and `phoneTel` in step. WhatsApp stays **off** until `NEXT_PUBLIC_WHATSAPP_ENABLED=true` (`src/lib/config.ts`); never leave a dead `wa.me` link. After editing, search the repo for the old number or address (`grep -rn`) because the Hero tagline ("available 24 hours"), the `about.ts` address line and the Header's address line are typed literals.
+WhatsApp number and traveller cap live in **`src/lib/config.ts`** (override with `NEXT_PUBLIC_WHATSAPP_E164` / `NEXT_PUBLIC_WHATSAPP_ENABLED=false`). Display phone and derived links (`callUrl`, `smsUrl`, `whatsappUrl`, `primaryContactHref`) live in `src/lib/business.ts`. Header, hero, sticky bar, Contact, Footer and planner all consume those helpers — do not hard-code `wa.me` or the number in components. WhatsApp is **on by default** after owner confirmation; opening a link only opens a draft for the customer to review. Keep `phoneDisplay` and `phoneTel` in step. After changing the number, search the repo (`grep -rn`) for the old digits.
 
 ## Photographs
 

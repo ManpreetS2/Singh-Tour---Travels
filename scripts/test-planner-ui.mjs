@@ -201,13 +201,14 @@ try {
     assert.ok(await text(page, "#tp-err-travellers"));
     await send(page);
     assert.equal(requests.length, 0, "out-of-range count blocks sending");
-    await people.fill("7");
+    await people.fill("5");
     await page.getByRole("button", { name: "More people" }).click();
-    assert.equal(await people.inputValue(), "8");
+    assert.equal(await people.inputValue(), "6");
     await page.getByRole("button", { name: "More people" }).click({ force: true });
-    assert.equal(await people.inputValue(), "8", "cannot exceed enquiry max");
+    assert.equal(await people.inputValue(), "6", "cannot exceed enquiry max");
 
     assert.match(await text(page, "#plan .tp-vehicle-fact"), /Suzuki Ertiga/);
+    assert.match(await text(page, "#plan .tp-vehicle-fact"), /up to 6/);
     await page.locator("#plan .tp-months label").nth(2).click();
     await page.locator("#tp-duration").selectOption("4-6");
     await page.locator("#tp-note").fill("Two senior travellers");
@@ -216,7 +217,7 @@ try {
     await send(page);
     await shows(page, "Enquiry sent");
     const body = requests[0];
-    assert.equal(body.travellers, "8");
+    assert.equal(body.travellers, "6");
     assert.match(body.startDate, /\d{4} \(flexible dates\)$/);
     assert.equal(body.duration, "4-6");
     assert.equal(body.journeyType, "round-trip");
@@ -303,21 +304,28 @@ try {
     await context.close();
   });
 
-  await test("Call and SMS fallbacks carry the number and the trip", async () => {
+  await test("WhatsApp and Call carry the number and the trip draft", async () => {
     const { context, page } = await open({ width: 1440, height: 900 });
     assert.ok(
       await page.locator("#plan .tp-alt button", { hasText: "SMS" }).isDisabled(),
     );
     const call = page.locator('#plan .tp-alt a[href^="tel:"]');
-    assert.match(await call.getAttribute("href"), /^tel:\+91\d{10}$/);
+    assert.match(await call.getAttribute("href"), /^tel:\+919818749172$/);
     await page.locator("#tp-add-stop").fill("Agra");
     await page.locator("#tp-add-stop").press("Enter");
-    const sms = await page.locator('#plan .tp-alt a[href^="sms:"]').getAttribute("href");
-    const body = decodeURIComponent(sms.split("body=")[1]);
+    const wa = await page
+      .locator('#plan .tp-alt a[href*="wa.me"]')
+      .getAttribute("href");
+    assert.match(wa, /^https:\/\/wa\.me\/919818749172\?text=/);
+    const body = decodeURIComponent(wa.split("text=")[1]);
     assert.match(body, /Pickup: Delhi/);
     assert.match(body, /To: Agra/);
     assert.match(body, /Journey: Round trip/);
+    assert.match(body, /Suzuki Ertiga/);
     assert.equal(await page.locator("#plan .tp-preview pre").textContent(), body);
+    const sms = await page.locator('#plan .tp-alt a[href^="sms:"]').getAttribute("href");
+    assert.equal(decodeURIComponent(sms.split("body=")[1]), body);
+    await shows(page, "Opens WhatsApp with a draft for you to review");
     await context.close();
   });
 
@@ -365,7 +373,7 @@ try {
         note: "C".repeat(500),
         dateMode: "exact",
         exactDate: iso(5),
-        people: 8,
+        people: 6,
       },
     });
     const result = await page.evaluate(() => ({

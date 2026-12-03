@@ -87,7 +87,7 @@ const messageFor = (over, field) =>
 assert.match(messageFor({ phone: "+44 7700 900123" }, "phone"), /Indian mobile numbers only.*call or SMS/);
 assert.match(messageFor({ phone: "0044 7700 900123" }, "phone"), /From abroad/);
 assert.match(messageFor({ phone: "+91 12345" }, "phone"), /10-digit/);
-assert.match(messageFor({ travellers: 45 }, "travellers"), /up to 8.*message or call/);
+assert.match(messageFor({ travellers: 45 }, "travellers"), /up to 6.*message or call/);
 assert.match(messageFor({ travellers: 0 }, "travellers"), /at least 1/);
 console.log("PASS phone numbers and limit messages");
 

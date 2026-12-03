@@ -1,4 +1,7 @@
 import { business } from "@/lib/business";
+import { MAX_TRAVELLERS } from "@/lib/config";
+
+export { MAX_TRAVELLERS };
 
 export type TripType =
   | "outstation"
@@ -8,8 +11,7 @@ export type TripType =
   | "other";
 
 /** Legacy field retained for API compatibility; UI no longer offers a fleet. */
-export type VehiclePreference = string
-  | "no-preference";
+export type VehiclePreference = string;
 
 export type InquiryPayload = {
   name: string;
@@ -52,11 +54,8 @@ export const TRIP_TYPE_LABELS: Record<string, string> = {
 
 export const VEHICLE_LABELS: Record<string, string> = {
   ertiga: "Suzuki Ertiga",
-  "no-preference": "No preference",
 };
 
-/** Enquiry form limit — not a confirmed vehicle capacity. Owner to confirm. */
-export const MAX_TRAVELLERS = 8;
 /**
  * Characters for the joined destination list. All listed places plus three
  * typed 40-character ones come to about 235; keep headroom above that.
@@ -503,11 +502,18 @@ export function formatInquiryMessage(data: InquiryPayload): string {
 }
 
 /**
- * The summary a customer sends from their own phone (SMS or WhatsApp). Their
- * number travels with the message already, and email is not needed to quote.
+ * The summary a customer reviews in SMS or WhatsApp before sending.
+ * Phone/email omitted — WhatsApp already carries the sender's number.
+ * Vehicle defaults to the business Ertiga (no fleet choices).
+ * Opening WhatsApp does not confirm delivery.
  */
 export function formatTextSummary(data: InquiryPayload): string {
-  return formatInquiryMessage({ ...data, phone: "", email: "" });
+  return formatInquiryMessage({
+    ...data,
+    phone: "",
+    email: "",
+    vehiclePreference: data.vehiclePreference || "ertiga",
+  });
 }
 
 export function formatTelegramHtml(data: InquiryPayload): string {

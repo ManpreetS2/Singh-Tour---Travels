@@ -1,10 +1,10 @@
 import { config } from "@/lib/config";
 
 /**
- * Business facts. Owner-directed V5 corrections:
- * - One vehicle: Suzuki Ertiga (no fleet claims)
+ * Business facts (owner-confirmed V5):
+ * - One vehicle: Suzuki Ertiga
+ * - Max travellers on the enquiry form: config.maxTravellers (6)
  * - WhatsApp-first contact; calls are secondary (not 24-hour)
- * - WhatsApp number must be owner-confirmed via config.whatsappEnabled
  */
 
 export const business = {
@@ -17,14 +17,16 @@ export const business = {
   plusCode: "J4W4+P4",
   phoneDisplay: "+91 98187 49172",
   phoneTel: "+919818749172",
-  /** No published hours — do not invent. */
+  /** Prefer WhatsApp; no published phone hours. */
   hours: "Message us on WhatsApp — we reply when we can",
   hoursNote:
     "We are not available for phone calls around the clock. Prefer WhatsApp.",
   vehicle: {
     name: "Suzuki Ertiga",
     summary: "We currently operate one Suzuki Ertiga for private journeys.",
+    maxTravellers: config.maxTravellers,
   },
+  whatsappDisplay: config.whatsappDisplay,
   // Listing figures — confirm before public promotion.
   rating: 4.6,
   reviewCount: 30,
@@ -32,11 +34,6 @@ export const business = {
     "https://www.google.com/maps/search/?api=1&query=Singh+Tour+%26+Travels+Tagore+Garden+Delhi",
   googleMapsDirections:
     "https://www.google.com/maps/dir/?api=1&destination=J4W4%2BP4%20Delhi",
-  /**
-   * OWNER CONFIRMATION REQUIRED before enabling WhatsApp links.
-   * Default number mirrors the public phone — may not be WhatsApp-enabled.
-   */
-  whatsappPendingConfirmation: !config.whatsappEnabled,
 } as const;
 
 /** Authentic Google review excerpts — quote verbatim, do not invent. */
@@ -65,7 +62,10 @@ export function callUrl() {
   return `tel:${business.phoneTel}`;
 }
 
-/** Prefills a WhatsApp draft the customer can review. Never auto-sends. */
+/**
+ * Prefills a WhatsApp draft the customer can review and send themselves.
+ * Opening the link does not confirm delivery.
+ */
 export function whatsappUrl(message: string): string | null {
   if (!config.whatsappEnabled) return null;
   return `https://wa.me/${config.whatsappE164}?text=${encodeURIComponent(message)}`;
@@ -79,8 +79,21 @@ export function primaryContactHref(message: string): {
   href: string;
   label: string;
   kind: "whatsapp" | "sms";
+  external: boolean;
 } {
   const wa = whatsappUrl(message);
-  if (wa) return { href: wa, label: "Message on WhatsApp", kind: "whatsapp" };
-  return { href: smsUrl(message), label: "Send a text message", kind: "sms" };
+  if (wa) {
+    return {
+      href: wa,
+      label: "Message on WhatsApp",
+      kind: "whatsapp",
+      external: true,
+    };
+  }
+  return {
+    href: smsUrl(message),
+    label: "Send a text message",
+    kind: "sms",
+    external: false,
+  };
 }

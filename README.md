@@ -38,7 +38,7 @@ Demo builds default to `noindex, nofollow`. Set `SITE_URL` to the deployment's H
 | **Live** | `TELEGRAM_ENABLED=true` **and** `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | `delivered: "sent"` only after Telegram confirms success | “Sent… we’ll call you back” only with collected phone |
 | **Failure** | Channel configured but Telegram errors or times out (8 s) | `delivered: "fallback"`, `mode: "live"`, `reason: telegram_error\|network` | Honest failure + Call / SMS |
 
-WhatsApp UI is gated by `NEXT_PUBLIC_WHATSAPP_ENABLED=true` (default **off**). Never CSS-hide a dead control.
+WhatsApp is **on by default** (owner-confirmed). Set `NEXT_PUBLIC_WHATSAPP_ENABLED=false` to omit controls; never CSS-hide a dead link. Change the number via `NEXT_PUBLIC_WHATSAPP_E164` or `src/lib/config.ts`. Opening WhatsApp opens a draft only — it does not confirm delivery. Max travellers on the enquiry form: **6** (`MAX_TRAVELLERS`).
 
 Keep Telegram credentials scoped to production. The server disables delivery on Vercel Preview and Development even if credentials are inherited. Live enquiries send name, phone, optional email and itinerary details to the configured Telegram chat. Keep that chat private and agree on access and retention before enabling delivery. A request that times out can leave delivery uncertain, so Call / SMS remains available. The API returns status without repeating the submitted details.
 

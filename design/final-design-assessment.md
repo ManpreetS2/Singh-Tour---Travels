@@ -45,7 +45,7 @@ Counts are from the rendered page text on the integration build.
 | T9 | **Demo disclosures are honest but should be inventoried for launch**: hero "Concept demo" chip, planner "Demo mode — not sent to the business", Footer concept-demo line. All three must be removed or reworded together at go-live. | `Hero.tsx`, `JourneyLedger.tsx`, `Footer.tsx` | Listed in [`OWNER-CHECKLIST.md`](OWNER-CHECKLIST.md). |
 | T10 | **Hindi spelling to confirm.** The brand uses "ट्रेवल्स"; the standard spelling is "ट्रैवल्स". It also mixes a Latin "&" into the Devanagari name. Both are legitimate brand choices, but only the owner can say which is the registered form. | `business.nameHindi`, `HindiNameMark`, `ShirorekhaMark` | Owner decision, recorded in the checklist. I did not change it. |
 
-Unverified services / fleet shown by other sections (planner journey kinds: Local/city, Airport transfer, Pilgrimage; vehicle choices: Sedan, SUV, Tempo traveller; "Up to 3 places of your own"): copy is hedged ("A preference only. We confirm the vehicle with your quote."), which is acceptable for a demo; each needs owner confirmation before launch (checklist items 5 and 6).
+Journey kinds (Local/city, Airport transfer, Pilgrimage) and "Up to 3 places of your own" remain design options. Fleet is owner-confirmed for V5: Suzuki Ertiga only, max 6 travellers (see `OWNER-CHECKLIST.md` items 5–6).
 
 ## Photography sequence (hero → footer)
 

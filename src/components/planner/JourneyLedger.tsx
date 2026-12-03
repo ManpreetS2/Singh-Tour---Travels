@@ -324,6 +324,12 @@ export function JourneyLedger({ errorsRef, ...props }: LedgerProps) {
             </a>
           )}
         </div>
+        {props.whatsappHref ? (
+          <p className="tp-fine">
+            Opens WhatsApp with a draft for you to review. Sending the message is
+            up to you — opening the link does not confirm delivery.
+          </p>
+        ) : null}
         {!props.hasDestination && (
           <p className="tp-fine">
             Add a destination to message your summary.

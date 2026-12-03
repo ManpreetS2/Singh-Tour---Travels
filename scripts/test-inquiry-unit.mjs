@@ -42,7 +42,7 @@ console.log("PASS isValidIndiaPhone");
     destination: "Amritsar",
     travellers: "2",
     tripType: "outstation",
-    vehiclePreference: "suv",
+    vehiclePreference: "ertiga",
   });
   assert(Object.keys(errors).length === 0, "no errors");
   assert(data.destination === "Amritsar", "destination");
@@ -62,6 +62,25 @@ console.log("PASS parseInquiryBody valid");
   assert(errors.destination, "destination error");
 }
 console.log("PASS parseInquiryBody validation errors");
+
+// Max travellers = 6 (owner-confirmed Ertiga capacity)
+{
+  const { errors: over } = parseInquiryBody({
+    name: "Asha",
+    phone: "9876543210",
+    destination: "Amritsar",
+    travellers: "7",
+  });
+  assert(over.travellers, "7 travellers rejected");
+  const { errors: ok } = parseInquiryBody({
+    name: "Asha",
+    phone: "9876543210",
+    destination: "Amritsar",
+    travellers: "6",
+  });
+  assert(!ok.travellers, "6 travellers accepted");
+}
+console.log("PASS travellers max 6");
 
 // Delivery mapping — success / not_configured / failure
 {

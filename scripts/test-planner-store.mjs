@@ -44,7 +44,7 @@ seed({
   endDate: "",
   people: 3,
   tripType: "local",
-  vehiclePreference: "suv",
+  vehiclePreference: "ertiga",
   note: "window seat",
   name: "Asha",
   phone: "9818749172",
@@ -69,7 +69,7 @@ assert.deepEqual(after.placeIds, ["rishikesh", "shimla"]);
 assert.equal(after.people, 3);
 assert.equal(after.pickup, "Tilak Nagar");
 assert.equal(after.month, "March");
-assert.equal(after.vehiclePreference, "suv");
+assert.equal(after.vehiclePreference, "ertiga");
 assert.equal(after.note, "window seat");
 assert.equal(after.name, "Asha");
 assert.equal(after.phone, "9818749172");
@@ -100,7 +100,7 @@ __resetPlannerStoreForTest({
 });
 const cleaned = getPlannerSnapshotForTest();
 assert.deepEqual(cleaned.placeIds, []);
-assert.equal(cleaned.people, 7);
+assert.equal(cleaned.people, 6);
 assert.equal(cleaned.tripType, "outstation");
 assert.equal(cleaned.name, "Ok");
 assert.equal(cleaned.v, 1);

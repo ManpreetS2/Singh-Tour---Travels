@@ -16,7 +16,7 @@ const sample = {
   endDate: "2026-12-02",
   travellers: "3",
   tripType: "outstation",
-  vehiclePreference: "sedan",
+  vehiclePreference: "ertiga",
   message: "Airport pickup preferred",
   company: "",
 };
@@ -113,7 +113,16 @@ async function run() {
   }
   console.log("PASS India phone formats");
 
-  // (5) Honeypot
+  // (5) Travellers over the six-passenger limit
+  {
+    const { res, json } = await post({ ...sample, travellers: "7" });
+    assert(res.status === 400, `travellers>6 expected 400, got ${res.status}`);
+    assert(json.ok === false, "ok false");
+    assert(json.errors?.travellers, "travellers error present");
+    console.log("PASS validation (max 6 travellers)");
+  }
+
+  // (6) Honeypot
   {
     const { res, json } = await post({ ...sample, company: "spam-bot" });
     assert(res.ok && json.delivered === "honeypot", "honeypot swallowed");
