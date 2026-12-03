@@ -7,6 +7,10 @@ import {
 } from "@/lib/inquiry";
 import { rateLimit } from "@/lib/rate-limit";
 
+/** Upper bound for a well-formed enquiry (every field at its cap is ~2 KB). */
+const MAX_BODY_CHARS = 16_000;
+const TELEGRAM_TIMEOUT_MS = 8_000;
+
 type TelegramResult =
   | { sent: true }
   | {
@@ -31,6 +35,7 @@ async function sendTelegram(data: InquiryPayload): Promise<TelegramResult> {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS),
       body: JSON.stringify({
         chat_id: chatId,
         text: formatTelegramHtml(data),
@@ -46,7 +51,11 @@ async function sendTelegram(data: InquiryPayload): Promise<TelegramResult> {
 
     return { sent: true };
   } catch (err) {
-    console.error("Telegram network error", err);
+    // Name only: a fetch error can carry the request URL, which holds the token.
+    console.error(
+      "Telegram network error",
+      err instanceof Error ? err.name : "unknown",
+    );
     return { sent: false, reason: "network" };
   }
 }
@@ -70,6 +79,8 @@ function echoInquiry(data: InquiryPayload) {
     tripType: data.tripType,
     vehiclePreference: data.vehiclePreference,
     message: data.message,
+    journeyType: data.journeyType,
+    duration: data.duration,
   };
 }
 
@@ -92,7 +103,14 @@ export async function POST(req: NextRequest) {
 
   let raw: unknown;
   try {
-    raw = await req.json();
+    const text = await req.text();
+    if (text.length > MAX_BODY_CHARS) {
+      return NextResponse.json(
+        { ok: false, error: "Enquiry is too large.", fallback: true, mode: "demo" },
+        { status: 413 },
+      );
+    }
+    raw = JSON.parse(text);
   } catch {
     return NextResponse.json(
       { ok: false, error: "Invalid request body.", fallback: true, mode: "demo" },
@@ -127,12 +145,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, delivered: "sent", mode: "live" });
   }
 
-  // Demo / failure — never claim delivery to the business
+  // Demo / failure — never claim delivery to the business. A configured
+  // channel that errored is a live failure, not demo mode.
   return NextResponse.json({
     ok: true,
     delivered: "fallback",
     reason: telegram.reason,
-    mode: "demo",
+    mode: telegram.reason === "not_configured" ? "demo" : "live",
     inquiry: echoInquiry(data),
   });
 }

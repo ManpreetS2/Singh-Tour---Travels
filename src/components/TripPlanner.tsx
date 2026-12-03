@@ -1,793 +1,747 @@
 "use client";
 
-import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { callUrl, smsUrl, whatsappUrl } from "@/lib/business";
+import "@/components/planner/planner.css";
+import { useRef, useState, type FormEvent } from "react";
+import { Chapter, FieldError } from "@/components/planner/Chapter";
+import {
+  JourneyLedger,
+  type LedgerFact,
+} from "@/components/planner/JourneyLedger";
+import { PlaceSheet } from "@/components/planner/PlaceSheet";
+import { RouteStops, useStopDraft } from "@/components/planner/RouteStops";
+import {
+  inquirySignature,
+  useInquirySubmit,
+} from "@/components/planner/useInquirySubmit";
+import { smsUrl, whatsappUrl } from "@/lib/business";
 import { config } from "@/lib/config";
 import {
-  getPlace,
-  plannerPlaces,
-  regions,
-} from "@/lib/destinations";
-import {
+  DURATION_LABELS,
   flexibleMonthLabel,
-  formatDateDdMmYyyy,
+  formatDateEnIN,
   formatInquiryMessage,
+  formatWhen,
+  JOURNEY_LABELS,
+  labelFor,
+  localIsoDate,
+  MAX_NOTE,
+  MAX_TRAVELLERS,
+  OPEN_DATES_LABEL,
   peopleLabel,
   resolvePlannerStartDate,
+  TRIP_TYPE_LABELS,
+  upcomingMonths,
+  MONTH_NAMES,
+  validateTripDraft,
+  VEHICLE_LABELS,
+  type DraftError,
+  type DraftField,
+  type InquiryFieldErrors,
   type InquiryPayload,
+  type TripDraft,
 } from "@/lib/inquiry";
 import {
-  customList,
-  removeCustomDestination,
+  clearTrip,
+  orderedStops,
+  PLANNER_TRIP_TYPES,
+  readPlanner,
   usePlanner,
+  type PlannerState,
 } from "@/lib/planner-store";
-import { useDialog } from "@/hooks/useDialog";
 import { cn } from "@/lib/utils";
 
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
+const VEHICLES = ["", "sedan", "suv", "tempo-traveller"] as const;
 
-const TRIP_TYPES = [
-  { id: "outstation", label: "Outstation" },
-  { id: "local", label: "Local / city" },
-  { id: "airport", label: "Airport transfer" },
-  { id: "pilgrimage", label: "Pilgrimage" },
-  { id: "other", label: "Other" },
-] as const;
+const SERVER_FIELDS: Partial<Record<keyof InquiryPayload, DraftField>> = {
+  name: "name",
+  phone: "phone",
+  email: "email",
+  pickup: "pickup",
+  destination: "destination",
+  startDate: "startDate",
+  endDate: "endDate",
+  travellers: "travellers",
+};
 
-const VEHICLES = [
-  { id: "", label: "No preference" },
-  { id: "sedan", label: "Sedan (preference)" },
-  { id: "suv", label: "SUV (preference)" },
-  { id: "tempo-traveller", label: "Tempo traveller (preference)" },
-] as const;
-
-const PLACE_PLACEHOLDER = "a few places you choose";
-
-type Sheet = "places" | "month" | "pickup" | "note";
-
-type SubmitState =
-  | { status: "idle" }
-  | { status: "sending" }
-  | { status: "sent" }
-  | { status: "not_configured" }
-  | { status: "failed"; message: string }
-  | { status: "validation"; message: string };
-
-/** Shared online-failure copy — shown once in the alert (no duplicate heading). */
-const FAILED_ONLINE_MESSAGE =
-  "Couldn't complete online. Please Call or SMS us with the summary.";
-
-export function TripPlanner() {
-  const { state, setField, togglePlace, removePlace, hydrated } = usePlanner();
-  const [sheetRef, sheetDialog] = useDialog();
-  const [sheet, setSheet] = useState<Sheet | null>(null);
-  const [submit, setSubmit] = useState<SubmitState>({ status: "idle" });
-  const [honeypot, setHoneypot] = useState("");
-  const lastTrigger = useRef<HTMLElement | null>(null);
-  // Client-only clock via planner hydration — never call new Date() during prerender
-  const today = hydrated ? new Date() : null;
-
-  const selectedPlaces = state.placeIds
-    .map((id) => getPlace(id))
-    .filter(Boolean) as NonNullable<ReturnType<typeof getPlace>>[];
-
-  const placeNames = selectedPlaces.map((p) => p.name);
-  const customEntries = customList(state.customDestination);
-  const destinationParts = [...placeNames, ...customEntries];
-  const destinationKey = destinationParts.join(", ");
-  const hasDestination = destinationKey.length > 0;
-  const destinationLabel = hasDestination
-    ? destinationKey
-    : PLACE_PLACEHOLDER;
-  const whenLabel = state.exactDate
-    ? formatDateDdMmYyyy(state.exactDate)
-    : today
-      ? flexibleMonthLabel(state.month, today)
-      : state.month;
-
-  // Only resolve flexible labels after client clock hydrates — never call
-  // new Date() during prerender (Next cache Components).
-  const startDate =
-    state.exactDate && /^\d{4}-\d{2}-\d{2}$/.test(state.exactDate)
-      ? state.exactDate
-      : today
-        ? resolvePlannerStartDate({
-            exactDate: "",
-            month: state.month,
-            from: today,
-          })
-        : "";
-
-  const payload: InquiryPayload = {
+/** Everything derived from stored state, usable in render and in handlers. */
+function compose(
+  state: PlannerState,
+  today: Date | null,
+  company: string,
+): InquiryPayload {
+  const exact = state.dateMode === "exact";
+  // Only resolve month labels once there is a client clock: never call
+  // new Date() during prerender.
+  const startDate = exact
+    ? state.exactDate
+    : (today &&
+        resolvePlannerStartDate({
+          exactDate: "",
+          month: state.month,
+          from: today,
+        })) ||
+      OPEN_DATES_LABEL;
+  return {
     name: state.name,
     phone: state.phone,
     email: state.email,
-    pickup: state.pickup || "Delhi",
-    destination: destinationKey,
+    pickup: state.pickup.trim(),
+    destination: orderedStops(state)
+      .map((s) => s.name)
+      .join(", "),
     startDate,
-    endDate: state.endDate,
+    endDate: exact && state.journey === "round-trip" ? state.endDate : "",
     travellers: String(state.people),
     tripType: state.tripType,
     vehiclePreference: state.vehiclePreference,
     message: state.note,
-    company: honeypot,
+    journeyType: state.journey,
+    duration: exact ? "" : state.duration,
+    company,
   };
+}
 
-  // Summary/SMS never use the sentence placeholder ("a few places you choose")
+function toDraft(
+  state: PlannerState,
+  payload: InquiryPayload,
+  travellers: number,
+): TripDraft {
+  return {
+    pickup: state.pickup,
+    destination: payload.destination,
+    journeyType: state.journey,
+    dateMode: state.dateMode,
+    exactDate: state.exactDate,
+    endDate: state.endDate,
+    travellers,
+    name: state.name,
+    phone: state.phone,
+    email: state.email,
+  };
+}
+
+function fromServer(errors: InquiryFieldErrors): DraftError[] {
+  return Object.entries(errors).flatMap(([key, message]) => {
+    const field = SERVER_FIELDS[key as keyof InquiryPayload];
+    return field && message ? [{ field, message }] : [];
+  });
+}
+
+export function TripPlanner() {
+  const { state, setField, hydrated } = usePlanner();
+  const { result, send, reset } = useInquirySubmit();
+  const stopDraft = useStopDraft();
+  const [sheet, setSheet] = useState<{ trigger: HTMLElement } | null>(null);
+  const [honeypot, setHoneypot] = useState("");
+  const [touched, setTouched] = useState<ReadonlySet<DraftField>>(new Set());
+  const [attempted, setAttempted] = useState(false);
+  /** Raw text while the traveller count is being typed. */
+  const [peopleText, setPeopleText] = useState<string | null>(null);
+  const errorsRef = useRef<HTMLDivElement>(null);
+
+  const today = hydrated ? new Date() : null;
+  const todayIso = today ? localIsoDate(today) : "";
+  const stops = orderedStops(state);
+  const payload = compose(state, today, honeypot);
+  const travellers = peopleText === null ? state.people : Number(peopleText);
+  const roundTrip = state.journey === "round-trip";
+  const exact = state.dateMode === "exact";
+
+  const stale =
+    result.status !== "idle" && result.signature !== inquirySignature(payload);
+  const localErrors = validateTripDraft(
+    toDraft(state, payload, travellers),
+    todayIso,
+  );
+  const serverErrors =
+    result.status === "invalid" && !stale ? fromServer(result.errors) : [];
+  const errors = [
+    ...localErrors,
+    ...serverErrors.filter((s) => !localErrors.some((l) => l.field === s.field)),
+  ];
+
+  const errorFor = (field: DraftField) =>
+    serverErrors.find((e) => e.field === field)?.message ??
+    (attempted || touched.has(field)
+      ? localErrors.find((e) => e.field === field)?.message
+      : undefined);
+
+  const touch = (field: DraftField) =>
+    setTouched((prev) => (prev.has(field) ? prev : new Set(prev).add(field)));
+
+  const fieldProps = (field: DraftField, describedBy?: string) => ({
+    onBlur: () => touch(field),
+    "aria-invalid": errorFor(field) ? true : undefined,
+    "aria-describedby": cn(describedBy, `tp-err-${field}`),
+  });
+
+  const hasDestination = stops.length > 0;
   const summaryText = formatInquiryMessage(payload);
+  const smsHref = hasDestination ? smsUrl(summaryText) : null;
+  const whatsappHref =
+    config.whatsappEnabled && hasDestination ? whatsappUrl(summaryText) : null;
 
-  const wa =
-    config.whatsappEnabled && hasDestination
-      ? whatsappUrl(summaryText)
-      : null;
-  const sms = hasDestination ? smsUrl(summaryText) : null;
+  const months = today ? upcomingMonths(today) : null;
+  const whenText = exact
+    ? state.exactDate
+      ? formatWhen(payload.startDate, payload.endDate)
+      : "Date not chosen yet"
+    : state.month
+      ? today
+        ? flexibleMonthLabel(state.month, today)
+        : state.month
+      : "Flexible, month not decided";
 
-  const openSheet = (kind: Sheet, trigger: HTMLElement | null) => {
-    lastTrigger.current = trigger;
-    setSheet(kind);
-  };
+  const vehicleText = state.vehiclePreference
+    ? labelFor(VEHICLE_LABELS, state.vehiclePreference)
+    : "No preference";
 
-  const closeSheet = useCallback(() => {
-    sheetDialog.close();
-    setSheet(null);
-  }, [sheetDialog]);
+  const contact = [state.name.trim(), state.phone.trim()]
+    .filter(Boolean)
+    .join(" · ");
+  const facts: LedgerFact[] = [
+    {
+      label: "When",
+      value: payload.duration
+        ? `${whenText}, about ${labelFor(DURATION_LABELS, payload.duration).toLowerCase()}`
+        : whenText,
+      empty: exact && !state.exactDate,
+      wide: true,
+    },
+    { label: "Travellers", value: peopleLabel(state.people) },
+    { label: "Journey", value: labelFor(JOURNEY_LABELS, state.journey) },
+    { label: "Car", value: vehicleText },
+    { label: "Kind", value: labelFor(TRIP_TYPE_LABELS, state.tripType) },
+    {
+      label: "Contact",
+      value: contact || "Add your name and number",
+      empty: !contact,
+      wide: true,
+    },
+    ...(state.note.trim()
+      ? [{ label: "Note", value: state.note, wide: true }]
+      : []),
+  ];
 
-  // Open after React commits sheet content into the dialog
-  useEffect(() => {
-    if (sheet) sheetDialog.open(lastTrigger.current);
-  }, [sheet, sheetDialog]);
+  const has = (...fields: DraftField[]) =>
+    localErrors.some((e) => fields.includes(e.field));
 
-  const onSubmit = async () => {
-    if (!hasDestination) {
-      setSubmit({
-        status: "validation",
-        message: "Please add a destination — pick a place or type one.",
-      });
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (result.status === "sending") return;
+    if (result.status === "sent" && !stale) return;
+
+    // A place typed but not yet added still counts.
+    if (stopDraft.text.trim() && !stopDraft.commit()) {
+      document.getElementById("tp-add-stop")?.focus();
       return;
     }
-    if (!state.phone.trim()) {
-      setSubmit({
-        status: "validation",
-        message: "Please enter your mobile number so we can call you back.",
-      });
+    // Read the store: the commit above has not re-rendered yet.
+    const now = readPlanner();
+    const next = compose(now, new Date(), honeypot);
+    const problems = validateTripDraft(
+      toDraft(now, next, travellers),
+      localIsoDate(),
+    );
+    if (problems.length) {
+      setAttempted(true);
+      reset();
+      requestAnimationFrame(() => errorsRef.current?.focus());
       return;
     }
-    setSubmit({ status: "sending" });
-    try {
-      const res = await fetch("/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const json = (await res.json()) as {
-        ok?: boolean;
-        delivered?: string;
-        reason?: string;
-        mode?: string;
-        error?: string;
-        errors?: Record<string, string>;
-      };
-
-      if (!res.ok || json.ok === false) {
-        if (!res.ok && res.status === 429) {
-          setSubmit({
-            status: "failed",
-            message:
-              "Please try again in a minute — or Call or SMS us with the summary.",
-          });
-          return;
-        }
-        // 5xx / ok:false without field errors → failed (Call/SMS), not validation
-        if ((!res.ok && res.status >= 500) || !json.errors) {
-          setSubmit({
-            status: "failed",
-            message: FAILED_ONLINE_MESSAGE,
-          });
-          return;
-        }
-        const firstErr = Object.values(json.errors)[0];
-        setSubmit({
-          status: "validation",
-          message: firstErr || "Please check the enquiry details.",
-        });
-        return;
-      }
-
-      // Live delivery only — never claim "sent" in demo / honeypot / fallback
-      if (
-        json.mode === "live" &&
-        (json.delivered === "sent" || json.delivered === "telegram")
-      ) {
-        setSubmit({ status: "sent" });
-        return;
-      }
-
-      if (
-        json.delivered === "fallback" &&
-        (json.reason === "not_configured" || json.reason === "demo")
-      ) {
-        setSubmit({ status: "not_configured" });
-        return;
-      }
-
-      if (json.delivered === "honeypot" || json.mode === "demo") {
-        setSubmit({ status: "not_configured" });
-        return;
-      }
-
-      if (json.delivered === "fallback") {
-        setSubmit({
-          status: "failed",
-          message: FAILED_ONLINE_MESSAGE,
-        });
-        return;
-      }
-
-      setSubmit({
-        status: "failed",
-        message: FAILED_ONLINE_MESSAGE,
-      });
-    } catch {
-      setSubmit({
-        status: "failed",
-        message: FAILED_ONLINE_MESSAGE,
-      });
+    setAttempted(false);
+    const outcome = await send(next);
+    if (outcome?.status === "invalid") {
+      requestAnimationFrame(() => errorsRef.current?.focus());
     }
   };
 
-  // Expose addPlace for gallery via store — already on context
+  const stepPeople = (delta: number) => {
+    setPeopleText(null);
+    setField(
+      "people",
+      Math.min(MAX_TRAVELLERS, Math.max(1, state.people + delta)),
+    );
+  };
+
+  const onClear = () => {
+    clearTrip();
+    reset();
+    setAttempted(false);
+    setTouched(new Set());
+    setPeopleText(null);
+    stopDraft.setText("");
+    stopDraft.announce("Trip cleared. Your contact details are kept.");
+  };
 
   return (
     <section
       id="plan"
-      className="bg-sand px-4 py-20 md:px-8 md:py-28"
+      className="tp"
       aria-labelledby="plan-heading"
       data-planner
+      data-ready={hydrated || undefined}
     >
-      <div className="mx-auto max-w-3xl">
-        <p className="font-label">Trip planner</p>
-        <h2
-          id="plan-heading"
-          tabIndex={-1}
-          className="font-display mt-3 text-[clamp(1.85rem,4vw,3rem)] font-normal leading-tight text-forest"
-        >
-          Compose your journey
-        </h2>
-        <p className="mt-3 max-w-[42ch] text-stone">
-          Request a personalized quote. Choose places and dates, leave your
-          name and phone, then send the enquiry.
-        </p>
-
-        <p
-          className="font-display mt-10 text-[22px] font-normal leading-relaxed text-charcoal md:text-[28px]"
-          aria-live="polite"
-        >
-          I&apos;d like to travel from{" "}
-          <button
-            type="button"
-            className="btn-press min-h-11 underline decoration-forest underline-offset-4 text-forest"
-            aria-haspopup="dialog"
-            onClick={(e) => openSheet("pickup", e.currentTarget)}
-          >
-            {state.pickup || "Delhi"}
-          </button>{" "}
-          to{" "}
-          <button
-            type="button"
-            className={cn(
-              "btn-press min-h-11 underline decoration-forest underline-offset-4",
-              hasDestination ? "text-forest" : "text-stone italic",
-            )}
-            aria-haspopup="dialog"
-            onClick={(e) => openSheet("places", e.currentTarget)}
-          >
-            {destinationLabel}
-          </button>
-          , around{" "}
-          <button
-            type="button"
-            className="btn-press min-h-11 underline decoration-forest underline-offset-4 text-forest"
-            aria-haspopup="dialog"
-            onClick={(e) => openSheet("month", e.currentTarget)}
-          >
-            {whenLabel}
-          </button>
-          , with{" "}
-          <span className="inline-flex items-center gap-2 align-middle">
-            <button
-              type="button"
-              className="btn-press inline-flex min-h-12 min-w-12 items-center justify-center border border-forest/30 text-forest"
-              aria-label="Fewer people"
-              onClick={() =>
-                setField("people", Math.max(1, state.people - 1))
-              }
-            >
-              −
-            </button>
-            <span className="min-w-[4ch] text-center tabular-nums">
-              {peopleLabel(state.people)}
-            </span>
-            <button
-              type="button"
-              className="btn-press inline-flex min-h-12 min-w-12 items-center justify-center border border-forest/30 text-forest"
-              aria-label="More people"
-              onClick={() =>
-                setField("people", Math.min(40, state.people + 1))
-              }
-            >
-              ＋
-            </button>
-          </span>
-          .{" "}
-          <button
-            type="button"
-            className="btn-press min-h-11 text-[17px] text-stone underline decoration-hairline underline-offset-4"
-            aria-haspopup="dialog"
-            onClick={(e) => openSheet("note", e.currentTarget)}
-          >
-            {state.note ? "Edit note" : "Add a note"}
-          </button>
-        </p>
-
-        <div className="mt-6 flex flex-wrap gap-2">
-          {selectedPlaces.map((place) => (
-            <button
-              key={place.id}
-              type="button"
-              className="btn-press inline-flex min-h-11 items-center gap-2 rounded-sm bg-forest py-1 pl-1 pr-3 text-ivory"
-              onClick={() => removePlace(place.id)}
-              aria-label={`Remove ${place.name}`}
-            >
-              <span className="relative h-9 w-9 overflow-hidden rounded-[2px]">
-                <Image
-                  src={place.image}
-                  alt=""
-                  fill
-                  sizes="36px"
-                  className="object-cover"
-                />
-              </span>
-              <span className="text-[14px]">{place.name}</span>
-              <span aria-hidden className="text-mist">
-                ×
-              </span>
-            </button>
-          ))}
-          {customEntries.map((entry) => (
-            <button
-              key={entry}
-              type="button"
-              className="btn-press inline-flex min-h-11 items-center gap-2 rounded-sm bg-forest py-1 px-3 text-ivory"
-              onClick={() => removeCustomDestination(entry, "planner")}
-              aria-label={`Remove ${entry}`}
-            >
-              <span className="text-[14px]">{entry}</span>
-              <span aria-hidden className="text-mist">
-                ×
-              </span>
-            </button>
-          ))}
-          <button
-            type="button"
-            className="btn-press inline-flex min-h-11 items-center gap-2 rounded-sm border border-forest/30 px-3 text-forest"
-            onClick={(e) => openSheet("places", e.currentTarget)}
-          >
-            <span aria-hidden>＋</span> Add destination
-          </button>
-        </div>
-
-        {/* Contact + preferences */}
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
-          <label className="block text-[14px] text-stone sm:col-span-2">
-            Pickup location *
-            <input
-              type="text"
-              name="pickup"
-              autoComplete="street-address"
-              required
-              placeholder="Delhi, Tilak Nagar / airport / hotel"
-              value={state.pickup}
-              onChange={(e) => setField("pickup", e.target.value)}
-              className="mt-1 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
-            />
-          </label>
-          <label className="block text-[14px] text-stone">
-            Your name *
-            <input
-              type="text"
-              name="name"
-              autoComplete="name"
-              required
-              value={state.name}
-              onChange={(e) => setField("name", e.target.value)}
-              className="mt-1 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
-            />
-          </label>
-          <label className="block text-[14px] text-stone">
-            Mobile (India) *
-            <input
-              type="tel"
-              name="phone"
-              autoComplete="tel"
-              inputMode="tel"
-              required
-              placeholder="98XXXXXXXX"
-              value={state.phone}
-              onChange={(e) => setField("phone", e.target.value)}
-              className="mt-1 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
-            />
-          </label>
-          <label className="block text-[14px] text-stone sm:col-span-2">
-            Email (optional)
-            <input
-              type="email"
-              name="email"
-              autoComplete="email"
-              value={state.email}
-              onChange={(e) => setField("email", e.target.value)}
-              className="mt-1 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
-            />
-          </label>
-          <fieldset className="sm:col-span-2">
-            <legend className="text-[14px] text-stone">Trip type</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {TRIP_TYPES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={cn(
-                    "btn-press min-h-11 rounded-sm px-3 text-[14px]",
-                    state.tripType === t.id
-                      ? "bg-forest text-ivory"
-                      : "bg-ivory text-charcoal border border-hairline",
-                  )}
-                  aria-pressed={state.tripType === t.id}
-                  onClick={() => setField("tripType", t.id)}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <label className="block text-[14px] text-stone sm:col-span-2">
-            Vehicle preference (optional)
-            <select
-              className="mt-1 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
-              value={state.vehiclePreference}
-              onChange={(e) => setField("vehiclePreference", e.target.value)}
-            >
-              {VEHICLES.map((v) => (
-                <option key={v.id || "none"} value={v.id}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        {/* Honeypot */}
-        <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
-          <label>
-            Company
-            <input
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-              value={honeypot}
-              onChange={(e) => setHoneypot(e.target.value)}
-            />
-          </label>
-        </div>
-
-        {/* Summary + submit */}
-        <div className="relative mt-12 border border-hairline bg-ivory p-6 md:p-8">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute left-0 top-0 h-4 w-4 border-l-[1.5px] border-t-[1.5px] border-gold"
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute bottom-0 right-0 h-4 w-4 border-b-[1.5px] border-r-[1.5px] border-gold"
-          />
-          <p className="font-label">Your enquiry</p>
-          <pre className="mt-3 whitespace-pre-wrap font-sans text-[15px] leading-relaxed text-charcoal">
-            {summaryText}
-          </pre>
-          <p className="mt-4 text-[14px] text-stone">
-            Request a personalized quote.
-          </p>
-          {!hasDestination && (
-            <p className="mt-3 text-[15px] text-stone" role="status">
-              Add a destination (pick a place or type one) to send or SMS this
-              enquiry.
-            </p>
-          )}
-
-          {submit.status === "sent" && (
-            <p className="mt-4 text-[15px] text-forest" role="status">
-              {state.phone
-                ? `Enquiry received. We'll call you back on ${state.phone}.`
-                : "Enquiry received."}
-            </p>
-          )}
-          {submit.status === "not_configured" && (
-            <div className="mt-4 space-y-2" role="status">
-              <p className="text-[15px] font-medium text-charcoal">
-                Demo mode — not sent to the business.
-              </p>
-              <p className="text-[14px] text-stone">
-                Online delivery isn&apos;t configured on this preview. Use Call
-                or SMS with the summary above to reach us for real.
-              </p>
-            </div>
-          )}
-          {submit.status === "failed" && (
-            <p className="mt-4 text-[15px] text-stone" role="alert">
-              {submit.message}
-            </p>
-          )}
-          {submit.status === "validation" && (
-            <p className="mt-4 text-[15px] text-stone" role="alert">
-              {submit.message === "Please add a destination — pick a place or type one." ||
-              submit.message ===
-                "Please enter your mobile number so we can call you back."
-                ? submit.message
-                : "Please check the enquiry details and try again."}
-            </p>
-          )}
-
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button
-              type="button"
-              className="btn-press btn-forest inline-flex min-h-12 items-center rounded-sm bg-forest px-6 text-ivory disabled:opacity-60"
-              disabled={submit.status === "sending" || !hasDestination}
-              onClick={onSubmit}
-            >
-              {submit.status === "sending" ? "Sending…" : "Send enquiry"}
-            </button>
-            <a
-              href={callUrl()}
-              className="btn-press inline-flex min-h-12 items-center rounded-sm border border-forest px-6 text-forest"
-            >
-              Call
-            </a>
-            {sms ? (
-              <a
-                href={sms}
-                className="btn-press inline-flex min-h-12 items-center rounded-sm border border-forest px-6 text-forest"
-              >
-                SMS
-              </a>
-            ) : (
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                title="Add a destination to SMS this enquiry"
-                className="inline-flex min-h-12 items-center rounded-sm border border-forest/40 px-6 text-stone opacity-60"
-              >
-                SMS
-              </button>
-            )}
-            {wa && (
-              <a
-                href={wa}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-press inline-flex min-h-12 items-center rounded-sm border border-forest px-6 text-forest"
-              >
-                WhatsApp
-              </a>
-            )}
+      <div className="tp-wrap">
+        <header className="tp-head">
+          <div>
+            <p className="tp-eyebrow">Trip planner</p>
+            <h2 id="plan-heading" tabIndex={-1} className="tp-h2">
+              Compose your journey
+            </h2>
           </div>
-        </div>
-      </div>
+          <p className="tp-lede">
+            Choose where to go, when and who is coming. We come back to you with
+            a personalized quote.
+          </p>
+        </header>
 
-      <dialog
-        ref={sheetRef}
-        className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-md border-0 bg-ivory p-0 shadow-[0_-20px_60px_rgba(30,33,32,0.25)] open:max-h-[85svh]"
-        aria-labelledby="planner-sheet-title"
-        onCancel={(e) => {
-          e.preventDefault();
-          closeSheet();
-        }}
-      >
-        {sheet && (
-          <div className="mx-auto max-w-lg px-5 pb-10 pt-3">
-            <div className="flex justify-center">
-              <span className="h-1 w-10 rounded-full bg-hairline" aria-hidden />
-            </div>
-            <div className="mt-4 flex items-center justify-between">
-              <h3
-                id="planner-sheet-title"
-                className="font-display text-[24px] font-normal text-forest"
-              >
-                {sheet === "places" && "Destination"}
-                {sheet === "month" && "Choose dates"}
-                {sheet === "pickup" && "Pickup location"}
-                {sheet === "note" && "Add a note"}
-              </h3>
-              <button
-                type="button"
-                className="btn-press min-h-11 min-w-11 text-forest"
-                onClick={closeSheet}
-              >
-                Done
-              </button>
-            </div>
-
-            {sheet === "places" && (
-              <div className="mt-4 max-h-[50svh] space-y-6 overflow-y-auto">
-                <label className="block text-[14px] text-stone">
-                  Type a destination
-                  <input
-                    type="text"
-                    className="mt-2 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
-                    placeholder="e.g. Panipat, Chandigarh, your hotel"
-                    value={state.customDestination}
-                    onChange={(e) =>
-                      setField("customDestination", e.target.value)
-                    }
-                    autoFocus
-                  />
+        <form className="tp-grid" onSubmit={onSubmit} noValidate>
+          <div className="tp-chapters">
+            <Chapter
+              n={1}
+              title="Your route"
+              done={!has("pickup", "destination")}
+            >
+              <div className="tp-field">
+                <label className="tp-label" htmlFor="tp-pickup">
+                  Pickup location <span aria-hidden="true">*</span>
                 </label>
-                <p className="text-[13px] text-stone">
-                  Or pick from places people often travel to from Delhi:
-                </p>
-                {regions.map((region) => (
-                  <div key={region.id}>
-                    <p className="font-label">{region.label}</p>
-                    <ul className="mt-2 space-y-2">
-                      {plannerPlaces()
-                        .filter((p) => p.regionId === region.id)
-                        .map((place) => {
-                          const on = state.placeIds.includes(place.id);
-                          return (
-                            <li key={place.id}>
-                              <button
-                                type="button"
-                                className={cn(
-                                  "btn-press flex min-h-14 w-full items-center gap-3 rounded-sm px-2 text-left",
-                                  on
-                                    ? "bg-forest text-ivory"
-                                    : "bg-sand text-charcoal",
-                                )}
-                                aria-pressed={on}
-                                onClick={() => togglePlace(place.id)}
-                              >
-                                <span className="relative h-12 w-12 shrink-0 overflow-hidden">
-                                  <Image
-                                    src={place.image}
-                                    alt=""
-                                    fill
-                                    sizes="48px"
-                                    className="object-cover"
-                                  />
-                                </span>
-                                <span className="flex-1 text-[16px]">
-                                  {place.name}
-                                </span>
-                                <span aria-hidden className="pr-2">
-                                  {on ? "✓" : "＋"}
-                                </span>
-                              </button>
-                            </li>
-                          );
-                        })}
-                    </ul>
-                  </div>
-                ))}
+                <input
+                  id="tp-pickup"
+                  name="pickup"
+                  className="tp-input"
+                  type="text"
+                  autoComplete="street-address"
+                  enterKeyHint="next"
+                  required
+                  maxLength={120}
+                  placeholder="Area, hotel, station or airport"
+                  value={state.pickup}
+                  onChange={(e) => setField("pickup", e.target.value)}
+                  {...fieldProps("pickup")}
+                />
+                <FieldError id="tp-err-pickup" message={errorFor("pickup")} />
               </div>
-            )}
 
-            {sheet === "pickup" && (
-              <div className="mt-4">
-                <label className="block text-[14px] text-stone">
-                  Where should we pick you up?
-                  <input
-                    type="text"
-                    className="mt-2 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
-                    placeholder="Delhi, Tilak Nagar / airport / hotel"
-                    value={state.pickup}
-                    onChange={(e) => setField("pickup", e.target.value)}
-                    autoFocus
-                  />
-                </label>
-                <p className="mt-3 text-[13px] text-stone">
-                  Default is Delhi — change to a neighbourhood, airport, or
-                  hotel if you know it.
-                </p>
-              </div>
-            )}
-
-            {sheet === "month" && (
-              <div className="mt-4">
-                <p className="text-[14px] text-stone">
-                  Month only = flexible dates (next occurrence). Pick an exact
-                  date only if you know it.
-                </p>
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  {MONTHS.map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      className={cn(
-                        "btn-press min-h-12 rounded-sm text-[15px]",
-                        state.month === m && !state.exactDate
-                          ? "bg-forest text-ivory"
-                          : "bg-sand text-charcoal",
-                      )}
-                      onClick={() => {
-                        setField("month", m);
-                        setField("exactDate", "");
-                      }}
-                    >
-                      {m.slice(0, 3)}
-                    </button>
+              <fieldset className="tp-field">
+                <legend className="tp-label">One way or return?</legend>
+                <div className="tp-seg">
+                  {(["round-trip", "one-way"] as const).map((id) => (
+                    <label key={id}>
+                      <input
+                        type="radio"
+                        name="journey"
+                        value={id}
+                        checked={state.journey === id}
+                        onChange={() => setField("journey", id)}
+                      />
+                      <span>{JOURNEY_LABELS[id]}</span>
+                    </label>
                   ))}
                 </div>
-                {today && !state.exactDate && (
-                  <p className="mt-3 text-[14px] text-forest">
-                    Sends as: {flexibleMonthLabel(state.month, today)}
-                  </p>
-                )}
-                <label className="mt-6 block text-[14px] text-stone">
-                  Exact start date (optional, shown as dd/mm/yyyy)
-                  <input
-                    type="date"
-                    lang="en-IN"
-                    className="mt-2 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
-                    value={state.exactDate}
-                    onChange={(e) => setField("exactDate", e.target.value)}
-                  />
-                </label>
-                {state.exactDate && (
-                  <p className="mt-2 text-[14px] text-forest">
-                    Exact date: {formatDateDdMmYyyy(state.exactDate)}
-                  </p>
-                )}
-                <label className="mt-4 block text-[14px] text-stone">
-                  End date (optional)
-                  <input
-                    type="date"
-                    lang="en-IN"
-                    className="mt-2 min-h-12 w-full border border-hairline bg-ivory px-3 text-charcoal"
-                    value={state.endDate}
-                    onChange={(e) => setField("endDate", e.target.value)}
-                  />
-                </label>
-              </div>
-            )}
+                <p className="tp-help">
+                  {roundTrip
+                    ? "The journey ends back at your pickup point."
+                    : "The journey ends at your final stop."}
+                </p>
+              </fieldset>
 
-            {sheet === "note" && (
-              <textarea
-                className="mt-4 min-h-32 w-full border border-hairline bg-ivory p-3 text-charcoal"
-                placeholder="Airport pickup, hotel name, anything we should know…"
-                value={state.note}
-                onChange={(e) =>
-                  setField("note", e.target.value.slice(0, 500))
-                }
-                maxLength={500}
+              <RouteStops
+                stops={stops}
+                draft={stopDraft}
+                error={errorFor("destination")}
+                onBlurAway={() => {
+                  if (stops.length) touch("destination");
+                }}
+                onBrowse={(trigger) => setSheet({ trigger })}
               />
-            )}
-          </div>
-        )}
-      </dialog>
 
+              <div className="tp-field">
+                <label className="tp-label" htmlFor="tp-kind">
+                  Kind of journey
+                </label>
+                <select
+                  id="tp-kind"
+                  className="tp-input tp-select"
+                  value={state.tripType}
+                  onChange={(e) => setField("tripType", e.target.value)}
+                >
+                  {PLANNER_TRIP_TYPES.map((id) => (
+                    <option key={id} value={id}>
+                      {TRIP_TYPE_LABELS[id]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </Chapter>
+
+            <Chapter n={2} title="Your dates" done={!has("startDate", "endDate")}>
+              <fieldset className="tp-field">
+                <legend className="sr-only">How fixed are your dates?</legend>
+                <div className="tp-seg">
+                  {(
+                    [
+                      ["flexible", "Flexible"],
+                      ["exact", "Exact dates"],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <label key={id}>
+                      <input
+                        type="radio"
+                        name="dateMode"
+                        value={id}
+                        checked={state.dateMode === id}
+                        onChange={() => setField("dateMode", id)}
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              {exact ? (
+                <div className={cn("tp-pair", !roundTrip && "is-single")}>
+                  <div className="tp-field">
+                    <label className="tp-label" htmlFor="tp-start">
+                      {roundTrip ? "Leaving on" : "Travel date"}{" "}
+                      <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="tp-start"
+                      className="tp-input tp-date"
+                      type="date"
+                      lang="en-IN"
+                      required
+                      min={todayIso || undefined}
+                      value={state.exactDate}
+                      onChange={(e) => setField("exactDate", e.target.value)}
+                      {...fieldProps("startDate", "tp-read-start")}
+                    />
+                    <p className="tp-help" id="tp-read-start">
+                      {state.exactDate
+                        ? formatDateEnIN(state.exactDate)
+                        : "Day, month and year"}
+                    </p>
+                    <FieldError
+                      id="tp-err-startDate"
+                      message={errorFor("startDate")}
+                    />
+                  </div>
+                  {roundTrip && (
+                    <div className="tp-field">
+                      <label className="tp-label" htmlFor="tp-end">
+                        Returning on
+                      </label>
+                      <input
+                        id="tp-end"
+                        className="tp-input tp-date"
+                        type="date"
+                        lang="en-IN"
+                        min={state.exactDate || todayIso || undefined}
+                        value={state.endDate}
+                        onChange={(e) => setField("endDate", e.target.value)}
+                        {...fieldProps("endDate", "tp-read-end")}
+                      />
+                      <p className="tp-help" id="tp-read-end">
+                        {state.endDate
+                          ? formatDateEnIN(state.endDate)
+                          : "Optional if not decided"}
+                      </p>
+                      <FieldError
+                        id="tp-err-endDate"
+                        message={errorFor("endDate")}
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <fieldset className="tp-field">
+                    <legend className="tp-label">Around which month?</legend>
+                    <div className="tp-months">
+                      {(
+                        months ??
+                        MONTH_NAMES.map((month) => ({ month, year: 0 }))
+                      ).map(({ month, year }) => (
+                        <label key={month}>
+                          <input
+                            type="radio"
+                            name="month"
+                            value={month}
+                            checked={state.month === month}
+                            onChange={() => setField("month", month)}
+                          />
+                          <span>
+                            <span aria-hidden="true">{month.slice(0, 3)}</span>
+                            <span className="sr-only">{month}</span>
+                            <small>{year || " "}</small>
+                          </span>
+                        </label>
+                      ))}
+                      <label className="tp-months-open">
+                        <input
+                          type="radio"
+                          name="month"
+                          value=""
+                          checked={!state.month}
+                          onChange={() => setField("month", "")}
+                        />
+                        <span>Not sure yet</span>
+                      </label>
+                    </div>
+                  </fieldset>
+                  <div className="tp-field">
+                    <label className="tp-label" htmlFor="tp-duration">
+                      Roughly how long?
+                    </label>
+                    <select
+                      id="tp-duration"
+                      className="tp-input tp-select"
+                      value={state.duration}
+                      onChange={(e) => setField("duration", e.target.value)}
+                    >
+                      <option value="">Not sure yet</option>
+                      {["1", "2-3", "4-6", "7+"].map((id) => (
+                        <option key={id} value={id}>
+                          {DURATION_LABELS[id]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              )}
+            </Chapter>
+
+            <Chapter
+              n={3}
+              title="Travellers and car"
+              done={!has("travellers")}
+            >
+              <div className="tp-field">
+                <label className="tp-label" htmlFor="tp-people">
+                  How many travellers?
+                </label>
+                <div className="tp-count-row">
+                  <button
+                    type="button"
+                    className="tp-step btn-press"
+                    aria-label="Fewer people"
+                    aria-disabled={state.people <= 1 || undefined}
+                    onClick={() => stepPeople(-1)}
+                  >
+                    −
+                  </button>
+                  <input
+                    id="tp-people"
+                    className="tp-input tp-people"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={2}
+                    value={peopleText ?? String(state.people)}
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => {
+                      const text = e.target.value.replace(/\D/g, "");
+                      const n = Number(text);
+                      setPeopleText(text);
+                      if (n >= 1 && n <= MAX_TRAVELLERS) setField("people", n);
+                    }}
+                    aria-invalid={errorFor("travellers") ? true : undefined}
+                    aria-describedby="tp-err-travellers"
+                    onBlur={() => {
+                      if (!peopleText) setPeopleText(null);
+                      else if (travellers >= 1 && travellers <= MAX_TRAVELLERS)
+                        setPeopleText(null);
+                      else touch("travellers");
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="tp-step btn-press"
+                    aria-label="More people"
+                    aria-disabled={state.people >= MAX_TRAVELLERS || undefined}
+                    onClick={() => stepPeople(1)}
+                  >
+                    +
+                  </button>
+                  <span className="tp-help" role="status">
+                    {peopleLabel(state.people)}
+                  </span>
+                </div>
+                <FieldError
+                  id="tp-err-travellers"
+                  message={errorFor("travellers")}
+                />
+              </div>
+
+              <fieldset className="tp-field">
+                <legend className="tp-label">
+                  Vehicle preference <span className="tp-opt">(optional)</span>
+                </legend>
+                <div className="tp-cars">
+                  {VEHICLES.map((id) => (
+                    <label key={id || "none"}>
+                      <input
+                        type="radio"
+                        name="vehicle"
+                        value={id}
+                        checked={state.vehiclePreference === id}
+                        onChange={() => setField("vehiclePreference", id)}
+                      />
+                      <span>{id ? VEHICLE_LABELS[id] : "No preference"}</span>
+                    </label>
+                  ))}
+                </div>
+                <p className="tp-help">
+                  A preference only. We confirm the vehicle with your quote.
+                </p>
+              </fieldset>
+
+              <div className="tp-field">
+                <label className="tp-label" htmlFor="tp-note">
+                  Anything we should know?{" "}
+                  <span className="tp-opt">(optional)</span>
+                </label>
+                <textarea
+                  id="tp-note"
+                  className="tp-input tp-note"
+                  rows={3}
+                  maxLength={MAX_NOTE}
+                  placeholder="Flight number, elderly travellers, extra luggage…"
+                  value={state.note}
+                  aria-describedby="tp-note-count"
+                  onChange={(e) =>
+                    setField("note", e.target.value.slice(0, MAX_NOTE))
+                  }
+                />
+                <p className="tp-help tp-right" id="tp-note-count">
+                  {state.note.length} of {MAX_NOTE} characters
+                </p>
+              </div>
+            </Chapter>
+
+            <Chapter
+              n={4}
+              title="Your details"
+              hint="So we can call you back about the quote."
+              done={!has("name", "phone", "email")}
+            >
+              <div className="tp-field">
+                <label className="tp-label" htmlFor="tp-name">
+                  Your name <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="tp-name"
+                  name="name"
+                  className="tp-input"
+                  type="text"
+                  autoComplete="name"
+                  enterKeyHint="next"
+                  required
+                  maxLength={80}
+                  value={state.name}
+                  onChange={(e) => setField("name", e.target.value)}
+                  {...fieldProps("name")}
+                />
+                <FieldError id="tp-err-name" message={errorFor("name")} />
+              </div>
+              <div className="tp-pair">
+                <div className="tp-field">
+                  <label className="tp-label" htmlFor="tp-phone">
+                    Mobile (India) <span aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="tp-phone"
+                    name="phone"
+                    className="tp-input"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    enterKeyHint="next"
+                    required
+                    maxLength={24}
+                    placeholder="10-digit number"
+                    value={state.phone}
+                    onChange={(e) => setField("phone", e.target.value)}
+                    {...fieldProps("phone")}
+                  />
+                  <FieldError id="tp-err-phone" message={errorFor("phone")} />
+                </div>
+                <div className="tp-field">
+                  <label className="tp-label" htmlFor="tp-email">
+                    Email <span className="tp-opt">(optional)</span>
+                  </label>
+                  <input
+                    id="tp-email"
+                    name="email"
+                    className="tp-input"
+                    type="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    enterKeyHint="send"
+                    maxLength={120}
+                    value={state.email}
+                    onChange={(e) => setField("email", e.target.value)}
+                    {...fieldProps("email")}
+                  />
+                  <FieldError id="tp-err-email" message={errorFor("email")} />
+                </div>
+              </div>
+              <p className="tp-help">
+                <span aria-hidden="true">* </span>Needed to send the enquiry.
+              </p>
+            </Chapter>
+          </div>
+
+          <div className="tp-aside">
+            <JourneyLedger
+              ready={hydrated}
+              stops={stops}
+              pickup={state.pickup}
+              roundTrip={roundTrip}
+              facts={facts}
+              summaryText={summaryText}
+              hasDestination={hasDestination}
+              smsHref={smsHref}
+              whatsappHref={whatsappHref}
+              errors={hydrated ? errors : []}
+              attempted={attempted || serverErrors.length > 0}
+              result={result}
+              stale={stale}
+              phone={state.phone}
+              errorsRef={errorsRef}
+              onClear={onClear}
+            />
+          </div>
+
+          {/* Honeypot. Deliberately not named like a field browsers autofill. */}
+          <div className="tp-hp" aria-hidden="true">
+            <label>
+              Leave this empty
+              <input
+                type="text"
+                name="stt_hp"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <PlaceSheet
+        open={Boolean(sheet)}
+        trigger={sheet?.trigger ?? null}
+        chosen={state.placeIds}
+        count={stops.length}
+        onClose={() => {
+          setSheet(null);
+          touch("destination");
+        }}
+      />
     </section>
   );
 }

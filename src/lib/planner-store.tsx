@@ -14,6 +14,7 @@ import {
   PLANNER_PLACE_IDS,
   placeOrder,
 } from "@/lib/destinations";
+import { MAX_TRAVELLERS } from "@/lib/inquiry";
 
 const STORAGE_KEY = "stt-planner-v4";
 const STORE_VERSION = 1;
@@ -35,6 +36,10 @@ export const PLANNER_TRIP_TYPES = [
 ] as const;
 export type PlannerTripType = (typeof PLANNER_TRIP_TYPES)[number];
 
+export type PlannerJourney = "round-trip" | "one-way";
+export type PlannerDateMode = "flexible" | "exact";
+const DURATIONS = ["", "1", "2-3", "4-6", "7+"] as const;
+
 export type PlannerState = {
   v: number;
   placeIds: string[];
@@ -51,6 +56,12 @@ export type PlannerState = {
   name: string;
   phone: string;
   email: string;
+  journey: PlannerJourney;
+  dateMode: PlannerDateMode;
+  /** Approximate length when dates are flexible. */
+  duration: string;
+  /** Visit order across listed and typed stops; see orderedStops(). */
+  stopOrder: string[];
 };
 
 const defaults: PlannerState = {
@@ -58,7 +69,8 @@ const defaults: PlannerState = {
   placeIds: [],
   customDestination: "",
   pickup: "Delhi",
-  month: "December",
+  // "" = no month chosen. A hardcoded month would claim a choice nobody made.
+  month: "",
   exactDate: "",
   endDate: "",
   people: 4,
@@ -68,6 +80,10 @@ const defaults: PlannerState = {
   name: "",
   phone: "",
   email: "",
+  journey: "round-trip",
+  dateMode: "flexible",
+  duration: "",
+  stopOrder: [],
 };
 
 export type PlaceAction = "add" | "remove" | "noop" | "invalid" | "full" | "rejected";
@@ -125,15 +141,17 @@ function clean(raw: unknown): PlannerState {
   }
 
   next.customDestination = asString(o.customDestination);
-  next.pickup = asString(o.pickup) || defaults.pickup;
+  // A pickup the customer cleared stays cleared across reloads.
+  next.pickup =
+    typeof o.pickup === "string" ? asString(o.pickup, 120) : defaults.pickup;
   next.month = asString(o.month) || defaults.month;
   next.exactDate = asString(o.exactDate, 64);
   next.endDate = asString(o.endDate, 64);
 
   if (typeof o.people === "number" && Number.isFinite(o.people)) {
-    next.people = Math.min(99, Math.max(1, Math.round(o.people)));
+    next.people = clampPeople(o.people);
   } else if (typeof o.people === "string" && /^\d+$/.test(o.people.trim())) {
-    next.people = Math.min(99, Math.max(1, parseInt(o.people.trim(), 10)));
+    next.people = clampPeople(parseInt(o.people.trim(), 10));
   }
 
   const trip = asString(o.tripType, 40);
@@ -147,6 +165,24 @@ function clean(raw: unknown): PlannerState {
   next.phone = asString(o.phone, 24);
   next.email = asString(o.email, 120);
 
+  next.journey = o.journey === "one-way" ? "one-way" : defaults.journey;
+  // Payloads saved before dateMode existed: an exact date implies exact mode.
+  next.dateMode =
+    o.dateMode === "exact" || o.dateMode === "flexible"
+      ? o.dateMode
+      : next.exactDate
+        ? "exact"
+        : "flexible";
+  const duration = asString(o.duration, 8);
+  next.duration = (DURATIONS as readonly string[]).includes(duration)
+    ? duration
+    : "";
+  if (Array.isArray(o.stopOrder)) {
+    next.stopOrder = o.stopOrder
+      .filter((k): k is string => typeof k === "string")
+      .slice(0, MAX_PLACES * 2);
+  }
+
   const v = o.v;
   if (typeof v === "number" && Number.isFinite(v) && v >= 1) {
     // Keep a future schema version as-is — never downgrade v>STORE_VERSION.
@@ -155,7 +191,11 @@ function clean(raw: unknown): PlannerState {
     next.v = STORE_VERSION;
   }
 
-  return next;
+  return withStopOrder(next);
+}
+
+function clampPeople(n: number): number {
+  return Math.min(MAX_TRAVELLERS, Math.max(1, Math.round(n)));
 }
 
 function loadStored(): PlannerState {
@@ -207,7 +247,7 @@ function ensureHydrated() {
 }
 
 function write(updater: (prev: PlannerState) => PlannerState): boolean {
-  memory = updater(memory);
+  memory = withStopOrder(updater(memory));
   const persisted = persist(memory);
   emit();
   return persisted;
@@ -257,6 +297,82 @@ export function key(t: string): string {
 
 export function customList(cd: string): string[] {
   return cd.split(",").map(normText).filter(Boolean);
+}
+
+export type PlannerStop = {
+  key: string;
+  name: string;
+  /** Set for the listed places that have photography. */
+  placeId?: string;
+};
+
+function presentStops(st: {
+  placeIds: string[];
+  customDestination: string;
+}): Map<string, PlannerStop> {
+  const out = new Map<string, PlannerStop>();
+  for (const id of st.placeIds) {
+    const place = getPlace(id);
+    if (place) out.set(`p:${id}`, { key: `p:${id}`, name: place.name, placeId: id });
+  }
+  for (const name of customList(st.customDestination)) {
+    const k = `c:${key(name) || name}`;
+    if (!out.has(k)) out.set(k, { key: k, name });
+  }
+  return out;
+}
+
+/** Saved order first (minus removed stops), then anything newly added. */
+function withStopOrder(st: PlannerState): PlannerState {
+  const present = presentStops(st);
+  const saved = [...new Set(st.stopOrder)].filter((k) => present.has(k));
+  const order = [
+    ...saved,
+    ...[...present.keys()].filter((k) => !saved.includes(k)),
+  ];
+  const same =
+    order.length === st.stopOrder.length &&
+    order.every((k, i) => k === st.stopOrder[i]);
+  return same ? st : { ...st, stopOrder: order };
+}
+
+/** Listed and typed destinations as one list, in the customer's order. */
+export function orderedStops(st: PlannerState): PlannerStop[] {
+  const present = presentStops(st);
+  return withStopOrder(st)
+    .stopOrder.map((k) => present.get(k))
+    .filter((s): s is PlannerStop => Boolean(s));
+}
+
+/** Swap a stop with its neighbour. delta -1 = earlier, +1 = later. */
+export function moveStop(stopKey: string, delta: -1 | 1): boolean {
+  ensureHydrated();
+  const order = withStopOrder(memory).stopOrder.slice();
+  const from = order.indexOf(stopKey);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= order.length) return false;
+  [order[from], order[to]] = [order[to], order[from]];
+  write((prev) => ({ ...prev, ...keepVersion(prev), stopOrder: order }));
+  return true;
+}
+
+/** Start the trip over but keep who the customer is. */
+export function clearTrip(): void {
+  ensureHydrated();
+  write((prev) => ({
+    ...defaults,
+    v: prev.v,
+    name: prev.name,
+    phone: prev.phone,
+    email: prev.email,
+  }));
+  dispatchChange({ field: "trip", action: "clear", source: "planner" });
+}
+
+/** Current state for event handlers that run right after a write. */
+export function readPlanner(): PlannerState {
+  ensureHydrated();
+  return memory;
 }
 
 function placeName(id: string): string {
