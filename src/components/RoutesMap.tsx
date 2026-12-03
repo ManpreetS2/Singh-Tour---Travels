@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 const ROUTE_IDS = routes.map((r) => r.id) as RoutePathId[];
 
-/** Place ids that belong on each illustrative corridor (no fabricated timing). */
+/** Place ids on each illustrative corridor — no fabricated timing or distance. */
 const ROUTE_PLACE_IDS: Record<RouteId, string[]> = {
   triangle: ["delhi", "agra", "jaipur"],
   amritsar: ["amritsar"],
@@ -27,12 +27,11 @@ const ROUTE_PLACE_IDS: Record<RouteId, string[]> = {
 };
 
 /**
- * S5 Atlas — interactive illustrative route explorer.
+ * S5 Atlas — editorial interactive route explorer.
  * Selection-driven path drawing only. No ScrollTrigger, no pinned scrubbing.
  */
 export function RoutesMap() {
   const sectionRef = useRef<HTMLElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
   const { state } = usePlanner();
   const reduced = usePrefersReducedMotion();
   const baseId = useId();
@@ -43,7 +42,12 @@ export function RoutesMap() {
   const activeRoute = routes.find((r) => r.id === active) ?? routes[0];
   const placeIds = ROUTE_PLACE_IDS[activeRoute.id];
   const litPlaces = useMemo(
-    () => ["delhi", ...placeIds.map((id) => (id === "ladakh" ? "leh" : id === "vaishno-devi" ? "katra" : id))],
+    () => [
+      "delhi",
+      ...placeIds.map((id) =>
+        id === "ladakh" ? "leh" : id === "vaishno-devi" ? "katra" : id,
+      ),
+    ],
     [placeIds],
   );
 
@@ -56,7 +60,6 @@ export function RoutesMap() {
     statusTimer.current = window.setTimeout(() => setStatus(msg), 30);
   }, []);
 
-  /* Imperative stroke draw for the active SVG path — no scroll scrub */
   useEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
@@ -65,7 +68,8 @@ export function RoutesMap() {
       const id = path.getAttribute("data-route") as RoutePathId | null;
       const isActive = id === active;
       path.style.strokeDasharray = "1";
-      path.style.opacity = isActive ? "1" : reduced ? "0.35" : "0.22";
+      path.style.opacity = isActive ? "1" : reduced ? "0.38" : "0.18";
+      path.style.strokeWidth = isActive ? "2.25" : "1.35";
       if (reduced) {
         path.style.transition = "none";
         path.style.strokeDashoffset = isActive ? "0" : "1";
@@ -74,10 +78,9 @@ export function RoutesMap() {
       path.style.transition = "none";
       path.style.strokeDashoffset = "1";
       if (!isActive) return;
-      // Force a clean start, then ease the corridor open.
       void path.getBoundingClientRect();
       path.style.transition =
-        "stroke-dashoffset 900ms cubic-bezier(.22,1,.36,1), opacity 400ms ease";
+        "stroke-dashoffset 820ms cubic-bezier(.22,1,.36,1), opacity 320ms ease, stroke-width 220ms ease";
       path.style.strokeDashoffset = "0";
     });
   }, [active, reduced]);
@@ -112,9 +115,7 @@ export function RoutesMap() {
       const r = addPlace(id, "routes");
       if (r.action === "add") added += 1;
     }
-    const names = placeIds
-      .map((id) => getPlace(id)?.name ?? id)
-      .join(", ");
+    const names = placeIds.map((id) => getPlace(id)?.name ?? id).join(", ");
     if (added === 0) {
       announce(
         `Those places are already in your trip: ${names}. Open the planner to continue.`,
@@ -135,14 +136,15 @@ export function RoutesMap() {
     >
       <div className="atlas-wrap atlas-intro">
         <p className="atlas-eyebrow">Interactive route atlas</p>
-        <h2 id="routes-heading" className="atlas-h2">
-          Roads north from Delhi
-        </h2>
-        <p className="atlas-lede">
-          Illustrative corridors only — not road geometry, travel times, or
-          packages. Choose a route to explore places, then add them to your
-          trip planner.
-        </p>
+        <div className="atlas-intro-row">
+          <h2 id="routes-heading" className="atlas-h2">
+            Roads north from Delhi
+          </h2>
+          <p className="atlas-lede">
+            Illustrative corridors only — not road geometry, travel times, or
+            packages. Choose a route, then add its places to your trip planner.
+          </p>
+        </div>
       </div>
 
       <div className="atlas-shell atlas-wrap">
@@ -153,16 +155,14 @@ export function RoutesMap() {
               staticAll={reduced}
               highlightOnly={active}
               litPlaces={litPlaces}
-              labelMinPx={11}
+              labelMinPx={12}
               className="atlas-svg"
             />
           </div>
-          <p className="atlas-map-note">Illustrative · not to scale</p>
         </div>
 
         <div className="atlas-panel">
           <div
-            ref={listRef}
             className="atlas-list"
             role="listbox"
             aria-label="Illustrative routes from Delhi"
@@ -170,7 +170,7 @@ export function RoutesMap() {
             tabIndex={0}
             onKeyDown={onListKeyDown}
           >
-            {routes.map((route) => {
+            {routes.map((route, index) => {
               const selected = active === route.id;
               return (
                 <button
@@ -182,11 +182,15 @@ export function RoutesMap() {
                   className={cn("atlas-item", selected && "is-active")}
                   onClick={() => selectRoute(route.id)}
                 >
-                  <span className="atlas-item-name">{route.name}</span>
-                  <span className="atlas-item-places">
-                    {route.places.join(" · ")}
+                  <span className="atlas-item-index" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span className="atlas-item-line">{route.line}</span>
+                  <span className="atlas-item-copy">
+                    <span className="atlas-item-name">{route.name}</span>
+                    <span className="atlas-item-places">
+                      {route.places.join(" · ")}
+                    </span>
+                  </span>
                 </button>
               );
             })}
@@ -200,10 +204,14 @@ export function RoutesMap() {
               {placeIds.map((id) => {
                 const place = getPlace(id);
                 if (!place) return null;
+                const pressed = inTrip.has(id);
                 return (
                   <li key={id}>
-                    <span>{place.name}</span>
+                    <span className="atlas-stop-name">{place.name}</span>
                     <span className="atlas-stop-meta">{place.descriptor}</span>
+                    {pressed ? (
+                      <span className="atlas-stop-flag">In your trip</span>
+                    ) : null}
                   </li>
                 );
               })}

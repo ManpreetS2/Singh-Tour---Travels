@@ -27,6 +27,7 @@ Base: `origin/v4-premium` @ `0ff655d`
 
 ### Services (S3)
 - How-it-works desktop rail now accounts for column **gap** so the line meets first→third dot centres.
+- Verified in `screenshots/services-how-desktop.png` (rail through three dots).
 - Files: `src/app/globals.css`
 
 ### Destination Explorer (S4)
@@ -41,16 +42,19 @@ Base: `origin/v4-premium` @ `0ff655d`
 
 ### Interactive Route Atlas (S5)
 - Selection-driven SVG atlas (keyboard listbox + click).
+- Desktop: map + numbered corridor rail + selected detail (no sticky sidebar).
+- Mobile: map + horizontal corridor chips + detail; bottom padding clears Call/SMS bar.
 - Illustrative disclaimer retained; no fabricated times/distances/prices.
 - “Add N to trip” uses planner store `addPlace(..., "routes")` and preserves existing selections.
-- No sticky map, no ScrollTrigger.
+- No sticky map, no ScrollTrigger; unused `gsap` removed.
+- Critique pass: removed redundant per-item blurbs, duplicate map caption, and sticky panel clipping.
 - Files: `src/components/RoutesMap.tsx`, `src/app/atlas.css`, `src/components/PlannerIsland.tsx`, `src/app/page.tsx`, `scripts/map-coverage.mjs`
 
 ### Scroll stability
 - Removed WindowOpens desktop scrub sticky.
 - Removed routes sticky/GSAP pin.
 - Destinations bar no longer changes document height.
-- Mobile wheel probe Destinations→Routes: **0 negative scroll jumps** (`screenshots/scroll-probe.json`).
+- Mobile wheel probe Destinations→Routes: **0 negative scroll jumps**.
 
 ## Screenshots
 
@@ -61,7 +65,7 @@ Base: `origin/v4-premium` @ `0ff655d`
 ## Verification
 
 - `npm run lint` — pass
-- `npm test` — pass (inquiry, map, planner persist/store/destinations)
+- `npm test` / `npm run test:map` — pass
 - Manual: atlas route selection, add-to-trip, keyboard arrows on listbox
 - Codex coordination: production branch had hero animation cleanup only; Destinations scroll ownership taken here
 
