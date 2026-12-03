@@ -32,12 +32,12 @@ try {
 
   globalThis.fetch = async () => Response.json({ ok: false });
   assert.deepEqual((await submit()).json, {
-    ok: true, delivered: "fallback", reason: "telegram_error", mode: "demo",
+    ok: true, delivered: "fallback", reason: "telegram_error", mode: "live",
   });
 
   globalThis.fetch = async () => { throw new Error("Mock network failure"); };
   assert.deepEqual((await submit()).json, {
-    ok: true, delivered: "fallback", reason: "network", mode: "demo",
+    ok: true, delivered: "fallback", reason: "network", mode: "live",
   });
   console.log("PASS mocked Telegram confirmation, fallback and request size limit");
 } finally {
