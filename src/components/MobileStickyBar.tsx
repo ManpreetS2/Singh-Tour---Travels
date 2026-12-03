@@ -72,13 +72,13 @@ export function MobileStickyBar() {
       <div className="mx-auto flex h-16 max-w-lg items-center gap-2 px-3 sm:gap-3 sm:px-4">
         <a
           href={callUrl()}
-          className="btn-press btn-forest flex min-h-12 flex-1 items-center justify-center rounded-sm bg-forest text-[15px] font-medium text-ivory sm:text-[16px]"
+          className="btn-press btn-forest flex min-h-12 flex-1 items-center justify-center rounded-sm bg-forest text-[15px] font-medium text-ivory touch-manipulation sm:text-[16px]"
         >
           Call
         </a>
         <a
           href={sms}
-          className="btn-press flex min-h-12 flex-1 items-center justify-center rounded-sm border border-forest text-[15px] font-medium text-forest sm:text-[16px]"
+          className="btn-press flex min-h-12 flex-1 items-center justify-center rounded-sm border border-forest text-[15px] font-medium text-forest touch-manipulation sm:text-[16px]"
         >
           SMS
         </a>

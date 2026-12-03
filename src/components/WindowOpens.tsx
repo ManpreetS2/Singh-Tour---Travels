@@ -13,7 +13,7 @@ export function WindowOpens() {
       <h2 id="window-heading" className="sr-only">
         Amber Fort, Jaipur
       </h2>
-      <div className="relative min-h-[min(70svh,640px)] overflow-hidden">
+      <div className="window-opens-frame relative min-h-[min(58svh,520px)] overflow-hidden md:min-h-[min(64svh,600px)]">
         <Image
           src="/images/v2/jaipur-amber-opt.jpg"
           alt="Amber Fort, Jaipur, above Maota Lake"
@@ -23,8 +23,13 @@ export function WindowOpens() {
           className="object-cover object-[50%_40%]"
           priority={false}
         />
-        <div className="absolute inset-x-0 bottom-0 bg-[color-mix(in_srgb,var(--forest-deep)_80%,transparent)] px-4 py-4 md:px-8">
-          <p className="m-0 text-[14px] text-mist md:text-[15px]">
+        {/* Soft forest veil so the Atlas section reads as one continuous beat */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-[linear-gradient(to_bottom,transparent_0%,color-mix(in_srgb,var(--forest-deep)_55%,transparent)_45%,var(--forest-deep)_100%)]"
+          aria-hidden
+        />
+        <div className="absolute inset-x-0 bottom-0 px-4 py-5 md:px-8 md:py-6">
+          <p className="m-0 text-[13px] tracking-[0.04em] text-mist md:text-[14px]">
             Amber Fort, Jaipur · A.Savin · FAL
           </p>
         </div>

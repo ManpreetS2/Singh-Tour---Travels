@@ -125,9 +125,13 @@ export function NorthMapSvg({
         <text
           x="300"
           y="240"
-          fill="#C9D3C9"
+          fill="#E7EDE6"
           fontSize={labelSize}
           fontFamily="var(--font-mukta), sans-serif"
+          paintOrder="stroke"
+          stroke="#14271E"
+          strokeWidth="3"
+          strokeLinejoin="round"
         >
           Char Dham
         </text>
@@ -162,10 +166,15 @@ export function NorthMapSvg({
                       : pt.x + 8
                 }
                 y={pt.y + 4}
-                fill="#C9D3C9"
+                fill={isLit ? "#F6F1E7" : "#E8EEE7"}
                 fontSize={labelSize}
                 fontFamily="var(--font-mukta), sans-serif"
+                fontWeight={isLit ? 600 : 500}
                 textAnchor={key === "haridwar" ? "end" : "start"}
+                paintOrder="stroke"
+                stroke="#0F1F18"
+                strokeWidth={isLit ? 3.5 : 3}
+                strokeLinejoin="round"
               >
                 {pt.label}
               </text>
@@ -177,10 +186,10 @@ export function NorthMapSvg({
       <text
         x="12"
         y="548"
-        fill="#C9D3C9"
+        fill="#D7E0D6"
         fontSize={Math.max(11, labelSize - 1)}
         fontFamily="var(--font-mukta), sans-serif"
-        opacity="0.85"
+        opacity="0.95"
       >
         Illustrative · not to scale
       </text>
