@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState, type MouseEvent, type RefObject } from "react";
 import { business, callUrl } from "@/lib/business";
+import { goTo, goToStep } from "@/components/planner/focus";
 import { getPlace } from "@/lib/destinations";
 import type { DraftError, DraftField, FailureReason } from "@/lib/inquiry";
 import type { PlannerStop } from "@/lib/planner-store";
@@ -38,16 +39,14 @@ const FAILURE_COPY: Record<FailureReason, string> = {
   server: "Couldn't complete online. Please Call or SMS us with the summary.",
   channel: "Couldn't complete online. Please Call or SMS us with the summary.",
   unconfirmed:
-    "We couldn't confirm that your enquiry arrived. Please Call or SMS us to be sure.",
+    "We couldn't confirm that your enquiry arrived. Call or SMS us to be sure; sending again could reach us twice.",
   offline:
     "You're offline, so nothing was sent. Call or SMS us with the summary.",
 };
 
 function focusField(e: MouseEvent, field: DraftField) {
   e.preventDefault();
-  const el = document.getElementById(FIELD_IDS[field]);
-  el?.scrollIntoView({ block: "center" });
-  el?.focus({ preventScroll: true });
+  goTo(`#${FIELD_IDS[field]}`);
 }
 
 export type LedgerFact = {
@@ -56,6 +55,8 @@ export type LedgerFact = {
   empty?: boolean;
   /** Takes the full width of the two-column fact list. */
   wide?: boolean;
+  /** Selector of the control that changes this fact. */
+  edit: string;
 };
 
 export type LedgerProps = {
@@ -76,7 +77,7 @@ export type LedgerProps = {
   stale: boolean;
   phone: string;
   errorsRef: RefObject<HTMLDivElement | null>;
-  onClear: () => void;
+  onClear: (forgetContact: boolean) => void;
 };
 
 export function JourneyLedger({ errorsRef, ...props }: LedgerProps) {
@@ -124,9 +125,18 @@ export function JourneyLedger({ errorsRef, ...props }: LedgerProps) {
       )}
 
       <div className="tp-ledger-body">
-        <h3 id="tp-ledger-title" className="tp-ledger-title">
-          Your journey
-        </h3>
+        <div className="tp-ledger-head">
+          <h3 id="tp-ledger-title" className="tp-ledger-title" tabIndex={-1}>
+            Your journey
+          </h3>
+          <button
+            type="button"
+            className="tp-link btn-press"
+            onClick={() => goToStep(1)}
+          >
+            Edit route
+          </button>
+        </div>
 
         <ol className="tp-road">
           <li className="tp-node is-start">
@@ -170,6 +180,16 @@ export function JourneyLedger({ errorsRef, ...props }: LedgerProps) {
               <dd className={cn(f.empty && "is-empty")} dir="auto">
                 {f.value}
               </dd>
+              {/* A second <dd> keeps the list valid; its button covers the row. */}
+              <dd className="tp-edit">
+                <button
+                  type="button"
+                  aria-label={`Edit ${f.label.toLowerCase()}`}
+                  onClick={() => goTo(f.edit)}
+                >
+                  <span aria-hidden="true">Edit</span>
+                </button>
+              </dd>
             </div>
           ))}
         </dl>
@@ -178,9 +198,10 @@ export function JourneyLedger({ errorsRef, ...props }: LedgerProps) {
 
         <div className="tp-foot">
           <p className="tp-fine">
-            Your choices are kept while this tab stays open.
+            Your trip and details stay in this tab until you close it.
           </p>
-          <ClearTrip onClear={props.onClear} />
+          {/* Not mid-send: the reply would land on a trip that no longer exists. */}
+          {!sending && <ClearTrip onClear={props.onClear} />}
         </div>
       </div>
 
@@ -211,6 +232,12 @@ export function JourneyLedger({ errorsRef, ...props }: LedgerProps) {
         </div>
 
         <div role="status" className="tp-result">
+          {sending && result.status === "sending" && result.slow && (
+            <p>
+              Still sending. This is taking longer than usual; Call and SMS
+              below work too.
+            </p>
+          )}
           {sent && (
             <p className="tp-result-ok">
               Enquiry sent. We&apos;ll call you back on {props.phone}.
@@ -235,6 +262,19 @@ export function JourneyLedger({ errorsRef, ...props }: LedgerProps) {
           <p role="alert" className="tp-result tp-result-title">
             {FAILURE_COPY[failed]}
           </p>
+        )}
+
+        {sent && (
+          <button
+            type="button"
+            className="tp-link btn-press tp-again"
+            onClick={() => {
+              props.onClear(false);
+              goToStep(1);
+            }}
+          >
+            Plan another trip
+          </button>
         )}
 
         <button
@@ -307,10 +347,13 @@ function MessagePreview({ text }: { text: string }) {
 
   return (
     <details className="tp-preview">
-      <summary>Read the exact message</summary>
+      <summary>Read the SMS summary</summary>
       <pre dir="auto">{text}</pre>
+      <p className="tp-fine">
+        Your number and email are left out: a text already shows your number.
+      </p>
       <button type="button" className="tp-link btn-press" onClick={onCopy}>
-        {state?.ok ? "Copied" : "Copy message"}
+        {state?.ok ? "Copied" : "Copy summary"}
       </button>
       <span className="tp-fine" role="status">
         {state && !state.ok ? "Couldn't copy. Select the text above instead." : ""}
@@ -320,7 +363,7 @@ function MessagePreview({ text }: { text: string }) {
 }
 
 /** Two taps, so a stray one can't wipe a trip. */
-function ClearTrip({ onClear }: { onClear: () => void }) {
+function ClearTrip({ onClear }: { onClear: (forgetContact: boolean) => void }) {
   const [asking, setAsking] = useState(false);
   const focusSoon = (id: string) =>
     requestAnimationFrame(() => document.getElementById(id)?.focus());
@@ -343,17 +386,25 @@ function ClearTrip({ onClear }: { onClear: () => void }) {
   return (
     <div className="tp-confirm" role="group" aria-labelledby="tp-clear-q">
       <p id="tp-clear-q">Clear places, dates and preferences?</p>
-      <button
-        type="button"
-        className="tp-link btn-press"
-        onClick={() => {
-          onClear();
-          setAsking(false);
-          focusSoon("tp-clear");
-        }}
-      >
-        Yes, clear
-      </button>
+      {(
+        [
+          ["Yes, clear", false],
+          ["Clear my details too", true],
+        ] as const
+      ).map(([label, forgetContact]) => (
+        <button
+          key={label}
+          type="button"
+          className="tp-link btn-press"
+          onClick={() => {
+            onClear(forgetContact);
+            setAsking(false);
+            focusSoon("tp-clear");
+          }}
+        >
+          {label}
+        </button>
+      ))}
       <button
         id="tp-clear-no"
         type="button"

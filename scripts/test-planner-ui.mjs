@@ -5,7 +5,7 @@
  * The demo and honeypot checks do reach the real, unconfigured server.
  */
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 
 const BASE = process.env.TEST_BASE_URL || "http://127.0.0.1:43123";
 const KEY = "stt-planner-v4";
@@ -25,7 +25,9 @@ const READY = {
   phone: "9876543210",
 };
 
-const browser = await chromium.launch({ headless: true });
+// TEST_BROWSER=webkit runs the same checks on the engine iPhones use.
+const engine = process.env.TEST_BROWSER === "webkit" ? webkit : chromium;
+const browser = await engine.launch({ headless: true });
 const pageErrors = [];
 
 async function open({ seed, width = 390, height = 844, api } = {}) {
@@ -391,6 +393,258 @@ try {
     await page.waitForTimeout(500);
     assert.equal(new URL(page.url()).search, "");
     assert.ok(await page.locator('#plan .tp-alt a[href^="tel:"]').isVisible());
+    await context.close();
+  });
+
+  const sentReply = { ok: true, mode: "live", delivered: "sent" };
+  const smsBody = async (page) =>
+    decodeURIComponent(
+      (await page.locator('#plan .tp-alt a[href^="sms:"]').getAttribute("href")).split("body=")[1],
+    );
+  const focused = (page) => page.evaluate(() => document.activeElement?.id);
+
+  await test("Enter and the keyboard's next key never send early", async () => {
+    const { context, page, requests } = await open({
+      seed: { ...READY, email: "a@example.com" },
+      api: reply(200, sentReply),
+    });
+    for (const [from, to] of [["tp-pickup", "tp-add-stop"], ["tp-name", "tp-phone"], ["tp-phone", "tp-email"]]) {
+      await page.locator(`#${from}`).focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await focused(page), to, `${from} → ${to}`);
+    }
+    await page.locator("#tp-people").focus();
+    await page.keyboard.press("Enter");
+    await page.locator('#plan input[name="journey"]').first().focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(300);
+    assert.equal(requests.length, 0);
+    await page.locator("#tp-email").focus();
+    await page.keyboard.press("Enter");
+    await shows(page, "Enquiry sent");
+    assert.equal(requests.length, 1);
+    await context.close();
+  });
+
+  await test("a confirmed send survives reload; another trip starts clean", async () => {
+    const { context, page, requests } = await open({ seed: READY, api: reply(200, sentReply) });
+    await send(page);
+    await shows(page, "Enquiry sent. We'll call you back");
+    const receipt = await page.evaluate(() => sessionStorage.getItem("stt-inquiry-receipt"));
+    assert.ok(receipt && !receipt.includes(READY.phone), "receipt holds no details");
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator("#plan[data-ready]").waitFor({ state: "attached" });
+    await shows(page, "Enquiry sent. We'll call you back");
+    await page.locator("#plan .tp-btn-send").click({ force: true });
+    await page.waitForTimeout(200);
+    assert.equal(requests.length, 1, "no second copy after reload");
+    await page.locator("#tp-note").fill("Changed");
+    assert.equal(await page.locator("#plan .tp-btn-send").innerText(), "Send updated enquiry");
+    await page.locator("#tp-note").fill("");
+    await page.locator("#plan .tp-again").click();
+    assert.equal(await focused(page), "tp-ch-1");
+    assert.deepEqual(await stopNames(page), []);
+    assert.equal(await page.locator("#tp-name").inputValue(), READY.name);
+    assert.equal(await page.locator("#plan .tp-btn-send").innerText(), "Send enquiry");
+    await context.close();
+  });
+
+  await test("a slow send says so, and the trip can't be cleared under it", async () => {
+    const { context, page } = await open({ seed: READY, api: reply(200, sentReply, 7500) });
+    await send(page);
+    await shows(page, "Still sending.");
+    assert.equal(await page.getByRole("button", { name: "Clear trip" }).count(), 0);
+    await shows(page, "Enquiry sent");
+    await context.close();
+  });
+
+  await test("no reply at all times out as unconfirmed, then retry works", async () => {
+    let calls = 0;
+    const { context, page } = await open({
+      seed: READY,
+      api: async (route) => {
+        if (++calls === 1) return; // never answered
+        await reply(200, sentReply)(route);
+      },
+    });
+    await page.clock.install();
+    await send(page);
+    await page.clock.fastForward(16_000);
+    await shows(page, "couldn't confirm that your enquiry arrived");
+    await send(page);
+    await shows(page, "Enquiry sent");
+    assert.equal(calls, 2);
+    await context.close();
+  });
+
+  await test("stale and impossible dates are flagged without a send", async () => {
+    const { context, page } = await open({
+      seed: { ...READY, dateMode: "exact", exactDate: "2020-01-05" },
+    });
+    assert.match(await text(page, "#tp-err-startDate"), /passed/);
+    await page.locator("#tp-start").fill(iso(10));
+    assert.equal(await text(page, "#tp-err-startDate").catch(() => ""), "");
+    await page.locator("#tp-end").fill(iso(12));
+    await page.locator("#tp-start").fill(iso(15));
+    assert.match(await text(page, "#tp-err-endDate"), /before the start/);
+    await context.close();
+  });
+
+  await test("a large group is pointed to Call or SMS with the real number", async () => {
+    const { context, page } = await open({ seed: READY });
+    await page.locator("#tp-people").fill("45");
+    assert.match(await text(page, "#tp-err-travellers"), /call or SMS/);
+    assert.match(await smsBody(page), /Travellers: 45/);
+    assert.match(await text(page, "#plan .tp-facts"), /45 people/);
+    await context.close();
+  });
+
+  await test("the SMS summary leaves out number and email and invents no pickup", async () => {
+    const { context, page } = await open({ seed: { ...READY, email: "a@example.com" } });
+    let body = await smsBody(page);
+    assert.match(body, /Name: Test Traveller/);
+    assert.doesNotMatch(body, /9876543210|a@example\.com/);
+    await page.locator("#tp-pickup").fill("");
+    body = await smsBody(page);
+    assert.match(body, /Pickup: to be confirmed/);
+    await context.close();
+  });
+
+  await test("steps: next shows what is missing, review and edit jump back", async () => {
+    const { context, page } = await open({ seed: { v: 1, placeIds: [] } });
+    const step = (n) => page.locator("#plan .tp-progress li").nth(n - 1).locator("a");
+    assert.match(await step(1).innerText(), /Route/);
+    assert.equal(await step(1).evaluate((a) => a.classList.contains("is-needed")), true);
+    await page.locator("#tp-step-1 .tp-next").click();
+    assert.equal(await focused(page), "tp-add-stop");
+    assert.ok(await text(page, "#tp-add-err"));
+    await page.locator("#tp-add-stop").fill("Agra");
+    await page.locator("#tp-step-1 .tp-next").click();
+    assert.equal(await focused(page), "tp-ch-2", "typed place counts, then moves on");
+    assert.equal(await step(1).evaluate((a) => a.classList.contains("is-needed")), false);
+    await page.waitForTimeout(900);
+    assert.equal(await step(2).getAttribute("aria-current"), "step");
+    await step(4).click();
+    assert.equal(await focused(page), "tp-ch-4");
+    await page.locator("#plan .tp-progress-review a").click();
+    assert.equal(await focused(page), "tp-ledger-title");
+    await page.getByRole("button", { name: "Edit travellers" }).click();
+    assert.equal(await focused(page), "tp-people");
+    await page.getByRole("button", { name: "Edit contact" }).click();
+    assert.equal(await focused(page), "tp-name");
+    assert.deepEqual(await stopNames(page), ["Agra"], "nothing lost on the way");
+    assert.equal(new URL(page.url()).hash, "");
+    await context.close();
+  });
+
+  await test("clearing can also forget contact details", async () => {
+    const { context, page } = await open({ seed: READY });
+    await page.getByRole("button", { name: "Clear trip" }).click();
+    await page.getByRole("button", { name: "Clear my details too" }).click();
+    const state = await stored(page);
+    assert.deepEqual([state.name, state.phone, state.placeIds], ["", "", []]);
+    await context.close();
+  });
+
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    await test(`journey ${width}px: services → destinations → atlas → planner → outcome → fallback`, async () => {
+      const { context, page, requests } = await open({
+        width,
+        height,
+        api: reply(200, { ok: true, mode: "live", delivered: "fallback", reason: "network" }),
+      });
+      await page.locator("#services .sb-submit").click();
+      await page.locator("#destinations .c3-add").first().click();
+      const custom = page.locator("#destinations .custom4 input");
+      await custom.fill("Mussoorie");
+      await custom.press("Enter");
+      const before = await stopNames(page);
+      assert.equal(before.length, 2);
+      await page.locator("#routes").scrollIntoViewIfNeeded();
+      await page.locator("#routes .atlas-item").nth(1).click();
+      await page.locator("#routes .atlas-btn-primary").click();
+      const after = await stopNames(page);
+      assert.deepEqual(after.slice(0, 2), before, "a route only adds");
+      assert.ok(after.includes("Amritsar"));
+      await page.locator("#routes .atlas-btn-ghost").click();
+      await page.waitForTimeout(1500);
+      const top = await page.evaluate(() => ({
+        plan: document.getElementById("plan").getBoundingClientRect().top,
+        pad: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+      }));
+      assert.ok(Math.abs(top.plan - top.pad) < 8, `lands under the header: ${JSON.stringify(top)}`);
+
+      await page.locator("#plan").getByRole("button", { name: "Move Amritsar earlier", exact: true }).click();
+      const ordered = await stopNames(page);
+      const tray = await page.locator("#destinations .trip-list li > span:first-child").allTextContents();
+      assert.deepEqual(
+        tray.filter((n) => n !== "Mussoorie"),
+        ordered.filter((n) => n !== "Mussoorie"),
+        "tray agrees on listed places",
+      );
+      await page.locator("#tp-name").fill("Asha");
+      await page.locator("#tp-phone").fill("9876543210");
+      await send(page);
+      await shows(page, "Couldn't complete online");
+      assert.equal(requests[0].destination, ordered.join(", "));
+      assert.ok((await smsBody(page)).includes(`To: ${ordered.join(", ")}`));
+      await page.reload({ waitUntil: "networkidle" });
+      await page.locator("#plan[data-ready]").waitFor({ state: "attached" });
+      assert.deepEqual(await stopNames(page), ordered);
+      await context.close();
+    });
+  }
+
+  await test("every listed place plus three long typed ones can be chosen", async () => {
+    const { context, page } = await open();
+    for (const c of ["a", "b", "c"]) {
+      await page.locator("#tp-add-stop").fill(`${c.toUpperCase()}${c.repeat(39)}`);
+      await page.locator("#tp-add-stop").press("Enter");
+    }
+    await page.locator("#plan .tp-browse").click();
+    const tiles = page.locator("dialog.tp-sheet .tp-tile");
+    const count = await tiles.count();
+    for (let i = 0; i < count; i++) await tiles.nth(i).click();
+    await page.keyboard.press("Escape");
+    assert.equal((await stopNames(page)).length, count + 3);
+    await context.close();
+  });
+
+  await test("200% text on a 320px phone does not widen the page", async () => {
+    const { context, page } = await open({ width: 320, height: 640, seed: READY });
+    const overflow = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("#plan *")].filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && !el.closest(".tp-hp, dialog") && (r.right > innerWidth + 1 || r.left < -1);
+        }).map((el) => `${el.tagName}.${el.getAttribute("class")}`),
+      );
+    await page.addStyleTag({ content: "html{font-size:200%}" });
+    await page.waitForTimeout(200);
+    assert.deepEqual(await overflow(), []);
+    await context.close();
+  });
+
+  await test("reduced motion: no movement in the planner", async () => {
+    const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto(BASE, { waitUntil: "networkidle", timeout: 60000 });
+    await page.locator("#plan[data-ready]").waitFor({ state: "attached" });
+    await page.locator("#tp-add-stop").fill("Agra");
+    await page.locator("#tp-add-stop").press("Enter");
+    // The site's reduced-motion rule leaves near-zero durations; nothing visible moves.
+    const longest = await page.evaluate(() =>
+      Math.max(
+        ...[...document.querySelectorAll("#plan *")].flatMap((el) =>
+          [null, "::after"].flatMap((pseudo) => {
+            const s = getComputedStyle(el, pseudo);
+            const moves = s.transitionProperty.split(", ").some((p) => /transform|translate|all/.test(p));
+            return moves ? s.transitionDuration.split(", ").map(parseFloat) : [0];
+          }),
+        ),
+      ),
+    );
+    assert.ok(longest <= 0.01, `longest movement ${longest}s`);
     await context.close();
   });
 

@@ -177,7 +177,7 @@ r = removePlace("shimla");
 assert.equal(r.action, "remove");
 assert.ok(!getPlannerSnapshotForTest().placeIds.includes("shimla"));
 
-// 13. DEST_MAX: 12 places + two 40-char customs (193) → third 40-char full
+// 13. DEST_MAX: the largest supported selection fits (12 places + 3 × 40 chars)
 seed({
   ...seeded,
   placeIds: [
@@ -197,7 +197,7 @@ seed({
   customDestination: `${"A".repeat(40)}, ${"B".repeat(40)}`,
 });
 r = addCustomDestination("C".repeat(40));
-assert.equal(r.action, "full");
+assert.equal(r.action, "add");
 
 // Non-planner fields unchanged after main sequence
 seed(seeded);
@@ -226,6 +226,6 @@ assert.equal(getPlannerSnapshotForTest().v, 3);
 
 // Dupes / caps sanity
 assert.equal(LIMITS.MAX_CUSTOM, 3);
-assert.equal(LIMITS.DEST_MAX, 200);
+assert.equal(LIMITS.DEST_MAX, 300);
 
 console.log("PASS destinations planner-store §4 scenarios");

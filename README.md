@@ -42,11 +42,11 @@ WhatsApp UI is gated by `NEXT_PUBLIC_WHATSAPP_ENABLED=true` (default **off**). N
 
 Keep Telegram disabled on previews. Live enquiries send name, phone, optional email and itinerary details to the configured Telegram chat. Keep that chat private and agree on access and retention before enabling delivery. A request that times out can leave delivery uncertain, so Call / SMS remains available. The API returns status without repeating the submitted details.
 
-The endpoint streams at most 16 KiB of JSON. The planner interprets delivery in `interpretInquiryResponse` and offers Call / SMS if its 15-second request times out or the reply cannot be confirmed.
+The endpoint streams at most 16 KiB of JSON. The planner interprets delivery in `interpretInquiryResponse` and offers Call / SMS if its 15-second request times out or the reply cannot be confirmed. The planner's SMS summary leaves out the customer's phone and email. After a confirmed send it keeps a digest-only receipt (`stt-inquiry-receipt`) for the tab.
 
 ## Planner state
 
-See [planner design and verification](docs/planner/DESIGN-RECORD.md). The suite includes planner logic, browser outcomes and photo-credit integrity using locally installed tooling.
+See [planner design and verification](docs/planner/DESIGN-RECORD.md) and the [customer journey release record](docs/planner/JOURNEY-RECORD.md). `TEST_BROWSER=webkit npm run test:planner-ui` repeats the planner checks in WebKit. The suite includes planner logic, browser outcomes and photo-credit integrity using locally installed tooling.
 
 `sessionStorage` key `stt-planner-v4`. Destinations writers (`addPlace` / `togglePlace` / custom destinations) share the same merge-only write path as S3 `selectTripType`. Covered by `npm run test:planner-store`, `test:planner-destinations`, and `test:planner`.
 

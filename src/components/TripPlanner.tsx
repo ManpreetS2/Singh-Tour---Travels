@@ -1,13 +1,16 @@
 "use client";
 
 import "@/components/planner/planner.css";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Chapter, FieldError } from "@/components/planner/Chapter";
+import { goTo, goToReview, goToStep } from "@/components/planner/focus";
 import {
+  FIELD_IDS,
   JourneyLedger,
   type LedgerFact,
 } from "@/components/planner/JourneyLedger";
 import { PlaceSheet } from "@/components/planner/PlaceSheet";
+import { PlannerProgress } from "@/components/planner/PlannerProgress";
 import { RouteStops, useStopDraft } from "@/components/planner/RouteStops";
 import {
   inquirySignature,
@@ -19,8 +22,10 @@ import {
   DURATION_LABELS,
   flexibleMonthLabel,
   formatDateEnIN,
-  formatInquiryMessage,
+  formatIndiaPhone,
+  formatTextSummary,
   formatWhen,
+  isRealIsoDate,
   JOURNEY_LABELS,
   labelFor,
   localIsoDate,
@@ -52,6 +57,21 @@ import { cn } from "@/lib/utils";
 
 const VEHICLES = ["", "sedan", "suv", "tempo-traveller"] as const;
 
+const STEP_FIELDS: DraftField[][] = [
+  ["pickup", "destination"],
+  ["startDate", "endDate"],
+  ["travellers"],
+  ["name", "phone", "email"],
+];
+
+/** Where Enter (the phone keyboard's "next") goes instead of sending. */
+const ENTER_NEXT: Record<string, string> = {
+  "tp-pickup": "#tp-add-stop",
+  "tp-start": "#tp-end",
+  "tp-name": "#tp-phone",
+  "tp-phone": "#tp-email",
+};
+
 const SERVER_FIELDS: Partial<Record<keyof InquiryPayload, DraftField>> = {
   name: "name",
   phone: "phone",
@@ -68,6 +88,8 @@ function compose(
   state: PlannerState,
   today: Date | null,
   company: string,
+  /** A traveller count typed but not valid for the form; the SMS still says it. */
+  typedPeople: string | null,
 ): InquiryPayload {
   const exact = state.dateMode === "exact";
   // Only resolve month labels once there is a client clock: never call
@@ -91,7 +113,8 @@ function compose(
       .join(", "),
     startDate,
     endDate: exact && state.journey === "round-trip" ? state.endDate : "",
-    travellers: String(state.people),
+    travellers:
+      Number(typedPeople) >= 1 ? String(Number(typedPeople)) : String(state.people),
     tripType: state.tripType,
     vehiclePreference: state.vehiclePreference,
     message: state.note,
@@ -129,7 +152,7 @@ function fromServer(errors: InquiryFieldErrors): DraftError[] {
 
 export function TripPlanner() {
   const { state, setField, hydrated } = usePlanner();
-  const { result, send, reset } = useInquirySubmit();
+  const { result, send, reset, forget } = useInquirySubmit();
   const stopDraft = useStopDraft();
   const [sheet, setSheet] = useState<{ trigger: HTMLElement } | null>(null);
   const [honeypot, setHoneypot] = useState("");
@@ -142,8 +165,9 @@ export function TripPlanner() {
   const today = hydrated ? new Date() : null;
   const todayIso = today ? localIsoDate(today) : "";
   const stops = orderedStops(state);
-  const payload = compose(state, today, honeypot);
+  const payload = compose(state, today, honeypot, peopleText);
   const travellers = peopleText === null ? state.people : Number(peopleText);
+  const overLimit = travellers > MAX_TRAVELLERS;
   const roundTrip = state.journey === "round-trip";
   const exact = state.dateMode === "exact";
 
@@ -160,9 +184,16 @@ export function TripPlanner() {
     ...serverErrors.filter((s) => !localErrors.some((l) => l.field === s.field)),
   ];
 
+  // A complete but wrong value is worth saying at once, without waiting for blur.
+  const immediate: Partial<Record<DraftField, boolean>> = {
+    startDate: isRealIsoDate(state.exactDate),
+    endDate: isRealIsoDate(state.endDate),
+    travellers: overLimit,
+  };
+
   const errorFor = (field: DraftField) =>
     serverErrors.find((e) => e.field === field)?.message ??
-    (attempted || touched.has(field)
+    (attempted || touched.has(field) || immediate[field]
       ? localErrors.find((e) => e.field === field)?.message
       : undefined);
 
@@ -176,7 +207,8 @@ export function TripPlanner() {
   });
 
   const hasDestination = stops.length > 0;
-  const summaryText = formatInquiryMessage(payload);
+  const summaryText = formatTextSummary(payload);
+  const callback = formatIndiaPhone(state.phone.trim());
   const smsHref = hasDestination ? smsUrl(summaryText) : null;
   const whatsappHref =
     config.whatsappEnabled && hasDestination ? whatsappUrl(summaryText) : null;
@@ -207,24 +239,87 @@ export function TripPlanner() {
         : whenText,
       empty: exact && !state.exactDate,
       wide: true,
+      edit: exact ? "#tp-start" : '#plan input[name="month"]:checked',
     },
-    { label: "Travellers", value: peopleLabel(state.people) },
-    { label: "Journey", value: labelFor(JOURNEY_LABELS, state.journey) },
-    { label: "Car", value: vehicleText },
-    { label: "Kind", value: labelFor(TRIP_TYPE_LABELS, state.tripType) },
+    {
+      label: "Travellers",
+      value: overLimit
+        ? `${travellers} people, over the form's ${MAX_TRAVELLERS}`
+        : peopleLabel(state.people),
+      empty: overLimit,
+      edit: "#tp-people",
+    },
+    {
+      label: "Journey",
+      value: labelFor(JOURNEY_LABELS, state.journey),
+      edit: '#plan input[name="journey"]:checked',
+    },
+    {
+      label: "Car",
+      value: vehicleText,
+      edit: '#plan input[name="vehicle"]:checked',
+    },
+    {
+      label: "Kind",
+      value: labelFor(TRIP_TYPE_LABELS, state.tripType),
+      edit: "#tp-kind",
+    },
     {
       label: "Contact",
       value: contact || "Add your name and number",
       empty: !contact,
       wide: true,
+      edit: "#tp-name",
     },
     ...(state.note.trim()
-      ? [{ label: "Note", value: state.note, wide: true }]
+      ? [{ label: "Note", value: state.note, wide: true, edit: "#tp-note" }]
       : []),
   ];
 
   const has = (...fields: DraftField[]) =>
     localErrors.some((e) => fields.includes(e.field));
+
+  /** What is wrong right now, after adding any place still sitting in its box. */
+  const check = () => {
+    // Read the store: a commit just now has not re-rendered yet.
+    const now = readPlanner();
+    const next = compose(now, new Date(), honeypot, peopleText);
+    return {
+      next,
+      problems: validateTripDraft(toDraft(now, next, travellers), localIsoDate()),
+    };
+  };
+
+  const commitTyped = () => {
+    if (!stopDraft.text.trim() || stopDraft.commit()) return true;
+    goTo("#tp-add-stop");
+    return false;
+  };
+
+  /** "Next": show what this step still lacks, or move on. */
+  const advance = (step: number) => () => {
+    if (step === 1 && !commitTyped()) return;
+    const fields = STEP_FIELDS[step - 1];
+    const first = check().problems.find((p) => fields.includes(p.field));
+    if (first) {
+      setTouched((prev) => new Set([...prev, ...fields]));
+      goTo(`#${FIELD_IDS[first.field]}`);
+    } else if (step < STEP_FIELDS.length) {
+      goToStep(step + 1);
+    } else {
+      goToReview();
+    }
+  };
+
+  // In a long form, Enter must not send a half-reviewed enquiry. Only the last
+  // field (email) and the Send button do that.
+  const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
+    const el = e.target;
+    if (e.key !== "Enter" || e.defaultPrevented || e.nativeEvent.isComposing) return;
+    if (!(el instanceof HTMLInputElement) || el.id === "tp-email") return;
+    e.preventDefault();
+    if (ENTER_NEXT[el.id]) goTo(ENTER_NEXT[el.id]);
+  };
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -232,17 +327,8 @@ export function TripPlanner() {
     if (result.status === "sent" && !stale) return;
 
     // A place typed but not yet added still counts.
-    if (stopDraft.text.trim() && !stopDraft.commit()) {
-      document.getElementById("tp-add-stop")?.focus();
-      return;
-    }
-    // Read the store: the commit above has not re-rendered yet.
-    const now = readPlanner();
-    const next = compose(now, new Date(), honeypot);
-    const problems = validateTripDraft(
-      toDraft(now, next, travellers),
-      localIsoDate(),
-    );
+    if (!commitTyped()) return;
+    const { next, problems } = check();
     if (problems.length) {
       setAttempted(true);
       reset();
@@ -264,14 +350,18 @@ export function TripPlanner() {
     );
   };
 
-  const onClear = () => {
-    clearTrip();
-    reset();
+  const onClear = (forgetContact: boolean) => {
+    clearTrip({ forgetContact });
+    forget();
     setAttempted(false);
     setTouched(new Set());
     setPeopleText(null);
     stopDraft.setText("");
-    stopDraft.announce("Trip cleared. Your contact details are kept.");
+    stopDraft.announce(
+      forgetContact
+        ? "Trip and contact details cleared."
+        : "Trip cleared. Your contact details are kept.",
+    );
   };
 
   return (
@@ -296,12 +386,25 @@ export function TripPlanner() {
           </p>
         </header>
 
-        <form className="tp-grid" onSubmit={onSubmit} noValidate>
+        <form
+          className="tp-grid"
+          onSubmit={onSubmit}
+          onKeyDown={onKeyDown}
+          noValidate
+        >
           <div className="tp-chapters">
+            <PlannerProgress
+              steps={["Route", "Dates", "People", "Contact"].map((label, i) => ({
+                n: i + 1,
+                label,
+                needs: has(...STEP_FIELDS[i]),
+              }))}
+            />
             <Chapter
               n={1}
               title="Your route"
               done={!has("pickup", "destination")}
+              next={{ label: "Next: dates", onClick: advance(1) }}
             >
               <div className="tp-field">
                 <label className="tp-label" htmlFor="tp-pickup">
@@ -312,7 +415,9 @@ export function TripPlanner() {
                   name="pickup"
                   className="tp-input"
                   type="text"
-                  autoComplete="street-address"
+                  // Its own autofill section, so filling in contact details
+                  // cannot quietly replace the pickup with a home address.
+                  autoComplete="section-pickup street-address"
                   enterKeyHint="next"
                   required
                   maxLength={120}
@@ -376,7 +481,12 @@ export function TripPlanner() {
               </div>
             </Chapter>
 
-            <Chapter n={2} title="Your dates" done={!has("startDate", "endDate")}>
+            <Chapter
+              n={2}
+              title="Your dates"
+              done={!has("startDate", "endDate")}
+              next={{ label: "Next: travellers", onClick: advance(2) }}
+            >
               <fieldset className="tp-field">
                 <legend className="sr-only">How fixed are your dates?</legend>
                 <div className="tp-seg">
@@ -517,6 +627,7 @@ export function TripPlanner() {
               n={3}
               title="Travellers and car"
               done={!has("travellers")}
+              next={{ label: "Next: your details", onClick: advance(3) }}
             >
               <div className="tp-field">
                 <label className="tp-label" htmlFor="tp-people">
@@ -566,7 +677,7 @@ export function TripPlanner() {
                     +
                   </button>
                   <span className="tp-help" role="status">
-                    {peopleLabel(state.people)}
+                    {peopleLabel(travellers >= 1 ? travellers : state.people)}
                   </span>
                 </div>
                 <FieldError
@@ -626,6 +737,7 @@ export function TripPlanner() {
               title="Your details"
               hint="So we can call you back about the quote."
               done={!has("name", "phone", "email")}
+              next={{ label: "Review your journey", onClick: advance(4) }}
             >
               <div className="tp-field">
                 <label className="tp-label" htmlFor="tp-name">
@@ -664,8 +776,11 @@ export function TripPlanner() {
                     placeholder="10-digit number"
                     value={state.phone}
                     onChange={(e) => setField("phone", e.target.value)}
-                    {...fieldProps("phone")}
+                    {...fieldProps("phone", "tp-read-phone")}
                   />
+                  <p className="tp-help tp-read" id="tp-read-phone">
+                    {callback && `Callback number: ${callback}`}
+                  </p>
                   <FieldError id="tp-err-phone" message={errorFor("phone")} />
                 </div>
                 <div className="tp-field">
@@ -694,7 +809,7 @@ export function TripPlanner() {
             </Chapter>
           </div>
 
-          <div className="tp-aside">
+          <div className="tp-aside" id="tp-review">
             <JourneyLedger
               ready={hydrated}
               stops={stops}

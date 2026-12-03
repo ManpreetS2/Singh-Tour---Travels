@@ -2,6 +2,8 @@
 
 Branch `v4-claude-planner`, from `v4-premium` (`0ff655d`). Measured 2 December 2026.
 
+Later changes to the journey, enquiry handling and shared interfaces are in [JOURNEY-RECORD.md](JOURNEY-RECORD.md), which supersedes this file where they differ.
+
 ## What changed
 
 The sentence-style planner became a journey configurator: four steps (route, dates, travellers and car, your details), each marked with a small highway milestone from the brand mark, beside a dark "Your journey" summary that draws the route as a road. On desktop the summary stays in view; on phones it follows the form and ends in Send, SMS and Call.
