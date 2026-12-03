@@ -79,6 +79,7 @@
 
   --header-h: 64px;
   --bar-h: 64px;
+  --trip-bar-h: 68px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -125,11 +126,17 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 16px);
   scroll-padding-bottom: env(safe-area-inset-bottom, 0px);
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (orientation: portrait) {
-  html.sticky-bar-ready {
+  html.sticky-bar-ready:not(.trip-bar-on) {
     scroll-padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+  }
+  html.trip-bar-on {
+    scroll-padding-bottom: calc(
+      var(--trip-bar-h) + env(safe-area-inset-bottom, 0px)
+    );
   }
 }
 
@@ -176,8 +183,44 @@ body {
 }
 
 @media (orientation: portrait) {
-  html.sticky-bar-ready body {
+  html.sticky-bar-ready:not(.trip-bar-on) body {
     padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+  }
+  html.trip-bar-on body {
+    padding-bottom: calc(
+      var(--trip-bar-h) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+}
+
+/* Mobile-native control baseline (Emil): press feedback, no sticky hover flash */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+.atlas-item,
+.c3-pick,
+.c2-arrow {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Non-planner text fields: prevent iOS focus-zoom (Claude owns #plan internals) */
+@media (pointer: coarse) {
+  .custom4 input,
+  #destinations input[type="text"],
+  #destinations input:not([type]),
+  #services input[type="text"],
+  #contact input[type="text"],
+  #contact input[type="tel"],
+  #contact input[type="email"],
+  #contact textarea,
+  #contact select {
+    font-size: 16px;
   }
 }
 
@@ -623,6 +666,11 @@ section[id] {
 
 .window-opens {
   overflow-anchor: none;
+  background: var(--forest-deep);
+}
+
+.window-opens-frame {
+  isolation: isolate;
 }
 
 /* Gold on dark: only gold-light for small text (AA). Decorative gold stays on rules. */

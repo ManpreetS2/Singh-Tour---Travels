@@ -1,0 +1,78 @@
+{
+  "checks": {
+    "dualBar": {
+      "html": "h-full antialiased sticky-bar-ready trip-bar-on",
+      "tripHidden": false,
+      "trip": {
+        "top": 776,
+        "bottom": 844,
+        "h": 68,
+        "z": "55"
+      },
+      "call": {
+        "exists": true,
+        "display": "none",
+        "h": 0,
+        "top": 0
+      },
+      "hit": {
+        "cls": "c2-bar-call",
+        "text": "Call"
+      },
+      "bodyPb": "68px"
+    },
+    "scrollMobile": {
+      "neg": 0,
+      "upJump": 0
+    },
+    "chipTA": "pan-x pan-y",
+    "keyboard": {
+      "kb1": {
+        "activeId": "_r_0_-amritsar",
+        "activeText": "02PunjabDelhi · Amritsar",
+        "selected": [
+          "false",
+          "true",
+          "false",
+          "false",
+          "false"
+        ],
+        "tabs": [
+          -1,
+          0,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      "kb2": {
+        "activeText": "03Himachal & LadakhDelhi · Shimla · Manali · Leh",
+        "selected": [
+          "false",
+          "false",
+          "true",
+          "false",
+          "false"
+        ]
+      }
+    },
+    "scrollDesktop": {
+      "neg": 0,
+      "upJump": 0
+    },
+    "overflow320": {
+      "sw": 320,
+      "cw": 320
+    },
+    "overflow768": {
+      "sw": 768,
+      "cw": 768
+    },
+    "overflow1024": {
+      "sw": 1024,
+      "cw": 1024
+    },
+    "reducedDetailAnim": "none"
+  },
+  "at": "2026-12-03T17:16:53.475Z"
+}

@@ -38,6 +38,7 @@ export function RoutesMap() {
   const [active, setActive] = useState<RoutePathId>("triangle");
   const [status, setStatus] = useState("");
   const statusTimer = useRef(0);
+  const pendingFocus = useRef(false);
 
   const activeRoute = routes.find((r) => r.id === active) ?? routes[0];
   const placeIds = ROUTE_PLACE_IDS[activeRoute.id];
@@ -85,27 +86,35 @@ export function RoutesMap() {
     });
   }, [active, reduced]);
 
-  const selectRoute = (id: RoutePathId) => {
+  const selectRoute = (id: RoutePathId, moveFocus = false) => {
+    if (moveFocus) pendingFocus.current = true;
     setActive(id);
     const route = routes.find((r) => r.id === id);
     if (route) announce(`Showing ${route.name}. Illustrative corridor only.`);
   };
+
+  useEffect(() => {
+    if (!pendingFocus.current) return;
+    pendingFocus.current = false;
+    const el = document.getElementById(`${baseId}-${active}`);
+    if (el instanceof HTMLElement) el.focus({ preventScroll: true });
+  }, [active, baseId]);
 
   const onListKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = ROUTE_IDS.indexOf(active);
     if (i < 0) return;
     if (e.key === "ArrowDown" || e.key === "ArrowRight") {
       e.preventDefault();
-      selectRoute(ROUTE_IDS[(i + 1) % ROUTE_IDS.length]);
+      selectRoute(ROUTE_IDS[(i + 1) % ROUTE_IDS.length], true);
     } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
       e.preventDefault();
-      selectRoute(ROUTE_IDS[(i - 1 + ROUTE_IDS.length) % ROUTE_IDS.length]);
+      selectRoute(ROUTE_IDS[(i - 1 + ROUTE_IDS.length) % ROUTE_IDS.length], true);
     } else if (e.key === "Home") {
       e.preventDefault();
-      selectRoute(ROUTE_IDS[0]);
+      selectRoute(ROUTE_IDS[0], true);
     } else if (e.key === "End") {
       e.preventDefault();
-      selectRoute(ROUTE_IDS[ROUTE_IDS.length - 1]);
+      selectRoute(ROUTE_IDS[ROUTE_IDS.length - 1], true);
     }
   };
 
@@ -155,7 +164,7 @@ export function RoutesMap() {
               staticAll={reduced}
               highlightOnly={active}
               litPlaces={litPlaces}
-              labelMinPx={12}
+              labelMinPx={13}
               className="atlas-svg"
             />
           </div>
@@ -167,7 +176,6 @@ export function RoutesMap() {
             role="listbox"
             aria-label="Illustrative routes from Delhi"
             aria-activedescendant={`${baseId}-${active}`}
-            tabIndex={0}
             onKeyDown={onListKeyDown}
           >
             {routes.map((route, index) => {
@@ -179,6 +187,7 @@ export function RoutesMap() {
                   role="option"
                   id={`${baseId}-${route.id}`}
                   aria-selected={selected}
+                  tabIndex={selected ? 0 : -1}
                   className={cn("atlas-item", selected && "is-active")}
                   onClick={() => selectRoute(route.id)}
                 >
@@ -196,7 +205,11 @@ export function RoutesMap() {
             })}
           </div>
 
-          <div className="atlas-detail" aria-live="polite">
+          <div
+            key={active}
+            className="atlas-detail atlas-detail-enter"
+            aria-live="polite"
+          >
             <p className="atlas-detail-label">Selected corridor</p>
             <h3 className="atlas-detail-name">{activeRoute.name}</h3>
             <p className="atlas-detail-line">{activeRoute.line}</p>

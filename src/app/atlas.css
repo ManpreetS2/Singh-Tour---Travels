@@ -6,7 +6,8 @@
   --atlas-line: color-mix(in srgb, var(--garden) 50%, transparent);
   background: var(--forest-deep);
   color: var(--atlas-ink);
-  padding: 4.25rem 0 calc(4.5rem + var(--bar-h, 0px));
+  /* Slightly tighter top: WindowOpens already hands off in forest */
+  padding: 2.75rem 0 calc(4.5rem + var(--bar-h, 0px));
   overflow-anchor: none;
   scroll-margin-top: calc(var(--header-h) + 12px);
 }
@@ -96,10 +97,6 @@
   outline: none;
 }
 
-.atlas-list:focus-visible {
-  box-shadow: 0 0 0 2px var(--forest-deep), 0 0 0 4px var(--gold-light);
-}
-
 .atlas-item {
   display: grid;
   grid-template-columns: 2.1rem minmax(0, 1fr);
@@ -113,10 +110,22 @@
   background: transparent;
   color: var(--atlas-muted);
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.atlas-item:active {
+  transform: scale(0.985);
+}
+
+.atlas-item:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+  color: var(--ivory);
 }
 
 .atlas-item.is-active {
@@ -231,6 +240,21 @@
   margin-top: 1.2rem;
 }
 
+@keyframes atlas-detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.atlas-detail-enter {
+  animation: atlas-detail-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .atlas-btn {
   display: inline-flex;
   align-items: center;
@@ -294,6 +318,9 @@
     padding-bottom: 0.25rem;
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
+    /* Browser keeps vertical page scroll; chips own horizontal (Emil §9) */
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
   }
 
   .atlas-item {
@@ -379,8 +406,13 @@
     transition: none;
   }
 
-  .atlas-btn:active {
+  .atlas-btn:active,
+  .atlas-item:active {
     transform: none;
+  }
+
+  .atlas-detail-enter {
+    animation: none;
   }
 
   .atlas-list {

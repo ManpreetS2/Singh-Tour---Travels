@@ -32,6 +32,7 @@ import {
   togglePlace,
   usePlanner,
 } from "@/lib/planner-store";
+import { callUrl } from "@/lib/business";
 
 type LayoutSize = "l" | "m" | "o" | "w";
 
@@ -369,7 +370,8 @@ export function Destinations() {
 
   /* Mobile trip bar: show while index visible and tray not.
    * Padding for the bar is reserved in CSS so toggling visibility cannot
-   * change document height (avoids scroll anchoring jumps). */
+   * change document height (avoids scroll anchoring jumps).
+   * Coordinates with Call/SMS via html.trip-bar-on (one bottom chrome). */
   useEffect(() => {
     const idx = indexRef.current;
     const tray = trayRef.current;
@@ -406,12 +408,18 @@ export function Destinations() {
     const onResize = () => upd();
     window.addEventListener("resize", onResize);
     return () => {
+      document.documentElement.classList.remove("trip-bar-on");
       cancelAnimationFrame(raf);
       io.disconnect();
       io2.disconnect();
       window.removeEventListener("resize", onResize);
     };
   }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("trip-bar-on", barOn);
+    return () => document.documentElement.classList.remove("trip-bar-on");
+  }, [barOn]);
 
   const swapStage = useCallback(
     async (place: Place) => {
@@ -1140,15 +1148,20 @@ export function Destinations() {
         </div>
       </div>
 
-      <div className="c2-bar" hidden={!barOn}>
+      <div className="c2-bar" hidden={!barOn} role="region" aria-label="Trip actions">
         <div className="c2-bar-in">
           <p className="c2-bar-t">
             <span>Your trip</span>{" "}
             <span className="c2-bar-n">{plural(tripCount)}</span>
           </p>
-          <a className="c2-bar-b" href="#c2-tray" onClick={scrollToTray}>
-            Review trip
-          </a>
+          <div className="c2-bar-actions">
+            <a className="c2-bar-call" href={callUrl()}>
+              Call
+            </a>
+            <a className="c2-bar-b" href="#c2-tray" onClick={scrollToTray}>
+              Review trip
+            </a>
+          </div>
         </div>
       </div>
     </section>
