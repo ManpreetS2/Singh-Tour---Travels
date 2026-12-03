@@ -166,13 +166,14 @@ export function Footer() {
               <li>
                 The trip planner keeps your choices, and any name, phone number
                 or email you type into it, in your browser’s session storage.
-                That stays on your device and is cleared when you close the
-                tab.
+                You can remove those details with the planner’s Clear my details
+                too option.
               </li>
               <li>
-                Nothing is sent to the business until you press send. The
-                planner then tells you whether your enquiry went through, and
-                offers call and text if it did not.
+                The planner attempts online delivery only when you press Send.
+                It shows the outcome and offers Call or SMS when needed.
+                Choosing SMS opens your messaging app with a draft for you to
+                review and send.
               </li>
               <li>
                 Links to Google Maps and Google reviews open Google’s own
