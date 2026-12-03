@@ -13,6 +13,7 @@ import {
   COLLECTIONS,
   collectionCount,
   getPlace,
+  places,
   regions,
   SIZES_INDEX,
   SIZES_STAGE_DESK,
@@ -512,8 +513,8 @@ export function Destinations() {
       if (!same) {
         void swapStage(place);
         if (opts?.animateText !== false && !prefersReducedMotion()) {
-          const nameEl = detailRef.current?.querySelector(".c2-name-in");
-          const descEl = detailRef.current?.querySelector(".c2-d");
+          const nameEl = detailRef.current?.querySelector(`.c2-detail-copy [data-place="${id}"] .c2-name-in`);
+          const descEl = detailRef.current?.querySelector(`.c2-detail-copy [data-place="${id}"] .c2-d`);
           const ease = "cubic-bezier(.22,1,.36,1)";
           nameEl?.animate?.(
             [
@@ -537,33 +538,25 @@ export function Destinations() {
   );
 
   const applyPref = (next: Pref | "all") => {
-    const run = () => {
-      setPref(next);
-      const label =
-        COLLECTIONS.find((c) => c.id === next)?.label ?? "All places";
-      const nextVisible =
-        next === "all"
-          ? regions.flatMap((r) =>
-              r.placeIds.map((id) => getPlace(id)!).filter(Boolean),
-            )
-          : regions.flatMap((r) =>
-              r.placeIds
-                .map((id) => getPlace(id)!)
-                .filter((p) => p && p.prefs.includes(next as Pref)),
-            );
-      const ids = nextVisible.map((p) => p.id);
-      const n = ids.length;
-      setFilterStatus(`Showing ${n} places: ${label}.`);
-      if (ids.length && !ids.includes(pinnedId)) {
-        pin(ids[0], { animateText: true });
-      }
-    };
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => void;
-    };
-    if (doc.startViewTransition && !prefersReducedMotion()) {
-      doc.startViewTransition(run);
-    } else run();
+    setPref(next);
+    const label =
+      COLLECTIONS.find((c) => c.id === next)?.label ?? "All places";
+    const nextVisible =
+      next === "all"
+        ? regions.flatMap((r) =>
+            r.placeIds.map((id) => getPlace(id)!).filter(Boolean),
+          )
+        : regions.flatMap((r) =>
+            r.placeIds
+              .map((id) => getPlace(id)!)
+              .filter((p) => p && p.prefs.includes(next as Pref)),
+          );
+    const ids = nextVisible.map((p) => p.id);
+    const n = ids.length;
+    setFilterStatus(`Showing ${n} places: ${label}.`);
+    if (ids.length && !ids.includes(pinnedId)) {
+      pin(ids[0], { animateText: true });
+    }
   };
 
   const onTogglePlace = (id: string) => {
@@ -686,8 +679,7 @@ export function Destinations() {
         ? Array.from(list.querySelectorAll("button"))
         : [];
       const t = left[Math.min(i, left.length - 1)] as HTMLButtonElement | undefined;
-      if (t) t.focus();
-      else customInputRef.current?.focus();
+      (t ?? customInputRef.current)?.focus({ preventScroll: true });
     });
   };
 
@@ -720,7 +712,7 @@ export function Destinations() {
     <section
       ref={sectionRef}
       id="destinations"
-      className={`s4 s4c2 s4c3${barOn ? " bar-on" : ""}`}
+      className="s4 s4c2 s4c3"
       aria-labelledby="dest-h"
     >
       <div className="c2-top">
@@ -822,11 +814,17 @@ export function Destinations() {
             tabIndex={-1}
             ref={detailRef}
           >
-            <p className="c2-r">{pinned.region}</p>
-            <h3 className="c2-name">
-              <span className="c2-name-in">{pinned.name}</span>
-            </h3>
-            <p className="c2-d">{pinned.sentence}</p>
+            <div className="c2-detail-copy">
+              {places.map((place) => (
+                <div key={place.id} data-place={place.id} inert={place.id !== pinned.id}>
+                  <p className="c2-r">{place.region}</p>
+                  <h3 className="c2-name">
+                    <span className="c2-name-in">{place.name}</span>
+                  </h3>
+                  <p className="c2-d">{place.sentence}</p>
+                </div>
+              ))}
+            </div>
             <div className="c2-add">
               <StageAdd
                 place={pinned}

@@ -40,6 +40,20 @@ async function post(body) {
 }
 
 async function run() {
+  for (const [headers, status] of [
+    [{ "Content-Type": "text/plain" }, 415],
+    [{ "Content-Type": "application/json", "Sec-Fetch-Site": "cross-site" }, 403],
+  ]) {
+    const res = await fetch(`${BASE}/api/inquiry`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(sample),
+    });
+    assert(res.status === status, `expected rejection ${status}, got ${res.status}`);
+    assert(res.headers.get("cache-control") === "no-store", "rejection must not be cached");
+  }
+  console.log("PASS inquiry rejects non-JSON and cross-site browser posts");
+
   // (1) not_configured — no Telegram env
   {
     const { res, json } = await post(sample);

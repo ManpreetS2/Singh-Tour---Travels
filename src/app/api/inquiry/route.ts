@@ -93,6 +93,20 @@ async function readInquiryBody(req: NextRequest): Promise<unknown> {
 }
 
 export async function POST(req: NextRequest) {
+  if (req.headers.get("sec-fetch-site") === "cross-site") {
+    return NextResponse.json(
+      { ok: false, error: "Cross-site enquiries are not allowed.", fallback: true },
+      { status: 403 },
+    );
+  }
+  const mediaType = req.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+  if (mediaType !== "application/json") {
+    return NextResponse.json(
+      { ok: false, error: "Expected an application/json body.", fallback: true },
+      { status: 415 },
+    );
+  }
+
   const limited = rateLimit(clientKey(req));
   if (!limited.ok) {
     return NextResponse.json(

@@ -11,6 +11,7 @@ process.env.TELEGRAM_CHAT_ID = "test-chat";
 async function submit(body = sample) {
   const response = await POST(new NextRequest("http://localhost/api/inquiry", {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   }));
   return { status: response.status, json: await response.json() };

@@ -22,15 +22,15 @@ npm run screenshots  # writes PNGs under /opt/cursor/artifacts
 
 Destination photo derivatives: `node scripts/gen-s4-photos.mjs` (requires originals in `/tmp/s4-orig`).
 
-Use Node 22.13+ (22.x) or Node 24.x. The Verify workflow installs locked dependencies and runs the checks against a local production build with Telegram off. Set `TEST_BASE_URL` to change the test and Lighthouse target. Lighthouse writes mobile and desktop simulated results plus a mobile measurement with throttling applied during navigation to `.next/lighthouse`.
+Use Node 22.13+ (22.x) or Node 24.x. The Verify workflow installs locked dependencies and runs the checks against a local production build with Telegram off. Set `TEST_BASE_URL` to change the test and Lighthouse target. Lighthouse writes mobile and desktop simulated results plus a mobile measurement with throttling applied during navigation to `.next/lighthouse`. Set `LIGHTHOUSE_MOBILE_RUNS=3` for alternating mobile pairs on the same build. Report the median for each method separately.
 
 ## Indexing and share cards
 
-Demo builds default to `noindex, nofollow`. Set `SITE_URL` to the deployment's HTTPS origin at build time for image share cards. For the approved public deployment, also set `SITE_INDEXABLE=true` to emit its canonical URL and allow indexing. Vercel preview builds retain `noindex` even if that flag is inherited. Keep a host-level noindex override disabled on the approved public deployment when indexing is intended.
+Demo builds default to `noindex, nofollow`. Set `SITE_URL` to the deployment's HTTPS origin at build time for image share cards. For the approved public deployment, also set `SITE_INDEXABLE=true` to emit its canonical URL, publish the page in the sitemap, and allow indexing. Vercel preview builds retain `noindex` even if that flag is inherited. Keep a host-level noindex override disabled on the approved public deployment when indexing is intended. Run `TEST_INDEXABLE_ORIGIN=https://example.com npm run test:production-config` against the indexable build to check the generated canonical and sitemap.
 
 ## Enquiry API — demo vs live
 
-`POST /api/inquiry` — validation, India phone, honeypot, rate limit.
+`POST /api/inquiry` accepts JSON form submissions, rejects cross-site browser requests, and validates the India phone number, honeypot, and rate limit.
 
 | Mode | When | Response | UI |
 |---|---|---|---|
@@ -50,4 +50,5 @@ Keep Telegram disabled on previews. Live enquiries send name, phone, optional em
 
 - Production CSS must use **webpack** (`next build --webpack`).
 - S4 images defer until after `window.load` and within 200px of the viewport (no S4 bytes before hero).
+- Public photos cache for one hour in the browser and one day in shared caches. Use a new URL for replacements that need to take effect immediately.
 - Fonts: Anybody (display) + Bricolage Text (text) + Yatra One (Hindi).
