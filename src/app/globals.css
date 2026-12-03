@@ -309,11 +309,7 @@ section[id] {
   }
 }
 
-.hero-pic {
-  animation: d1-settle 1800ms var(--ease-out) both;
-}
-
-/* Below lg: opacity-only fade after paint — h1 must be LCP-visible (no translate clip). */
+/* Below lg, keep the full-bleed photo and heading stable during first paint. */
 @media (max-width: 1023px) {
   .hero-line-inner {
     animation: none;
@@ -331,8 +327,11 @@ section[id] {
   }
 }
 
-/* Desktop: word-rise entrance through overflow clip */
+/* Desktop: photo settle and word-rise entrance through overflow clip */
 @media (min-width: 1024px) {
+  .hero-pic {
+    animation: d1-settle 1800ms var(--ease-out) both;
+  }
   .hero-line-inner {
     animation: d1-rise 900ms var(--ease-out) both;
     animation-delay: 160ms;

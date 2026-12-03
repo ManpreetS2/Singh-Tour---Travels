@@ -3,10 +3,26 @@ import { preload } from "react-dom";
 import "./globals.css";
 import { business } from "@/lib/business";
 import { HindiNameSprite } from "@/components/icons/HindiNameSprite";
+import { indexable, siteOrigin } from "@/lib/site";
+
+const shareDescription = "Private car with a driver for trips from Delhi.";
+const shareImages = siteOrigin
+  ? [
+      {
+        url: "/images/hero-himalaya.jpg",
+        width: 2400,
+        height: 1600,
+        alt: "Himalayan peaks above a sea of clouds",
+      },
+    ]
+  : [];
 
 export const metadata: Metadata = {
   title: `${business.name} | Private car with driver from Delhi`,
   description: `${business.name} — private car with a driver for trips from Tilak Nagar, Delhi. ${business.hours}. Rated ${business.rating} on Google from ${business.reviewCount} reviews. Call ${business.phoneDisplay}.`,
+  metadataBase: siteOrigin,
+  alternates: indexable ? { canonical: "/" } : undefined,
+  robots: { index: indexable, follow: indexable },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -19,9 +35,18 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: business.name,
-    description: `Private car with a driver from Delhi · ${business.hours} · ${business.rating} on Google`,
+    description: shareDescription,
+    siteName: business.name,
+    url: indexable ? "/" : undefined,
+    images: shareImages,
     locale: "en_IN",
     type: "website",
+  },
+  twitter: {
+    card: shareImages.length ? "summary_large_image" : "summary",
+    title: business.name,
+    description: shareDescription,
+    images: shareImages,
   },
 };
 

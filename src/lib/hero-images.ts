@@ -1,7 +1,6 @@
 /**
  * D1 Rohtang sunburst — static pre-encoded AVIF/WebP.
- * Preload imagesrcset/imagesizes MUST match the matching <source> byte-for-byte.
- * Media ranges do not overlap so each viewport downloads exactly once.
+ * Keep each responsive preload matched to its AVIF picture source.
  */
 
 export const HERO_ALT =
@@ -21,7 +20,7 @@ export const MOBILE_AVIF_SRCSET =
 export const MOBILE_WEBP_SRCSET =
   "/hero/rohtang-sunburst-mob-480.webp 480w, /hero/rohtang-sunburst-mob-828.webp 828w";
 export const MOBILE_SIZES = "100vw";
-export const MOBILE_MEDIA = "(max-width: 767px)";
+export const MOBILE_MEDIA = "(width < 768px)";
 
 /** Tablet portrait 768–1023 — intentional 3:4 crop */
 export const TABLET_AVIF_SRCSET =
@@ -29,7 +28,7 @@ export const TABLET_AVIF_SRCSET =
 export const TABLET_WEBP_SRCSET =
   "/hero/rohtang-sunburst-tab-820.webp 820w, /hero/rohtang-sunburst-tab-1024.webp 1024w";
 export const TABLET_SIZES = "100vw";
-export const TABLET_MEDIA = "(min-width: 768px) and (max-width: 1023px)";
+export const TABLET_MEDIA = "(768px <= width < 1024px)";
 
 /** Desktop ≥1024 */
 export const DESKTOP_AVIF_SRCSET =

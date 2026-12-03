@@ -30,6 +30,8 @@ async function sendTelegram(data: InquiryPayload): Promise<TelegramResult> {
   try {
     const res = await fetch(url, {
       method: "POST",
+      signal: AbortSignal.timeout(8_000),
+      redirect: "error",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: chatId,
@@ -44,9 +46,15 @@ async function sendTelegram(data: InquiryPayload): Promise<TelegramResult> {
       return { sent: false, reason: "telegram_error" };
     }
 
+    const result = await res.json();
+    if (result?.ok !== true) {
+      console.error("Telegram did not confirm sendMessage");
+      return { sent: false, reason: "telegram_error" };
+    }
+
     return { sent: true };
-  } catch (err) {
-    console.error("Telegram network error", err);
+  } catch {
+    console.error("Telegram request failed");
     return { sent: false, reason: "network" };
   }
 }
@@ -57,20 +65,31 @@ function clientKey(req: NextRequest): string {
   return `inquiry:${ip}`;
 }
 
-function echoInquiry(data: InquiryPayload) {
-  return {
-    name: data.name,
-    phone: data.phone,
-    email: data.email,
-    pickup: data.pickup,
-    destination: data.destination,
-    startDate: data.startDate,
-    endDate: data.endDate,
-    travellers: data.travellers,
-    tripType: data.tripType,
-    vehiclePreference: data.vehiclePreference,
-    message: data.message,
-  };
+const MAX_BODY_BYTES = 16 * 1024;
+
+async function readInquiryBody(req: NextRequest): Promise<unknown> {
+  const reader = req.body?.getReader();
+  if (!reader) throw new SyntaxError("Missing request body");
+
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let body = "";
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > MAX_BODY_BYTES) {
+        await reader.cancel();
+        throw new RangeError("Inquiry body exceeds limit");
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+    return JSON.parse(body + decoder.decode());
+  } finally {
+    reader.releaseLock();
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -92,11 +111,17 @@ export async function POST(req: NextRequest) {
 
   let raw: unknown;
   try {
-    raw = await req.json();
-  } catch {
+    raw = await readInquiryBody(req);
+  } catch (error) {
+    const oversized = error instanceof RangeError;
     return NextResponse.json(
-      { ok: false, error: "Invalid request body.", fallback: true, mode: "demo" },
-      { status: 400 },
+      {
+        ok: false,
+        error: oversized ? "Enquiry is too large." : "Invalid request body.",
+        fallback: true,
+        mode: "demo",
+      },
+      { status: oversized ? 413 : 400 },
     );
   }
 
@@ -123,7 +148,7 @@ export async function POST(req: NextRequest) {
   const telegram = await sendTelegram(data);
 
   if (telegram.sent) {
-    // Confirmed 2xx from a configured, gated channel only
+    // Telegram confirmed delivery
     return NextResponse.json({ ok: true, delivered: "sent", mode: "live" });
   }
 
@@ -133,6 +158,5 @@ export async function POST(req: NextRequest) {
     delivered: "fallback",
     reason: telegram.reason,
     mode: "demo",
-    inquiry: echoInquiry(data),
   });
 }

@@ -67,6 +67,15 @@ async function run() {
   const chips = page.locator("#plan button[aria-label^='Remove']");
   assert((await chips.count()) >= 1, "expected at least one destination chip");
 
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(
+    ({ name, phone }) =>
+      document.querySelector('#plan input[name="name"]')?.value === name &&
+      document.querySelector('#plan input[name="phone"]')?.value === phone,
+    { name, phone },
+  );
+  assert((await chips.count()) >= 1, "destination chip must survive reload");
+
   await browser.close();
   console.log("PASS planner-persist: destinations add + reload keep fields");
 }

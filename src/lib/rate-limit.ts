@@ -4,6 +4,7 @@ const buckets = new Map<string, Bucket>();
 
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 5;
+let nextCleanupAt = 0;
 
 /** Simple in-memory rate limit (resets on cold start — fine for free-tier demo). */
 export function rateLimit(
@@ -12,6 +13,12 @@ export function rateLimit(
   windowMs = WINDOW_MS,
 ): { ok: true } | { ok: false; retryAfterSec: number } {
   const now = Date.now();
+  if (now >= nextCleanupAt) {
+    for (const [bucketKey, bucket] of buckets) {
+      if (bucket.resetAt <= now) buckets.delete(bucketKey);
+    }
+    nextCleanupAt = now + WINDOW_MS;
+  }
   const existing = buckets.get(key);
 
   if (!existing || now >= existing.resetAt) {
@@ -33,4 +40,5 @@ export function rateLimit(
 /** Test helper — clears buckets between mocked tests. */
 export function __resetRateLimitForTests() {
   buckets.clear();
+  nextCleanupAt = 0;
 }

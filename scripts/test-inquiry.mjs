@@ -54,7 +54,8 @@ async function run() {
       `expected reason=not_configured, got ${json.reason}`,
     );
     assert(json.mode === "demo", `expected mode=demo, got ${json.mode}`);
-    assert(json.inquiry?.destination === "Amritsar", "inquiry echoed");
+    assert(!("inquiry" in json), "response must not echo enquiry details");
+    assert(res.headers.get("cache-control") === "no-store", "response must not be cached");
     assert(json.delivered !== "sent", "must not claim sent without channel");
     console.log("PASS not_configured demo mode (no Telegram env)");
   }
@@ -103,23 +104,6 @@ async function run() {
     const { res, json } = await post({ ...sample, company: "spam-bot" });
     assert(res.ok && json.delivered === "honeypot", "honeypot swallowed");
     console.log("PASS honeypot");
-  }
-
-  // (6) Documented shapes for sent / failure (unit-covered in test-inquiry-unit)
-  {
-    assert(
-      JSON.stringify({ ok: true, delivered: "sent" }).includes("sent"),
-      "sent shape",
-    );
-    assert(
-      JSON.stringify({
-        ok: true,
-        delivered: "fallback",
-        reason: "telegram_error",
-      }).includes("telegram_error"),
-      "failure shape",
-    );
-    console.log("PASS response shapes (sent / telegram_error documented)");
   }
 
   console.log("inquiry: all checks passed");
