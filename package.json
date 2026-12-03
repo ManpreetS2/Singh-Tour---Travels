@@ -14,14 +14,17 @@
     "test:planner": "node scripts/test-planner-persist.mjs",
     "test:planner-store": "tsx scripts/test-planner-store.mjs",
     "test:planner-destinations": "tsx scripts/test-planner-destinations.mjs",
-    "test": "npm run test:inquiry-unit && npm run test:inquiry-delivery && npm run test:inquiry && npm run test:map && npm run test:planner && npm run test:planner-store && npm run test:planner-destinations && npm run test:production-page && npm run test:destination-scroll && npm run test:production-config",
+    "test": "npm run test:inquiry-unit && npm run test:inquiry-delivery && npm run test:inquiry && npm run test:map && npm run test:planner && npm run test:planner-store && npm run test:planner-destinations && npm run test:production-page && npm run test:destination-scroll && npm run test:production-config && npm run test:planner-logic && npm run test:planner-ui && npm run test:credits",
     "screenshots": "node scripts/screenshots.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test:production-page": "node scripts/test-production-page.mjs",
     "lighthouse": "bash scripts/lighthouse.sh",
     "test:inquiry-delivery": "tsx scripts/test-inquiry-delivery.mjs",
     "test:destination-scroll": "node scripts/test-destination-scroll.mjs",
-    "test:production-config": "node scripts/test-production-config.mjs"
+    "test:production-config": "node scripts/test-production-config.mjs",
+    "test:planner-ui": "node scripts/test-planner-ui.mjs",
+    "test:planner-logic": "tsx scripts/test-planner-logic.mjs",
+    "test:credits": "node scripts/test-credits.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
