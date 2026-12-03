@@ -6,10 +6,10 @@ import { photoCredits } from "@/lib/credits";
 
 const NAV = [
   { href: "#about", label: "About" },
-  { href: "#destinations", label: "Destinations" },
   { href: "#services", label: "Services" },
-  { href: "#routes", label: "Routes" },
+  { href: "#destinations", label: "Destinations" },
   { href: "#plan", label: "Plan your journey" },
+  { href: "#routes", label: "Routes" },
   { href: "#reviews", label: "Reviews" },
   { href: "#contact", label: "Contact" },
 ] as const;
@@ -47,8 +47,7 @@ export function Footer() {
               </span>
             </a>
             <p className="ft-blurb">
-              A travel agency in Delhi. We arrange a private car with a driver
-              for your trip from Tilak&nbsp;Nagar, any hour of the day.
+              A private car with a driver, for trips from Tilak&nbsp;Nagar, Delhi.
             </p>
             <a href={callUrl()} className="ft-tel">
               <span className="sr-only">Call </span>
@@ -75,7 +74,7 @@ export function Footer() {
             <h2 className="ft-h">Find us</h2>
             <address className="ft-addr">{business.address}</address>
             <p className="ft-meta">
-              {business.hours} · Plus Code {business.plusCode}
+              {business.hours}
             </p>
             <ul className="ft-find-links">
               <li>
@@ -165,13 +164,15 @@ export function Footer() {
                 trackers.
               </li>
               <li>
-                Choices you make in the trip planner stay in your browser’s
-                session storage and are cleared when you close the tab.
+                The trip planner keeps your choices, and any name, phone number
+                or email you type into it, in your browser’s session storage.
+                That stays on your device and is cleared when you close the
+                tab.
               </li>
               <li>
-                What you type into the enquiry form (name, phone, trip
-                details) is sent only when you press send, and the form tells
-                you whether it was delivered or only prepared.
+                Nothing is sent to the business until you press send. The
+                planner then tells you whether your enquiry went through, and
+                offers call and text if it did not.
               </li>
               <li>
                 Links to Google Maps and Google reviews open Google’s own

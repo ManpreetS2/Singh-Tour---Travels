@@ -24,7 +24,7 @@
     "test:production-config": "node scripts/test-production-config.mjs",
     "test:planner-ui": "node scripts/test-planner-ui.mjs",
     "test:planner-logic": "tsx scripts/test-planner-logic.mjs",
-    "test:credits": "node scripts/test-credits.mjs"
+    "test:credits": "tsx scripts/test-credits.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

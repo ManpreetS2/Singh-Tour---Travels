@@ -17,34 +17,32 @@ const THEME_LABELS: Record<(typeof business.reviewThemes)[number], string> = {
 export function Reviews() {
   return (
     <section id="reviews" className="rv" aria-labelledby="reviews-heading">
-      <div className="cl-wrap">
+      <div className="cl-wrap rv-grid">
         <div className="rv-head">
           <p className="rv-eyebrow cl-rv">Google reviews</p>
           <h2 id="reviews-heading" className="rv-h2 cl-rv">
             Read what guests wrote.
           </h2>
           <p className="rv-lede cl-rv">
-            A few of their words appear earlier on this page. The full set
-            lives on our Google listing, exactly as each guest wrote it.
+            A few of their words appear earlier on this page. Every review, in
+            full and as written, is on our Google listing.
           </p>
         </div>
 
-        <div className="rv-body">
-          <div className="rv-themes-wrap">
-            <p className="rv-themes-label cl-rv" id="rv-themes-label">
-              Themes in the reviews
-            </p>
-            <ol className="rv-themes" aria-labelledby="rv-themes-label">
-              {business.reviewThemes.map((t, i) => (
-                <li key={t} className="rv-theme">
-                  <span className="rv-theme-n" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="rv-theme-t">{THEME_LABELS[t]}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <div className="rv-themes-wrap">
+          <p className="rv-themes-label cl-rv" id="rv-themes-label">
+            Themes listed on Google
+          </p>
+          <ol className="rv-themes" aria-labelledby="rv-themes-label">
+            {business.reviewThemes.map((t, i) => (
+              <li key={t} className="rv-theme">
+                <span className="rv-theme-n" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="rv-theme-t">{THEME_LABELS[t]}</span>
+              </li>
+            ))}
+          </ol>
         </div>
 
         <div className="rv-foot cl-rv">

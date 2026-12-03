@@ -14,6 +14,12 @@ All photographs are free-license stand-ins used for this demo. They are **not** 
 |------|---------|--------|---------|--------|
 | `public/images/services/harsil-road-*` | Winter road through Harsil, Uttarakhand | [Pexels](https://www.pexels.com/photo/scenic-winter-road-through-harsil-uttarakhand-29855009/) | Pexels License | Hrishav Jha |
 
+## Amber Fort interlude (`WindowOpens`)
+
+| File | Subject | Source | License | Author |
+|------|---------|--------|---------|--------|
+| `public/images/v2/jaipur-amber-opt.jpg` | Amber Fort, Jaipur | [Commons](https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_02_Amber_Fort.jpg) | [Free Art License](https://artlibre.org/licence/lal/en/) | A.Savin |
+
 ## Destinations (S4 / C3) — `public/images/destinations/`
 
 Derivatives: `4x5` at 400 / 480 / 640 / 828 / 1200 and `st` (8:7) at 900 / 1300 / 1700, AVIF q50 + WebP q72. Crops and resizes of the Commons originals below.
@@ -33,7 +39,7 @@ Derivatives: `4x5` at 400 / 480 / 640 / 828 / 1200 and `st` (8:7) at 900 / 1300 
 | Vaishno Devi | Vaishno Devi temple complex at night (v2 encode) | Baap8969 | CC0 | https://commons.wikimedia.org/wiki/File:Vaishno_Devi_temple_complex_at_night.jpg |
 | Srinagar | Boats on Dal Lake, Srinagar during Sunset.jpg | Slyronit | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Boats_on_Dal_Lake,_Srinagar_during_Sunset.jpg |
 
-Attribution on the site: per-photo credit beside the stage, plus a footer line listing all twelve.
+Attribution on the site: per-photo credit beside the stage, plus the footer "Photo credits & licences" list, which is generated from `src/lib/credits.ts` (hero + every place + the hand-kept `FILE_CREDITS`) and checked by `npm run test:credits`.
 
 ## Fonts
 
