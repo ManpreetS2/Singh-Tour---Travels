@@ -61,6 +61,11 @@ export const VEHICLE_LABELS: Record<string, string> = {
 };
 
 export const MAX_TRAVELLERS = 40;
+/**
+ * Characters for the joined destination list. All listed places plus three
+ * typed 40-character ones come to about 235; keep headroom above that.
+ */
+export const MAX_DESTINATION = 300;
 export const MAX_NOTE = 500;
 /** Sent as startDate when the customer has not picked a month. */
 export const OPEN_DATES_LABEL = "Flexible (month not decided)";
@@ -77,7 +82,7 @@ const MAX = {
   phone: 24,
   email: 120,
   pickup: 120,
-  destination: 200,
+  destination: MAX_DESTINATION,
   // Flexible labels e.g. "September 2027 (flexible dates)" (~33); headroom for copy tweaks
   startDate: 64,
   endDate: 64,
@@ -87,13 +92,29 @@ const MAX = {
   message: 1000,
 } as const;
 
+/** Separators people type, plus invisible marks that come with pasted contacts. */
+const PHONE_NOISE = /[\s\-().\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g;
+
 /** India mobile: optional +91 / 91 / 0, then 10 digits starting 6–9. */
 export function isValidIndiaPhone(raw: string): boolean {
-  const digits = raw.replace(/[\s\-()]/g, "");
+  const digits = raw.replace(PHONE_NOISE, "");
   if (/^\+91[6-9]\d{9}$/.test(digits)) return true;
   if (/^91[6-9]\d{9}$/.test(digits)) return true;
   if (/^0?[6-9]\d{9}$/.test(digits)) return true;
   return false;
+}
+
+/** "+91 98765 43210" for a valid number, otherwise "". */
+export function formatIndiaPhone(raw: string): string {
+  if (!isValidIndiaPhone(raw)) return "";
+  const ten = raw.replace(PHONE_NOISE, "").slice(-10);
+  return `+91 ${ten.slice(0, 5)} ${ten.slice(5)}`;
+}
+
+/** True when the number is clearly written with another country's code. */
+function isForeignNumber(raw: string): boolean {
+  const digits = raw.replace(PHONE_NOISE, "");
+  return /^(\+|00)(?!91)\d/.test(digits);
 }
 
 export function sanitizeText(value: unknown, max: number): string {
@@ -268,12 +289,13 @@ export function validateTripDraft(draft: TripDraft, today: string): DraftError[]
       }
     }
   }
-  if (
-    !Number.isInteger(draft.travellers) ||
-    draft.travellers < 1 ||
-    draft.travellers > MAX_TRAVELLERS
-  ) {
-    add("travellers", "Travellers should be between 1 and 40.");
+  if (!Number.isInteger(draft.travellers) || draft.travellers < 1) {
+    add("travellers", "Enter at least 1 traveller.");
+  } else if (draft.travellers > MAX_TRAVELLERS) {
+    add(
+      "travellers",
+      `This form takes up to ${MAX_TRAVELLERS} travellers. For a larger group, call or SMS us.`,
+    );
   }
   if (draft.name.trim().length < 2) {
     add("name", "Please enter your name.");
@@ -281,7 +303,12 @@ export function validateTripDraft(draft: TripDraft, today: string): DraftError[]
   if (!draft.phone.trim()) {
     add("phone", "Enter your mobile number so we can call you back.");
   } else if (!isValidIndiaPhone(draft.phone.trim())) {
-    add("phone", "Enter a 10-digit Indian mobile number, starting 6–9.");
+    add(
+      "phone",
+      isForeignNumber(draft.phone.trim())
+        ? "This form takes Indian mobile numbers only. From abroad, call or SMS us."
+        : "Enter a 10-digit Indian mobile number, starting 6–9.",
+    );
   }
   const email = draft.email.trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -457,7 +484,8 @@ export function formatInquiryMessage(data: InquiryPayload): string {
     data.name ? `Name: ${data.name}` : "",
     data.phone ? `Phone: ${data.phone}` : "",
     data.email ? `Email: ${data.email}` : "",
-    `Pickup: ${data.pickup || "Delhi"}`,
+    // Never fill in a pickup the customer did not give.
+    `Pickup: ${data.pickup || "to be confirmed"}`,
     data.destination ? `To: ${data.destination}` : "",
     data.journeyType
       ? `Journey: ${labelFor(JOURNEY_LABELS, data.journeyType)}`
@@ -476,6 +504,14 @@ export function formatInquiryMessage(data: InquiryPayload): string {
   ].filter(Boolean);
   if (data.message) lines.push(`Note: ${data.message}`);
   return lines.join("\n");
+}
+
+/**
+ * The summary a customer sends from their own phone (SMS or WhatsApp). Their
+ * number travels with the message already, and email is not needed to quote.
+ */
+export function formatTextSummary(data: InquiryPayload): string {
+  return formatInquiryMessage({ ...data, phone: "", email: "" });
 }
 
 export function formatTelegramHtml(data: InquiryPayload): string {

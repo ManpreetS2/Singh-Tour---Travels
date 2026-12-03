@@ -1,5 +1,11 @@
 /* ===== Trip planner · journey configurator ===== */
 
+/* The page already pads anchor scrolls by the header height; the site-wide
+   section margin would add it a second time. */
+section.tp {
+  scroll-margin-top: 0;
+}
+
 .tp {
   --tp-g: clamp(20px, 5vw, 48px);
   --tp-field-line: color-mix(in srgb, var(--forest) 52%, var(--sand));
@@ -33,8 +39,21 @@
 /* ---------- Header ---------- */
 .tp-head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   margin-bottom: 2rem;
+}
+
+/* Enlarged text on a narrow phone breaks a long word rather than the page. */
+.tp-head,
+.tp-ch-head,
+.tp-ledger-head {
+  overflow-wrap: break-word;
+}
+
+.tp-head > *,
+.tp-ch-head > div {
+  min-width: 0;
 }
 
 .tp-eyebrow {
@@ -91,10 +110,106 @@
   overflow: hidden;
 }
 
+/* ---------- Step bar ---------- */
+.tp-progress {
+  margin-inline: calc(-1 * var(--tp-g));
+  padding-inline: var(--tp-g);
+  background: var(--sand);
+  border-bottom: 1px solid var(--tp-rule);
+}
+
+.tp-progress ol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-progress li {
+  min-width: 0;
+}
+
+.tp-progress a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--forest);
+  text-decoration: none;
+}
+
+.tp-progress a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--brick);
+  transform: scaleX(0);
+}
+
+.tp-progress a[aria-current="step"]::after {
+  transform: scaleX(1);
+}
+
+.tp-pip {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--forest);
+  border-radius: 50%;
+  background: var(--forest);
+  font-size: 0.75rem;
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+}
+
+.tp-progress a.is-needed .tp-pip {
+  border-style: dashed;
+  background: transparent;
+  color: var(--forest);
+}
+
+.tp-progress-review a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.tp-next {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0.625rem 1.25rem;
+  border: 1.5px solid var(--forest);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--forest);
+  cursor: pointer;
+}
+
 /* ---------- Chapters ---------- */
 .tp-ch {
   padding: 32px 0 40px;
   border-top: 1px solid var(--tp-rule);
+}
+
+.tp-progress + .tp-ch {
+  border-top: 0;
 }
 
 .tp-ch-head {
@@ -198,7 +313,8 @@
   color: var(--tp-alert);
 }
 
-.tp-err:empty {
+.tp-err:empty,
+.tp-read:empty {
   display: none;
 }
 
@@ -439,8 +555,14 @@
 /* ---------- Vehicle preference ---------- */
 .tp-cars {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Two across on a phone; one when enlarged text no longer fits beside it. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
   gap: 8px;
+}
+
+.tp-cars span {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .tp-cars label {
@@ -530,6 +652,12 @@
   justify-content: space-between;
   gap: 12px;
   align-items: baseline;
+}
+
+.tp-order {
+  margin: -8px 0 20px;
+  font-size: 0.875rem;
+  color: var(--stone);
 }
 
 .tp-count {
@@ -732,8 +860,21 @@
   padding-bottom: 12px;
 }
 
+.tp-ledger-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 16px;
+  margin-bottom: 20px;
+}
+
+.tp-ledger-head .tp-link {
+  color: var(--mist);
+}
+
 .tp-ledger-title {
-  margin: 0 0 20px;
+  margin: 0;
   font-family: var(--font-anybody), system-ui, sans-serif;
   font-size: 1.75rem;
   font-weight: 340;
@@ -824,6 +965,7 @@
 }
 
 .tp-facts > div {
+  position: relative;
   min-width: 0;
   padding: 8px 0 10px;
   border-top: 1px solid rgb(246 241 231 / 0.14);
@@ -853,6 +995,37 @@
 
 .tp-facts dd.is-empty {
   color: var(--mist);
+}
+
+/* The whole row is the target; the word sits beside the label. */
+.tp-facts dd.tp-edit {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.tp-edit button {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  padding: 8px 0 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--gold-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tp-again {
+  justify-self: center;
+  color: var(--ivory);
 }
 
 .tp-preview {
@@ -1360,6 +1533,73 @@ html:has(dialog.tp-sheet[open]) {
   }
 }
 
+/* The step bar travels with the form, except where height is precious. */
+@media (min-height: 500px) {
+  .tp-progress {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 5;
+  }
+
+  .tp-chapters :where(.tp-ch, input, select, textarea, button, a) {
+    scroll-margin-top: 56px;
+  }
+
+  .tp-progress a {
+    scroll-margin-top: 0;
+  }
+}
+
+/* Phones: no room for numbers, so a dot marks a step still needing details. */
+@media (max-width: 479px) {
+  .tp-progress a.is-needed::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-right: -2px;
+    border-radius: 50%;
+    background: var(--brick);
+  }
+}
+
+@media (max-width: 359px) {
+  .tp-progress a {
+    gap: 4px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (min-width: 480px) {
+  .tp-pip {
+    display: inline-flex;
+  }
+}
+
+/* Jumping to the summary takes the step bar fully out of view. */
+@media (max-width: 1023px) {
+  .tp-aside {
+    scroll-margin-top: -16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tp-progress {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .tp-progress ol {
+    justify-content: flex-start;
+    gap: 32px;
+  }
+
+  .tp-progress-review,
+  .tp-next {
+    display: none;
+  }
+}
+
 /* The summary travels with the form while there is height for it. */
 @media (min-width: 1024px) and (min-height: 560px) {
   .tp-ledger {
@@ -1370,15 +1610,22 @@ html:has(dialog.tp-sheet[open]) {
   }
 
   .tp-photo {
-    height: clamp(104px, 18vh, 200px);
+    height: clamp(96px, 15vh, 184px);
+  }
+
+  .tp-ledger-head .tp-link {
+    min-height: 32px;
   }
 
   .tp-ledger-body {
     padding-top: 20px;
   }
 
+  .tp-ledger-head {
+    margin-bottom: 10px;
+  }
+
   .tp-ledger-title {
-    margin-bottom: 14px;
     font-size: 1.5rem;
   }
 
@@ -1431,6 +1678,14 @@ html:has(dialog.tp-sheet[open]) {
     border-color: var(--forest);
   }
 
+  .tp-next:hover {
+    background: var(--paper);
+  }
+
+  .tp-edit button:hover {
+    background: rgb(246 241 231 / 0.06);
+  }
+
   .tp-icon:hover:not([aria-disabled="true"]),
   .tp-step:hover:not([aria-disabled="true"]) {
     background: var(--paper);
@@ -1456,6 +1711,10 @@ html:has(dialog.tp-sheet[open]) {
 @media (prefers-reduced-motion: no-preference) {
   .tp-tile img {
     transition: transform 240ms var(--ease-out);
+  }
+
+  .tp-progress a::after {
+    transition: transform var(--dur-ui) var(--ease-out);
   }
 
   .tp-tile-mark {

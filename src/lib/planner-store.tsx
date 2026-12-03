@@ -14,7 +14,7 @@ import {
   PLANNER_PLACE_IDS,
   placeOrder,
 } from "@/lib/destinations";
-import { MAX_TRAVELLERS } from "@/lib/inquiry";
+import { MAX_DESTINATION, MAX_TRAVELLERS, MONTH_NAMES } from "@/lib/inquiry";
 
 const STORAGE_KEY = "stt-planner-v4";
 const STORE_VERSION = 1;
@@ -23,8 +23,8 @@ const MAX_PLACES = 20;
 const MAX_CUSTOM = 3;
 const CUSTOM_MIN = 2;
 const CUSTOM_MAX = 40;
-/** Matches inquiry.ts MAX.destination */
-const DEST_MAX = 200;
+/** Holds every listed place plus the typed ones; shared with the server cap. */
+const DEST_MAX = MAX_DESTINATION;
 
 /** Trip types the planner recognises (S3 writes outstation | other only). */
 export const PLANNER_TRIP_TYPES = [
@@ -144,7 +144,10 @@ function clean(raw: unknown): PlannerState {
   // A pickup the customer cleared stays cleared across reloads.
   next.pickup =
     typeof o.pickup === "string" ? asString(o.pickup, 120) : defaults.pickup;
-  next.month = asString(o.month) || defaults.month;
+  const month = asString(o.month, 16);
+  next.month = (MONTH_NAMES as readonly string[]).includes(month)
+    ? month
+    : defaults.month;
   next.exactDate = asString(o.exactDate, 64);
   next.endDate = asString(o.endDate, 64);
 
@@ -352,19 +355,44 @@ export function moveStop(stopKey: string, delta: -1 | 1): boolean {
   const to = from + delta;
   if (from < 0 || to < 0 || to >= order.length) return false;
   [order[from], order[to]] = [order[to], order[from]];
-  write((prev) => ({ ...prev, ...keepVersion(prev), stopOrder: order }));
+  write((prev) => ({
+    ...prev,
+    ...keepVersion(prev),
+    ...reorderSources(prev, order),
+    stopOrder: order,
+  }));
   return true;
 }
 
-/** Start the trip over but keep who the customer is. */
-export function clearTrip(): void {
+/**
+ * Put placeIds and the typed list in the same relative order as the stops, so
+ * other sections that read them (the Destinations tray) agree with the planner.
+ */
+function reorderSources(
+  st: PlannerState,
+  order: string[],
+): Pick<PlannerState, "placeIds" | "customDestination"> {
+  const rank = (k: string) => {
+    const i = order.indexOf(k);
+    return i < 0 ? order.length : i;
+  };
+  return {
+    placeIds: [...st.placeIds].sort((a, b) => rank(`p:${a}`) - rank(`p:${b}`)),
+    customDestination: customList(st.customDestination)
+      .sort((a, b) => rank(`c:${key(a) || a}`) - rank(`c:${key(b) || b}`))
+      .join(", "),
+  };
+}
+
+/** Start the trip over. Contact details stay unless the customer says so. */
+export function clearTrip({ forgetContact = false } = {}): void {
   ensureHydrated();
   write((prev) => ({
     ...defaults,
     v: prev.v,
-    name: prev.name,
-    phone: prev.phone,
-    email: prev.email,
+    ...(forgetContact
+      ? {}
+      : { name: prev.name, phone: prev.phone, email: prev.email }),
   }));
   dispatchChange({ field: "trip", action: "clear", source: "planner" });
 }

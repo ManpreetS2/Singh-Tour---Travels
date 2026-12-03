@@ -196,6 +196,12 @@ export function RouteStops({
         </ol>
       )}
 
+      {stops.length > 1 && (
+        <p className="tp-order">
+          Visited from top to bottom. Use the arrows to change the order.
+        </p>
+      )}
+
       <label className="tp-sub" htmlFor="tp-add-stop">
         {stops.length ? "Add another place" : "Where would you like to go?"}
       </label>
