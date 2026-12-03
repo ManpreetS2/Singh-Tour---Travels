@@ -62,67 +62,6 @@
   margin-top: clamp(2.75rem, 5vw, 5rem);
 }
 
-.rv-score {
-  display: grid;
-  justify-items: start;
-  gap: 0.9rem;
-}
-
-.rv-num {
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  font-family: var(--font-anybody), system-ui, sans-serif;
-  font-size: clamp(6.5rem, 3rem + 14vw, 12.5rem);
-  font-weight: 320;
-  font-stretch: 120%;
-  line-height: 0.82;
-  letter-spacing: -0.025em;
-  color: var(--forest);
-  font-variant-numeric: lining-nums;
-}
-
-.rv-of {
-  font-size: clamp(1.25rem, 0.9rem + 1.4vw, 2rem);
-  font-weight: 360;
-  letter-spacing: 0;
-  color: var(--gold-deep);
-}
-
-.rv-stars {
-  position: relative;
-  display: block;
-  width: clamp(7.5rem, 5rem + 8vw, 10rem);
-  color: var(--gold);
-}
-
-.rv-stars svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.rv-stars-base {
-  color: var(--gold-deep);
-  opacity: 0.55;
-}
-
-.rv-stars-fill {
-  position: absolute;
-  inset: 0;
-  color: var(--gold);
-  clip-path: inset(0 var(--rv-fill, 8%) 0 0);
-}
-
-.rv-count {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--forest);
-}
-
 .rv-themes-label {
   margin: 0 0 1rem;
   font-size: 0.875rem;
@@ -223,11 +162,8 @@
     column-gap: 1.5rem;
     align-items: end;
   }
-  .rv-score {
-    grid-column: 1 / span 5;
-  }
   .rv-themes-wrap {
-    grid-column: 7 / span 6;
+    grid-column: 1 / -1;
   }
 }
 

@@ -5,14 +5,16 @@
 | Role | Branch | Approved commit |
 | --- | --- | --- |
 | Common base | `v4-premium` | `0ff655d8d64a4dca281bd46a0534e2bd731404ce` |
-| Production engineering | `v4-codex-production` | `136cece9273323b5483474dcae50b731a3dfd99c` |
-| Interactive route explorer | Pending specialist handoff | Pending |
-| Premium trip planner | Pending specialist handoff | Pending |
-| Reviews, contact and footer | Pending specialist handoff | Pending |
+| Production engineering | `v4-codex-production` | `fef1f62a411081bf54894ebbb61327f919230436` |
+| Interactive route explorer | `v4-cursor-routes` | `46e77aa` (depends on `273100f`, based on `0ff655d`) |
+| Premium trip planner | `v4-claude-planner` | In development; worktree is uncommitted and intentionally not integrated |
+| Reviews, contact and footer | `v4-claude-closing` (local worktree) | `6754354` (based on `0ff655d`) |
+
+Integrated branch: `v4-integration`. Cherry-pick commits are `cb9276c` (route explorer and scrolling), `d93fb53` (atlas visual polish), `ed0ef40` (route evidence screenshots), and `49237c2` (closing experience). The Codex production commits are ancestors of the integration branch.
 
 The production branch also carries the [responsive design review and screenshot evidence](design/production-design-review.md). Record its approved head at integration time so the review fixes are included.
 
-The specialist heads were absent from the repository's remote refs during Phase 1. Record each exact branch, approved SHA, and prerequisite SHA before integrating. Confirm the common ancestor and inspect each diff from it. A branch that already includes another specialist's work may carry an extra dependency.
+Cursor's route branch was fetched from `origin`; Claude closing was imported from the local design-agent worktree because no remote branch exists. The Claude planner worktree is still changing and contains uncommitted edits. Its current shared planner API is deliberately not treated as a final integration input. Re-read its implementation record and exact committed head when the owner publishes it.
 
 ## Phase 1 measurements
 
@@ -31,6 +33,30 @@ The regression suite passed with demo delivery, mocked Telegram delivery and fai
 - Keep business contact details and feature flags consistent across header, planner, contact and footer. Retain credits for unchanged photography and fonts. Audit new embeds for privacy, keyboard access and eager downloads.
 - If the deployment spans multiple instances, the enquiry limiter is per-instance. Confirm which upstream header identifies clients and whether the host can enforce a shared limit before enabling live delivery.
 
+## Integration decisions and remaining owner confirmations
+
+- Both destination fixes remain: Codex's fixed-size overlapping detail panel and `overflow-anchor`/focus restoration behavior, plus Cursor's reserved mobile trip-bar space, observer rAF debounce and removal of scroll-driven sticky/scrub behavior. `scripts/test-destination-scroll.mjs` exercises selection, filtering and tray navigation.
+- `PlannerIsland` keeps `RoutesMap` under the existing `PlannerProvider`; the route atlas adds places through `addPlace(id, "routes")` and retains the `stt-planner-v4` session key. Claude planner is not integrated yet.
+- `page.tsx` contains all current sections once. `globals.css` imports destinations, atlas and closing styles once. Closing retained the approved shared system; no GSAP package remains, and no route section uses ScrollTrigger.
+- New route-photo sources and licence notes are in `CREDITS.md`; closing's reusable photo credits are in `src/lib/credits.ts`. Confirm the compiled asset/credit set before adding future images.
+- Production headers preserve Codex security and immutable-in-practice image revalidation (`max-age=3600`, shared cache 24 hours), while retaining inquiry `no-store`. Sitemap/robots follow public indexability and preview deployments retain `noindex`.
+- `design/design-system.md` now marks the displayed Google score/count as requiring owner confirmation. The hero remains frozen per instruction; confirm its existing rating claim before public promotion. Also retain the checklist entries for WhatsApp, Telegram delivery, hero-photo provenance, legal/trade styling, and Hindi copy. No real Telegram/private-chat delivery was attempted.
+- Claude closing's own record reports no hydration error in the production webpack build but a pre-existing Turbopack GSAP chunk failure. GSAP was removed by Cursor; the integrated dev server is now checked separately below.
+
+### Integration verification (completed branches only)
+
+Local Next.js 16.4.6 development server on port 43217, Node 22.22.2:
+
+- `npm run test:destination-scroll`: pass at 320, 390, 768, 1024 and 1440 px; Review trip hit-testing and focused tray navigation pass on Pixel 7 emulation.
+- `npm run test:map`: pass portrait and landscape; 5 routes, selectable, no sticky map.
+- `npm test`: pass all inquiry, mocked delivery/fallback, planner store/persistence, page metadata/hero request, destination scroll and production configuration checks.
+- `npm ci`, `npm run lint`, `npm run typecheck`, `npm audit --audit-level=high`, and `npm run build`: pass; audit reports zero vulnerabilities.
+- Turbopack dev check initially exposed a CSS loader-resolution error and a 404 for the nested `BelowFold` dynamic entry chunk. The redundant outer `next/dynamic` boundary was removed while keeping `WindowOpens` and `RoutesMap` lazy beneath `PlannerProvider`; the custom Tailwind Turbopack loader and its dependency were also removed in favor of Next's documented PostCSS support. On a clean `.next` cache, 412 px and 1440 px browser checks completed route selection and planner handoff with no console errors or HTTP errors.
+- The Reviews section no longer repeats the hero's 4.6 / 30 score/count, and the unconfirmed claim was removed from SEO metadata. The frozen hero itself still requires owner confirmation before public promotion.
+- Three alternating Lighthouse 12.8.2 mobile runs (Chromium 140, 412 px, 4× CPU, 1.44 Mbps) on the integrated webpack production build: simulated performance 93 for all runs; simulated LCP 3.220 / 3.229 / 3.230 s (median 3.229 s). DevTools-observed performance 100 for all runs; observed LCP 1.628 / 1.632 / 1.622 s (median 1.628 s). Desktop performance 100, LCP 0.726 s. Automated accessibility 100 on all seven runs. The measured lab LCP is below 2.5 s; simulated LCP remains above it. These are lab results, not field data.
+
+Remaining integration input: the Claude planner's committed branch head and implementation record. After it is available, replay the checklist above, including trip data state, inbox delivery/fallback, and full production preview verification.
+
 ## Authorized integration
 
 1. Fetch the approved refs. Create a separate branch such as `v4-integration` at the recorded base and merge the exact production and specialist SHAs. If a specialist branch depends on another, merge in dependency order. Record the resulting merge SHAs.
@@ -46,4 +72,4 @@ The scroll and production candidate was tested in three alternating mobile pairs
 
 Lighthouse models a throttled navigation from an earlier trace in simulation mode. DevTools applies request delays and bandwidth limits while Chrome loads the page and records the paint directly. The reports also selected different LCP elements: the headline in simulation and the supporting hero paragraph in the throttled trace. The DevTools result meets the measured lab target. The simulation remains above 2.5 s and the mobile performance score dipped below 90 in one run. Keep both numbers visible and repeat the paired runs after integration. [Lighthouse 12.8.2 throttling documentation](https://github.com/GoogleChrome/lighthouse/blob/v12.8.2/docs/throttling.md)
 
-The final build, including the portrait tray positioning fix, scored 94 mobile and 99 desktop with 100 automated accessibility on both. Its follow-up mobile pair measured 1.65 s under DevTools throttling and estimated 3.09 s in simulation.
+The final pre-integration Codex build, including the portrait tray positioning fix, scored 94 mobile and 99 desktop with 100 automated accessibility on both. Its follow-up mobile pair measured 1.65 s under DevTools throttling and estimated 3.09 s in simulation. The integrated figures above supersede it for this branch.

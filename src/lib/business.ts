@@ -1,6 +1,6 @@
 import { config } from "@/lib/config";
 
-/** Verified facts only — from Google Maps listing / owner brief. */
+/** Business facts and owner-confirmation flags from the Google listing / brief. */
 
 export const business = {
   name: "Singh Tour & Travels",
@@ -13,6 +13,7 @@ export const business = {
   phoneDisplay: "+91 98187 49172",
   phoneTel: "+919818749172",
   hours: "Open 24 hours",
+  // Current frozen hero copy only; owner must reconfirm before public promotion.
   rating: 4.6,
   reviewCount: 30,
   googleMapsSearch:

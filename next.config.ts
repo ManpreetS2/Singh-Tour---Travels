@@ -48,15 +48,6 @@ const nextConfig: NextConfig = {
   experimental: {
     inlineCss: true,
   },
-  // Dev (Turbopack) CSS; production uses webpack + postcss (@tailwindcss/postcss).
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default withBundleAnalyzer(nextConfig);

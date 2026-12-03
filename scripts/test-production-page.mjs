@@ -27,6 +27,16 @@ try {
     const response = await page.goto(base, { waitUntil: "networkidle" });
     assert.equal(response.status(), 200);
     assert.match(await page.locator('meta[name="robots"]').getAttribute("content"), /\bnoindex\b/);
+    assert.doesNotMatch(
+      await page.locator('meta[name="description"]').getAttribute("content"),
+      /Rated [\d.]+ on Google|\d+ reviews on Google/,
+      "unconfirmed Google rating/count must not appear in SEO metadata",
+    );
+    assert.doesNotMatch(
+      await page.locator("#reviews").innerText(),
+      /4\.6|30 reviews/,
+      "reviews section must not repeat unconfirmed hero score/count",
+    );
     const hero = await page.locator(".hero-img").evaluate((image) => ({
       url: image.currentSrc,
       loaded: image.complete && image.naturalWidth > 0,

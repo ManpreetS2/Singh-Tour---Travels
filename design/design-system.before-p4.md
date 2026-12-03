@@ -17,7 +17,7 @@ Condensed working copy for implementation. Full 17-section spec is archived in p
 | Phone (display) | Verified | +91 98187 49172 |
 | Phone (`tel:`) | Verified | +919818749172 |
 | Hours | Verified | Open 24 hours |
-| Google rating | Verified | 4.6 · ~30 reviews (count may drift) |
+| Google rating | Owner to confirm before public launch | 4.6 · ~30 reviews in the current demo; live figures may differ |
 | Service model | Verified | Car with driver; **no fleet list or prices on site** |
 | WhatsApp channel | Owner to confirm | Env-gated `NEXT_PUBLIC_WHATSAPP_ENABLED` |
 | Telegram inquiry delivery | Owner to confirm | `TELEGRAM_ENABLED` + bot token |

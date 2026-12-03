@@ -19,7 +19,7 @@ const shareImages = siteOrigin
 
 export const metadata: Metadata = {
   title: `${business.name} | Private car with driver from Delhi`,
-  description: `${business.name} — private car with a driver for trips from Tilak Nagar, Delhi. ${business.hours}. Rated ${business.rating} on Google from ${business.reviewCount} reviews. Call ${business.phoneDisplay}.`,
+  description: `${business.name} — private car with a driver for trips from Tilak Nagar, Delhi. ${business.hours}. Call ${business.phoneDisplay}.`,
   metadataBase: siteOrigin,
   alternates: indexable ? { canonical: "/" } : undefined,
   robots: { index: indexable, follow: indexable },

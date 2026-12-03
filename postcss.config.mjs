@@ -1,4 +1,4 @@
-/** Webpack/production CSS pipeline — Turbopack uses its own loader in next.config. */
+/** Shared PostCSS pipeline for Turbopack development and webpack production builds. */
 const config = {
   plugins: {
     "@tailwindcss/postcss": {},

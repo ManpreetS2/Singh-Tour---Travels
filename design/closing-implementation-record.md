@@ -100,3 +100,7 @@ Orphaned (left in place): `public/images/v2/contact-map.svg`.
 
 Before: `before-desktop-1440.jpg`, `before-mobile-390.jpg`.
 After: `after-desktop-1440.jpg`, `after-tablet-820.jpg`, `after-mobile-390.jpg` (reduced-motion full closing); `after-desktop-contact-viewport.jpg`, `after-mobile-contact-viewport.jpg`, `after-mobile-plaque-viewport.jpg` (real scrolled frames with entrances).
+
+## 10. Integration adjustment
+
+In `v4-integration`, the repeated score and count were removed from the Reviews section, and those claims were removed from SEO metadata. The frozen hero still contains the current 4.6 / 30 demo copy; owner confirmation is required before public promotion. The review themes and link to the live Google listing remain. The original branch screenshots above document the specialist branch as delivered. Updated integration screenshots are [`reviews-desktop.png`](closing-screenshots/integration/reviews-desktop.png) and [`reviews-mobile.png`](closing-screenshots/integration/reviews-mobile.png).
