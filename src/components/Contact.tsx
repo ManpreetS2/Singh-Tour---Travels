@@ -88,7 +88,7 @@ export function Contact() {
       <div className="cl-wrap ct-wrap">
         <div className="ct-copy">
           <p className="ct-eyebrow cl-rv">
-            Contact · Tilak Nagar, Delhi · {business.hours}
+            Contact · Tilak Nagar, Delhi
           </p>
           <h2 id="contact-heading" className="ct-h2">
             <span className="ct-line">

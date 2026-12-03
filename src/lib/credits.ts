@@ -4,14 +4,14 @@ import { places } from "@/lib/destinations";
 /**
  * Single source for the footer's photo credits & licences.
  *
- * Nothing here is typed per destination: the hero comes from HERO_CREDIT
- * (lib/hero-images.ts) and every destination from `places` (lib/destinations.ts),
- * so replacing a photograph's credit/creditUrl/license there updates the footer
- * with no second edit. The Contact band reuses the hero photo and therefore the
- * same HERO_CREDIT. The ONLY hand-kept entries are in EXTRA_CREDITS below
- * (photographs that have no data record). Add, change or delete one there when
- * the matching image changes; scripts/test-credits.mjs fails on stale or
- * duplicate entries.
+ * Nothing is typed per destination: the hero comes from HERO_CREDIT
+ * (lib/hero-images.ts) and every destination from `places`
+ * (lib/destinations.ts), so changing a photograph's credit/creditUrl/license
+ * there updates the footer with no second edit. The Contact band reuses the
+ * hero photo, so it shares HERO_CREDIT. The ONLY hand-kept entries are the
+ * photographs with no data record, in FILE_CREDITS below (keyed by the path a
+ * component references). scripts/test-credits.mjs fails when a photograph is
+ * used in src/ without an entry, and on stale or duplicate entries.
  */
 
 export type PhotoCredit = {
@@ -37,7 +37,7 @@ export function licenseUrl(license: string): string {
   return "";
 }
 
-/** Services section photo (`ServicesPhoto`). Remove/replace if that image changes. */
+/** Services section photo (`ServicesPhoto`). */
 const PEXELS_HARSIL: PhotoCredit = {
   place: "Harsil winter road",
   author: "Hrishav Jha",
@@ -47,7 +47,24 @@ const PEXELS_HARSIL: PhotoCredit = {
     "https://www.pexels.com/photo/scenic-winter-road-through-harsil-uttarakhand-29855009/",
 };
 
-export const EXTRA_CREDITS: PhotoCredit[] = [PEXELS_HARSIL];
+/** Amber Fort interlude (`WindowOpens`, a "Window opens" frame between planner and atlas). */
+const COMMONS_AMBER: PhotoCredit = {
+  place: "Amber Fort, Jaipur",
+  author: "A.Savin",
+  license: "Free Art License",
+  licenseUrl: "https://artlibre.org/licence/lal/en/",
+  sourceUrl: "https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_02_Amber_Fort.jpg",
+};
+
+/**
+ * Photographs that are not described by a data record, keyed by the path the
+ * component references (relative to /images/). The credits test requires
+ * every such path used in src/ to appear here.
+ */
+export const FILE_CREDITS: Record<string, PhotoCredit> = {
+  "services/harsil-road": PEXELS_HARSIL,
+  "v2/jaipur-amber-opt.jpg": COMMONS_AMBER,
+};
 
 export const photoCredits: PhotoCredit[] = (() => {
   const all: PhotoCredit[] = [
@@ -58,7 +75,7 @@ export const photoCredits: PhotoCredit[] = (() => {
       licenseUrl: HERO_CREDIT.licenseUrl,
       sourceUrl: HERO_CREDIT.url,
     },
-    ...EXTRA_CREDITS,
+    ...Object.values(FILE_CREDITS),
     ...places.map((p) => ({
       place: p.name,
       author: p.credit,
