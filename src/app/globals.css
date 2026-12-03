@@ -297,18 +297,6 @@ section[id] {
     transform: none;
   }
 }
-@keyframes d1-scroll-dot {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.85;
-  }
-  50% {
-    transform: translateY(6px);
-    opacity: 0.35;
-  }
-}
-
 /* Below lg, keep the full-bleed photo and heading stable during first paint. */
 @media (max-width: 1023px) {
   .hero-line-inner {
@@ -430,8 +418,22 @@ section[id] {
   }
 }
 
-.hero-scroll-dot {
-  animation: d1-scroll-dot 1.8s var(--ease-in-out) infinite;
+/* Keep the hero copy readable when short phones place it over the sky. */
+@media (max-width: 360px) {
+  .hero-d1 h1 {
+    font-size: clamp(1.85rem, 10vw, 2.25rem);
+  }
+
+  .hero-scrim {
+    background: linear-gradient(
+      to bottom,
+      rgba(20, 39, 30, 0.48) 0%,
+      rgba(20, 39, 30, 0.66) 13%,
+      rgba(20, 39, 30, 0.66) 45%,
+      rgba(20, 39, 30, 0.74) 78%,
+      rgba(20, 39, 30, 0.38) 100%
+    );
+  }
 }
 
 /* Scroll-driven hero exit — progressive enhancement */
@@ -445,11 +447,6 @@ section[id] {
     to {
       opacity: 0;
       transform: translateY(-6vh);
-    }
-  }
-  @keyframes d1-scrim-exit {
-    to {
-      background-color: rgba(20, 39, 30, 0.55);
     }
   }
   .hero-img {
@@ -514,9 +511,6 @@ section[id] {
   }
   .hero-img,
   .hero-inner {
-    animation: none !important;
-  }
-  .hero-scroll-dot {
     animation: none !important;
   }
   .menu-sheet,

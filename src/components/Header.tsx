@@ -127,7 +127,7 @@ export function Header() {
         )}
         data-state={overPhoto ? "top" : "scrolled"}
       >
-        <div className="relative flex min-h-16 items-center justify-between gap-4 px-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] lg:min-h-[76px]">
+        <div className="relative flex min-h-16 items-center justify-between gap-4 px-[max(1.5rem,env(safe-area-inset-left))] max-[360px]:gap-2 pr-[max(1.5rem,env(safe-area-inset-right))] lg:min-h-[76px]">
           <a
             href="#top"
             className="inline-flex min-h-11 items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold-light"
@@ -175,7 +175,7 @@ export function Header() {
               ref={menuBtnRef}
               type="button"
               className={cn(
-                "btn-press inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-[15px] font-medium xl:hidden",
+                "btn-press inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-[15px] font-medium max-[360px]:gap-1.5 xl:hidden",
                 overPhoto
                   ? "border-ivory/45 hover:bg-ivory/14"
                   : "border-forest/28",

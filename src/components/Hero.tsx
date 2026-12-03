@@ -206,7 +206,7 @@ export function Hero() {
         aria-label="Scroll to About us"
       >
         <span className="hero-scroll-mouse block h-8 w-5 rounded-full border border-ivory/55">
-          <span className="hero-scroll-dot mx-auto mt-1.5 block h-1.5 w-1 rounded-full bg-ivory/80" />
+          <span className="mx-auto mt-1.5 block h-1.5 w-1 rounded-full bg-ivory/80" />
         </span>
       </a>
     </section>

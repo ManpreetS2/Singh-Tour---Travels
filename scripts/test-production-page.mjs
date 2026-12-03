@@ -6,6 +6,11 @@ const browser = await chromium.launch();
 
 try {
   for (const [label, options] of [
+    ["narrow mobile", {
+      ...devices["Pixel 7"],
+      viewport: { width: 320, height: 568 },
+      screen: { width: 320, height: 568 },
+    }],
     ["mobile", devices["Pixel 7"]],
     ["tablet", { ...devices["Pixel 7"], viewport: { width: 820, height: 1180 }, screen: { width: 820, height: 1180 } }],
     ["desktop", { viewport: { width: 1440, height: 900 } }],
@@ -28,6 +33,18 @@ try {
     }));
     assert.ok(hero.loaded, `${label}: hero failed to load`);
     assert.deepEqual(heroRequests, [hero.url], `${label}: expected one hero request`);
+    if (label === "narrow mobile") {
+      await page.evaluate(() => document.fonts.ready);
+      const lineCounts = await page.locator(".hero-line-inner").evaluateAll((lines) =>
+        lines.map((line) => {
+          const range = document.createRange();
+          range.selectNodeContents(line);
+          return range.getClientRects().length;
+        }),
+      );
+      assert.deepEqual(lineCounts, [1, 1], "keep each headline phrase on one line");
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    }
     console.log(`PASS ${label}: demo noindex, one hero request (${new URL(hero.url).pathname})`);
     await context.close();
   }

@@ -10,6 +10,8 @@
 | Premium trip planner | Pending specialist handoff | Pending |
 | Reviews, contact and footer | Pending specialist handoff | Pending |
 
+The production branch also carries the [responsive design review and screenshot evidence](design/production-design-review.md). Record its approved head at integration time so the review fixes are included.
+
 The specialist heads were absent from the repository's remote refs during Phase 1. Record each exact branch, approved SHA, and prerequisite SHA before integrating. Confirm the common ancestor and inspect each diff from it. A branch that already includes another specialist's work may carry an extra dependency.
 
 ## Phase 1 measurements
