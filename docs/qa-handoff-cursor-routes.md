@@ -126,7 +126,7 @@ Desktop map: inactive labels are small/low-contrast on forest; large unused fiel
 | `qa-mobile-dual-bars-overlap.png` | **RB1** Call/SMS covering trip |
 | `qa-mobile-bars-bottom-clip.png` | **RB1** bottom strip |
 | `qa-mobile-atlas.png` / `qa-mobile-atlas-with-trip.png` | Mobile Atlas |
-| `qa-matrix-*-w*.png` | 320–1920 Destinations + Atlas matrix |
+| `qa-matrix-*-w*.jpg` | 320–1920 Destinations + Atlas matrix |
 | `qa-webkit-destinations.png` | WebKit spot check |
 
 ---
