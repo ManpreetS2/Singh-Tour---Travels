@@ -10,8 +10,8 @@ export function PlannerIsland() {
   return (
     <PlannerProvider>
       <Destinations />
-      <TripPlanner />
       <BelowFold />
+      <TripPlanner />
     </PlannerProvider>
   );
 }

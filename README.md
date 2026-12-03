@@ -2,7 +2,7 @@
 
 Marketing site for **Singh Tour & Travels** (Tagore Garden Extension, Delhi). Ivory / forest / charcoal / gold; Anybody + Bricolage Text; Commons photography; trip planner with `POST /api/inquiry`; Destinations (S4 C3 light table); illustrative “Roads north from Delhi” map.
 
-Branch: **`v4-premium`**. V3 is frozen — do not push there.
+Shared integration branch: **`v4-integration`**.
 
 ## Run locally
 
@@ -36,13 +36,17 @@ Demo builds default to `noindex, nofollow`. Set `SITE_URL` to the deployment's H
 |---|---|---|---|
 | **Demo** | `TELEGRAM_ENABLED` unset/false, or missing token/chat id (current default) | `delivered: "fallback"`, `mode: "demo"`, `reason: "not_configured"` | “Demo mode — not sent to the business” + Call / SMS with summary |
 | **Live** | `TELEGRAM_ENABLED=true` **and** `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | `delivered: "sent"` only after Telegram confirms success | “Sent… we’ll call you back” only with collected phone |
-| **Failure** | Channel configured but Telegram errors | `delivered: "fallback"`, `reason: telegram_error\|network` | Honest failure + Call / SMS |
+| **Failure** | Channel configured but Telegram errors or times out (8 s) | `delivered: "fallback"`, `mode: "live"`, `reason: telegram_error\|network` | Honest failure + Call / SMS |
 
 WhatsApp UI is gated by `NEXT_PUBLIC_WHATSAPP_ENABLED=true` (default **off**). Never CSS-hide a dead control.
 
 Keep Telegram disabled on previews. Live enquiries send name, phone, optional email and itinerary details to the configured Telegram chat. Keep that chat private and agree on access and retention before enabling delivery. A request that times out can leave delivery uncertain, so Call / SMS remains available. The API returns status without repeating the submitted details.
 
+The endpoint streams at most 16 KiB of JSON. The planner interprets delivery in `interpretInquiryResponse` and offers Call / SMS if its 15-second request times out or the reply cannot be confirmed.
+
 ## Planner state
+
+See [planner design and verification](docs/planner/DESIGN-RECORD.md). The suite includes planner logic, browser outcomes and photo-credit integrity using locally installed tooling.
 
 `sessionStorage` key `stt-planner-v4`. Destinations writers (`addPlace` / `togglePlace` / custom destinations) share the same merge-only write path as S3 `selectTripType`. Covered by `npm run test:planner-store`, `test:planner-destinations`, and `test:planner`.
 

@@ -171,6 +171,6 @@ export async function POST(req: NextRequest) {
     ok: true,
     delivered: "fallback",
     reason: telegram.reason,
-    mode: "demo",
+    mode: telegram.reason === "not_configured" ? "demo" : "live",
   });
 }
