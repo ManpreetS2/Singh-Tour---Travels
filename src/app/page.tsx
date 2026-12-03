@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { AboutBrand } from "@/components/AboutBrand";
@@ -12,16 +11,10 @@ import { SectionRule } from "@/components/SectionRule";
 
 /**
  * Server page composition.
- * Hydrated islands only: Header, ServicesChoice/Photo, PlannerIsland,
- * BelowFold (WindowOpens+RoutesMap), MobileStickyBar.
+ * Hydrated islands: Header, ServicesChoice/Photo, PlannerIsland
+ * (Destinations + TripPlanner + WindowOpens + Routes Atlas), MobileStickyBar.
  * Hero / AboutBrand / Services shell / Reviews / Contact / Footer stay server.
  */
-const BelowFold = dynamic(
-  () =>
-    import("@/components/BelowFold").then((m) => ({ default: m.BelowFold })),
-  { ssr: true },
-);
-
 export default function Home() {
   return (
     <>
@@ -32,7 +25,6 @@ export default function Home() {
         <Services />
         <SectionRule />
         <PlannerIsland />
-        <BelowFold />
         <SectionRule />
         <Reviews />
         <SectionRule />

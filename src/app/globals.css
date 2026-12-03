@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./destinations.css";
+@import "./atlas.css";
 
 /* Self-hosted OFL — Anybody (display) + Bricolage Text + Yatra ≈ 91 KiB. */
 @font-face {
@@ -610,46 +611,17 @@ section[id] {
   stroke-dashoffset: 0 !important;
 }
 
-/*
- * Sticky map — portrait only.
- * `.map-sticky-frame` is a sibling of the chapters inside `.routes-pin-parent`,
- * so the sticky containing block is tall enough for the pin to work.
- * Chapters use scroll-margin so headings clear the sticky map + header.
- */
+/* Legacy sticky map hooks kept inert — Atlas uses .atlas-map flow layout. */
 .map-sticky-frame {
   position: relative;
 }
 
-@media (orientation: portrait) and (min-height: 600px) {
-  .map-sticky-frame {
-    position: sticky;
-    top: var(--header-h);
-    z-index: 10;
-    max-height: min(
-      42svh,
-      calc(
-        100svh - var(--header-h) - var(--bar-h) - env(safe-area-inset-bottom, 0px) -
-          24px
-      )
-    );
-  }
-
-  .route-chapter {
-    scroll-margin-top: calc(var(--header-h) + 42svh + 12px);
-  }
+.route-chapter {
+  scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
-@media (orientation: landscape), (max-height: 599px) {
-  .map-sticky-frame {
-    position: relative;
-    top: auto;
-    max-height: none;
-  }
-
-  /* Landscape: keep the map readable — taller inline frame */
-  .routes-map-inner {
-    max-height: min(70svh, 420px);
-  }
+.window-opens {
+  overflow-anchor: none;
 }
 
 /* Gold on dark: only gold-light for small text (AA). Decorative gold stays on rules. */
@@ -1557,11 +1529,13 @@ dialog[open] {
 }
 
 .s3-how {
+  --s3-how-gap: 1.5rem;
+  --s3-how-dot: 12px;
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1.5rem;
+  gap: var(--s3-how-gap);
   position: relative;
 }
 
@@ -1576,8 +1550,8 @@ dialog[open] {
   top: 0.2em;
   left: 0;
   display: block;
-  width: 12px;
-  height: 12px;
+  width: var(--s3-how-dot);
+  height: var(--s3-how-dot);
   margin: 0;
   border-radius: 50%;
   background: var(--brick-light);
@@ -1589,9 +1563,9 @@ dialog[open] {
 .s3-how > li:not(:last-child)::after {
   content: "";
   position: absolute;
-  left: 5px;
-  top: calc(0.2em + 12px);
-  bottom: -1.5rem;
+  left: calc(var(--s3-how-dot) / 2 - 1px);
+  top: calc(0.2em + var(--s3-how-dot));
+  bottom: calc(var(--s3-how-gap) * -1);
   width: 2px;
   background: linear-gradient(
     180deg,
@@ -1607,8 +1581,9 @@ dialog[open] {
   }
 
   .s3-how {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.75rem;
+    --s3-how-gap: 1.75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s3-how-gap);
   }
 
   .s3-how > li {
@@ -1619,7 +1594,7 @@ dialog[open] {
     position: relative;
     top: auto;
     left: auto;
-    display: inline-flex;
+    display: block;
     margin-bottom: 0.75rem;
   }
 
@@ -1627,13 +1602,16 @@ dialog[open] {
     display: none;
   }
 
-  /* Horizontal rail through dot centres (12px dots → line at y=5px) */
+  /*
+   * Horizontal rail through first→third dot centres.
+   * Accounts for column gap: right inset = 1/3 width − 2/3 gap − half-dot.
+   */
   .s3-how::before {
     content: "";
     position: absolute;
-    top: 5px;
-    left: 6px;
-    right: calc(100% / 3 - 6px);
+    top: calc(var(--s3-how-dot) / 2 - 1px);
+    left: calc(var(--s3-how-dot) / 2);
+    right: calc(100% / 3 - (2 * var(--s3-how-gap) / 3) - (var(--s3-how-dot) / 2));
     height: 2px;
     width: auto;
     background: linear-gradient(

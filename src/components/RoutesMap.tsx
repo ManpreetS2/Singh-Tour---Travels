@@ -1,233 +1,234 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { NorthMapSvg, type RoutePathId } from "@/components/NorthMapSvg";
-import { routes } from "@/lib/destinations";
+import { getPlace, routes, type RouteId } from "@/lib/destinations";
+import { addPlace, usePlanner } from "@/lib/planner-store";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
 
 const ROUTE_IDS = routes.map((r) => r.id) as RoutePathId[];
 
+/** Place ids that belong on each illustrative corridor (no fabricated timing). */
+const ROUTE_PLACE_IDS: Record<RouteId, string[]> = {
+  triangle: ["delhi", "agra", "jaipur"],
+  amritsar: ["amritsar"],
+  himalaya: ["shimla", "manali", "ladakh"],
+  ganga: ["haridwar", "rishikesh", "kedarnath"],
+  kashmir: ["vaishno-devi", "srinagar"],
+};
+
 /**
- * Single DOM tree (no duplicated chapters for SR).
- * Portrait ≥600px: CSS sticky map ≤45svh on a column that spans the chapters.
- * Landscape / short: inline map + chapters (legible labels, no tiny SVG).
- * GSAP loaded only on desktop via dynamic import — never on mobile.
+ * S5 Atlas — interactive illustrative route explorer.
+ * Selection-driven path drawing only. No ScrollTrigger, no pinned scrubbing.
  */
 export function RoutesMap() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [active, setActive] = useState<RoutePathId>("triangle");
+  const listRef = useRef<HTMLDivElement>(null);
+  const { state } = usePlanner();
   const reduced = usePrefersReducedMotion();
+  const baseId = useId();
+  const [active, setActive] = useState<RoutePathId>("triangle");
+  const [status, setStatus] = useState("");
+  const statusTimer = useRef(0);
 
-  // Chapter activation — IntersectionObserver only (no GSAP on mobile)
+  const activeRoute = routes.find((r) => r.id === active) ?? routes[0];
+  const placeIds = ROUTE_PLACE_IDS[activeRoute.id];
+  const litPlaces = useMemo(
+    () => ["delhi", ...placeIds.map((id) => (id === "ladakh" ? "leh" : id === "vaishno-devi" ? "katra" : id))],
+    [placeIds],
+  );
+
+  const inTrip = new Set(state.placeIds);
+  const missing = placeIds.filter((id) => !inTrip.has(id));
+
+  const announce = useCallback((msg: string) => {
+    window.clearTimeout(statusTimer.current);
+    setStatus("");
+    statusTimer.current = window.setTimeout(() => setStatus(msg), 30);
+  }, []);
+
+  /* Imperative stroke draw for the active SVG path — no scroll scrub */
   useEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
-    const chapters = Array.from(
-      root.querySelectorAll<HTMLElement>("[data-chapter]"),
-    );
-    if (!chapters.length) return;
+    const paths = root.querySelectorAll<SVGPathElement>("[data-route]");
+    paths.forEach((path) => {
+      const id = path.getAttribute("data-route") as RoutePathId | null;
+      const isActive = id === active;
+      path.style.strokeDasharray = "1";
+      path.style.opacity = isActive ? "1" : reduced ? "0.35" : "0.22";
+      if (reduced) {
+        path.style.transition = "none";
+        path.style.strokeDashoffset = isActive ? "0" : "1";
+        return;
+      }
+      path.style.transition = "none";
+      path.style.strokeDashoffset = "1";
+      if (!isActive) return;
+      // Force a clean start, then ease the corridor open.
+      void path.getBoundingClientRect();
+      path.style.transition =
+        "stroke-dashoffset 900ms cubic-bezier(.22,1,.36,1), opacity 400ms ease";
+      path.style.strokeDashoffset = "0";
+    });
+  }, [active, reduced]);
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) {
-          const id = visible.target.getAttribute(
-            "data-chapter",
-          ) as RoutePathId | null;
-          if (id && ROUTE_IDS.includes(id)) setActive(id);
-        }
-      },
-      { root: null, threshold: [0.35, 0.55, 0.7], rootMargin: "-35% 0px -30% 0px" },
-    );
-    chapters.forEach((c) => io.observe(c));
-    return () => io.disconnect();
-  }, []);
+  const selectRoute = (id: RoutePathId) => {
+    setActive(id);
+    const route = routes.find((r) => r.id === id);
+    if (route) announce(`Showing ${route.name}. Illustrative corridor only.`);
+  };
 
-  // Desktop-only GSAP — gated by matchMedia so the chunk never loads on phones
-  useEffect(() => {
-    if (reduced) return;
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-    );
-    if (!mq.matches) return;
+  const onListKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = ROUTE_IDS.indexOf(active);
+    if (i < 0) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      e.preventDefault();
+      selectRoute(ROUTE_IDS[(i + 1) % ROUTE_IDS.length]);
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      selectRoute(ROUTE_IDS[(i - 1 + ROUTE_IDS.length) % ROUTE_IDS.length]);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      selectRoute(ROUTE_IDS[0]);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      selectRoute(ROUTE_IDS[ROUTE_IDS.length - 1]);
+    }
+  };
 
-    let cancelled = false;
-    let ctx: { revert: () => void } | undefined;
-
-    (async () => {
-      const gsap = (await import("gsap")).default;
-      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
-
-      ctx = gsap.context(() => {
-        ROUTE_IDS.forEach((id) => {
-          const path = document.querySelector<SVGPathElement>(
-            `#routes-map [data-route="${id}"]`,
-          );
-          const chapter = document.querySelector<HTMLElement>(
-            `#routes [data-chapter="${id}"]`,
-          );
-          if (!path || !chapter) return;
-
-          gsap.set(path, { strokeDasharray: 1, strokeDashoffset: 1 });
-
-          ScrollTrigger.create({
-            trigger: chapter,
-            start: "top 70%",
-            end: "bottom 40%",
-            scrub: 0.6,
-            onEnter: () => setActive(id),
-            onEnterBack: () => setActive(id),
-            onUpdate: (self) => {
-              gsap.set(path, {
-                strokeDashoffset: 1 - self.progress,
-                opacity: 0.25 + 0.75 * self.progress,
-              });
-            },
-          });
-        });
-      }, sectionRef);
-    })();
-
-    return () => {
-      cancelled = true;
-      ctx?.revert();
-    };
-  }, [reduced]);
-
-  const showArrival = active === "himalaya";
+  const addRoutePlaces = () => {
+    let added = 0;
+    for (const id of placeIds) {
+      const r = addPlace(id, "routes");
+      if (r.action === "add") added += 1;
+    }
+    const names = placeIds
+      .map((id) => getPlace(id)?.name ?? id)
+      .join(", ");
+    if (added === 0) {
+      announce(
+        `Those places are already in your trip: ${names}. Open the planner to continue.`,
+      );
+    } else {
+      announce(
+        `Added ${added} ${added === 1 ? "place" : "places"} from ${activeRoute.name} to your trip planner.`,
+      );
+    }
+  };
 
   return (
     <section
       id="routes"
       ref={sectionRef}
-      className="bg-forest-deep text-ivory"
+      className="atlas"
       aria-labelledby="routes-heading"
     >
-      <div className="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-24">
-        <p className="font-label text-gold-light">Example routes from Delhi</p>
-        <h2
-          id="routes-heading"
-          className="font-display mt-3 max-w-[16ch] text-[30px] leading-tight text-ivory md:text-[48px]"
-        >
+      <div className="atlas-wrap atlas-intro">
+        <p className="atlas-eyebrow">Interactive route atlas</p>
+        <h2 id="routes-heading" className="atlas-h2">
           Roads north from Delhi
         </h2>
-        <p className="mt-3 max-w-[42ch] text-mist">
-          Illustrative corridors — not road geometry or packages. Confirm with
-          us before you travel.
+        <p className="atlas-lede">
+          Illustrative corridors only — not road geometry, travel times, or
+          packages. Choose a route to explore places, then add them to your
+          trip planner.
         </p>
       </div>
 
-      {/*
-        One tall parent: sticky map + chapters as siblings.
-        Sticky works because the parent spans chapter scroll height.
-      */}
-      <div className="routes-pin-parent mx-auto max-w-6xl md:grid md:grid-cols-12 md:gap-10 md:px-8">
-        <div
-          className="map-sticky-frame overflow-hidden border-y border-garden/30 bg-forest-deep md:col-span-7 md:order-2 md:border md:border-garden/40"
-          data-map-frame
-        >
-          <div
-            id="routes-map"
-            className="routes-map-inner mx-auto h-full max-h-[inherit] w-full max-w-md md:max-w-none"
-          >
+      <div className="atlas-shell atlas-wrap">
+        <div className="atlas-map" data-map-frame>
+          <div id="routes-map" className="atlas-map-inner">
             <NorthMapSvg
-              activeId={reduced ? null : active}
+              activeId={active}
               staticAll={reduced}
+              highlightOnly={active}
+              litPlaces={litPlaces}
               labelMinPx={11}
-              className="max-h-[42svh] md:max-h-[min(70svh,720px)]"
+              className="atlas-svg"
             />
           </div>
+          <p className="atlas-map-note">Illustrative · not to scale</p>
         </div>
 
-        <div className="px-4 pb-[calc(var(--bar-h)+2rem)] pt-8 md:col-span-5 md:order-1 md:px-0 md:pb-32">
-          <ol className="space-y-16 md:space-y-[40vh]">
+        <div className="atlas-panel">
+          <div
+            ref={listRef}
+            className="atlas-list"
+            role="listbox"
+            aria-label="Illustrative routes from Delhi"
+            aria-activedescendant={`${baseId}-${active}`}
+            tabIndex={0}
+            onKeyDown={onListKeyDown}
+          >
             {routes.map((route) => {
-              // Reduced motion: all chapters full contrast (never leave them dimmed)
-              const isActive = reduced || active === route.id;
+              const selected = active === route.id;
               return (
-                <li
+                <button
                   key={route.id}
-                  data-chapter={route.id}
-                  className={cn(
-                    "route-chapter transition-colors duration-300",
-                    isActive ? "text-ivory" : "text-mist",
-                  )}
+                  type="button"
+                  role="option"
+                  id={`${baseId}-${route.id}`}
+                  aria-selected={selected}
+                  className={cn("atlas-item", selected && "is-active")}
+                  onClick={() => selectRoute(route.id)}
                 >
-                  <h3
-                    className={cn(
-                      "font-display text-[26px] md:text-[32px]",
-                      isActive ? "text-ivory" : "text-mist",
-                    )}
-                  >
-                    {route.name}
-                  </h3>
-                  <p
-                    className={cn(
-                      "mt-2 font-label",
-                      // ivory/mist on forest-deep — AA for small caps labels
-                      isActive ? "text-ivory" : "text-mist",
-                    )}
-                  >
+                  <span className="atlas-item-name">{route.name}</span>
+                  <span className="atlas-item-places">
                     {route.places.join(" · ")}
-                  </p>
-                  <p
-                    className={cn(
-                      "mt-3 max-w-[34ch] text-mist",
-                      !isActive && "opacity-90",
-                    )}
-                  >
-                    {route.line}
-                  </p>
-                  <a
-                    href="#plan"
-                    className="link-underline mt-4 inline-flex min-h-11 items-center text-ivory"
-                  >
-                    Plan this route
-                  </a>
-
-                  {route.id === "himalaya" && (
-                    <figure
-                      className={cn(
-                        "mt-8 overflow-hidden",
-                        showArrival
-                          ? "picture-develops is-developed"
-                          : "picture-develops",
-                      )}
-                    >
-                      <div className="relative aspect-[4/3]">
-                        <Image
-                          src="/images/v2/ladakh-pangong.jpg"
-                          alt="Pangong Tso, Ladakh"
-                          fill
-                          sizes="(max-width: 768px) 100vw, 40vw"
-                          className="object-cover"
-                        />
-                      </div>
-                      <figcaption className="mt-2 py-2 text-[13px] text-mist">
-                        <a
-                          href="https://commons.wikimedia.org/wiki/File:Pangong_Tso_2.jpg"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="link-underline inline-flex min-h-11 items-center"
-                        >
-                          Pangong Tso · KennyOMG · CC BY-SA 4.0
-                        </a>
-                      </figcaption>
-                    </figure>
-                  )}
-                </li>
+                  </span>
+                  <span className="atlas-item-line">{route.line}</span>
+                </button>
               );
             })}
-          </ol>
+          </div>
+
+          <div className="atlas-detail" aria-live="polite">
+            <p className="atlas-detail-label">Selected corridor</p>
+            <h3 className="atlas-detail-name">{activeRoute.name}</h3>
+            <p className="atlas-detail-line">{activeRoute.line}</p>
+            <ul className="atlas-stops">
+              {placeIds.map((id) => {
+                const place = getPlace(id);
+                if (!place) return null;
+                return (
+                  <li key={id}>
+                    <span>{place.name}</span>
+                    <span className="atlas-stop-meta">{place.descriptor}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="atlas-actions">
+              <button
+                type="button"
+                className="atlas-btn atlas-btn-primary"
+                onClick={addRoutePlaces}
+              >
+                {missing.length
+                  ? `Add ${missing.length} to trip`
+                  : "Already in your trip"}
+              </button>
+              <a className="atlas-btn atlas-btn-ghost" href="#plan">
+                Open trip planner
+              </a>
+            </div>
+          </div>
         </div>
       </div>
+
+      <p className="sr-only" aria-live="polite">
+        {status}
+      </p>
     </section>
   );
 }
