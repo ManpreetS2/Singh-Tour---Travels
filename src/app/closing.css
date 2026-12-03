@@ -55,72 +55,10 @@
   text-wrap: pretty;
 }
 
-.rv-body {
+.rv-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(2.5rem, 6vw, 4rem);
-  margin-top: clamp(2.75rem, 5vw, 5rem);
-}
-
-.rv-score {
-  display: grid;
-  justify-items: start;
-  gap: 0.9rem;
-}
-
-.rv-num {
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  font-family: var(--font-anybody), system-ui, sans-serif;
-  font-size: clamp(6.5rem, 3rem + 14vw, 12.5rem);
-  font-weight: 320;
-  font-stretch: 120%;
-  line-height: 0.82;
-  letter-spacing: -0.025em;
-  color: var(--forest);
-  font-variant-numeric: lining-nums;
-}
-
-.rv-of {
-  font-size: clamp(1.25rem, 0.9rem + 1.4vw, 2rem);
-  font-weight: 360;
-  letter-spacing: 0;
-  color: var(--gold-deep);
-}
-
-.rv-stars {
-  position: relative;
-  display: block;
-  width: clamp(7.5rem, 5rem + 8vw, 10rem);
-  color: var(--gold);
-}
-
-.rv-stars svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.rv-stars-base {
-  color: var(--gold-deep);
-  opacity: 0.55;
-}
-
-.rv-stars-fill {
-  position: absolute;
-  inset: 0;
-  color: var(--gold);
-  clip-path: inset(0 var(--rv-fill, 8%) 0 0);
-}
-
-.rv-count {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--forest);
+  gap: clamp(2.25rem, 5vw, 3.5rem);
 }
 
 .rv-themes-label {
@@ -179,7 +117,6 @@
   display: grid;
   justify-items: start;
   gap: 0.9rem;
-  margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 
 .rv-btn {
@@ -218,16 +155,24 @@
 }
 
 @media (min-width: 900px) {
-  .rv-body {
+  .rv-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas:
+      "head head head head head . themes themes themes themes themes themes"
+      "foot foot foot foot foot . themes themes themes themes themes themes";
     column-gap: 1.5rem;
-    align-items: end;
+    row-gap: clamp(2rem, 3vw, 2.75rem);
+    align-items: start;
   }
-  .rv-score {
-    grid-column: 1 / span 5;
+  .rv-head {
+    grid-area: head;
+  }
+  .rv-foot {
+    grid-area: foot;
   }
   .rv-themes-wrap {
-    grid-column: 7 / span 6;
+    grid-area: themes;
+    padding-top: 0.35rem;
   }
 }
 
@@ -988,14 +933,6 @@
         transform: none;
       }
     }
-    @keyframes cl-stars {
-      from {
-        clip-path: inset(0 100% 0 0);
-      }
-      to {
-        clip-path: inset(0 var(--rv-fill, 8%) 0 0);
-      }
-    }
     @keyframes cl-line-rise {
       from {
         transform: translateY(105%);
@@ -1033,11 +970,6 @@
       animation-timeline: view();
       animation-range: entry 10% entry 70%;
     }
-    .rv-stars-fill {
-      animation: cl-stars var(--ease-out) both;
-      animation-timeline: view();
-      animation-range: entry 15% entry 85%;
-    }
     .ct-line-in {
       animation: cl-line-rise var(--ease-out) both;
       animation-timeline: view();
@@ -1067,7 +999,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cl-rv,
   .rv-theme::before,
-  .rv-stars-fill,
   .ct-line-in,
   .ct-img,
   .ct-stone,

@@ -3,8 +3,15 @@ import { places } from "@/lib/destinations";
 
 /**
  * Single source for the footer's photo credits & licences.
- * Every photograph on the site is a free-licence stand-in (see CREDITS.md):
- * hero (Commons), services (Pexels) and the twelve destination places (Commons).
+ *
+ * Nothing here is typed per destination: the hero comes from HERO_CREDIT
+ * (lib/hero-images.ts) and every destination from `places` (lib/destinations.ts),
+ * so replacing a photograph's credit/creditUrl/license there updates the footer
+ * with no second edit. The Contact band reuses the hero photo and therefore the
+ * same HERO_CREDIT. The ONLY hand-kept entries are in EXTRA_CREDITS below
+ * (photographs that have no data record). Add, change or delete one there when
+ * the matching image changes; scripts/test-credits.mjs fails on stale or
+ * duplicate entries.
  */
 
 export type PhotoCredit = {
@@ -21,10 +28,16 @@ export function licenseUrl(license: string): string {
   if (m) {
     return `https://creativecommons.org/licenses/by${m[1] ? "-sa" : ""}/${m[2]}/`;
   }
+  if (license === "CC0") {
+    return "https://creativecommons.org/publicdomain/zero/1.0/";
+  }
   if (license === "Pexels License") return "https://www.pexels.com/license/";
+  // "Public domain" and any unknown label: shown as text; the source link
+  // (the file page) carries the licence statement.
   return "";
 }
 
+/** Services section photo (`ServicesPhoto`). Remove/replace if that image changes. */
 const PEXELS_HARSIL: PhotoCredit = {
   place: "Harsil winter road",
   author: "Hrishav Jha",
@@ -33,6 +46,8 @@ const PEXELS_HARSIL: PhotoCredit = {
   sourceUrl:
     "https://www.pexels.com/photo/scenic-winter-road-through-harsil-uttarakhand-29855009/",
 };
+
+export const EXTRA_CREDITS: PhotoCredit[] = [PEXELS_HARSIL];
 
 export const photoCredits: PhotoCredit[] = (() => {
   const all: PhotoCredit[] = [
@@ -43,7 +58,7 @@ export const photoCredits: PhotoCredit[] = (() => {
       licenseUrl: HERO_CREDIT.licenseUrl,
       sourceUrl: HERO_CREDIT.url,
     },
-    PEXELS_HARSIL,
+    ...EXTRA_CREDITS,
     ...places.map((p) => ({
       place: p.name,
       author: p.credit,
@@ -52,9 +67,11 @@ export const photoCredits: PhotoCredit[] = (() => {
       sourceUrl: p.creditUrl,
     })),
   ];
+  // One line per distinct source file, so a photo used twice is credited once
+  // and two different photos by the same author are both kept.
   const seen = new Set<string>();
   return all.filter((c) => {
-    const key = `${c.place}|${c.author}`;
+    const key = c.sourceUrl;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

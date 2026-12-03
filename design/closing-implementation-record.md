@@ -56,7 +56,7 @@ record against them.
 
 ## 6. What was built
 
-**Reviews** (`Reviews.tsx`) — "Read what guests wrote." Oversized 4.6 numeral with gold-filled stars (clip-path to 92 %), "30 reviews on Google", the four Google review themes as a typographic ledger with gold hairlines that draw in, and one CTA to the authentic Google listing. States that figures may differ from live Google. No testimonial text. Note: the rating also appears in the (approved) hero; this is the one deliberate repeat and can be dropped by deleting `.rv-score`.
+**Reviews** (`Reviews.tsx`) — "Read what guests wrote." The four Google review themes as a typographic ledger with gold hairlines that draw in, and one CTA to the authentic Google listing ("Read all 30 reviews on Google", `googleMapsSearch`, new tab, `rel=noopener noreferrer`). States that the count may differ from live Google. **No rating display and no testimonial text:** the 4.6 rating is already in the approved hero and the quotes are in Brand & Trust, so the first draft's large 4.6 numeral and stars were removed in the final review. The count appears once, inside the link label.
 
 **Contact** (`Contact.tsx`) — Bookend: the D1 hero sunrise reused (same files and srcsets → zero extra bytes, verified) behind a forest veil; copy only sits where the veil is ≥ ~85 %. "Tell us where you're going." The phone number is the call to action (`tel:`), then **Plan your journey** (`#plan`), **Text us** (`sms:` with prefilled enquiry; WhatsApp only if `NEXT_PUBLIC_WHATSAPP_ENABLED=true`). The ivory **milestone plaque** echoes the ST mark (arched body, brick cap carrying the Hindi name, garden base) and carries the verified facts: name, category, address, Plus Code, hours, phone, **Get directions** (Google Maps, new tab). Plaque rises into the photo on desktop.
 
@@ -80,11 +80,13 @@ record against them.
 | Tab order | Reviews → Contact (call, plan, text, plaque) → footer → disclosures; photo-credit tag moved after content in DOM |
 | Layout shift across a full scroll | CLS 0.0000 (390) / 0.0002 (1440) |
 | Extra image bytes for Contact photo | none: 1 hero request total on load and after full scroll (390: `mob-828.avif`, 1440: `desk-1920.avif`) |
+| Final-review re-check (after removing the rating display) | overflow 0 at 320/360/390/768/1024/1440, 200 % text and no-JS; 0 sub-44 px targets; min contrast 5.32:1; CLS ≈ 0; no new image requests |
+| `npx --yes tsx scripts/test-credits.mjs` | pass (hero + 12 places + extras credited once each, no stale/orphan images) |
 | JS added | one 40-line client island (`FooterDisclosure`); Reviews/Contact/Footer otherwise server-rendered |
 | CSS | `closing.css` 21 KB raw / 4.6 KB gzip (old `.reviews-cta` block removed) |
 | Reduced motion | entrances disabled; final state static (screenshots) |
 
-Defects found and fixed during review: 26 px overflow at 320 px (footer lockup);
+Defects found and fixed during review (and a final review that removed the duplicate rating): 26 px overflow at 320 px (footer lockup);
 10 px overflow at 200 % text (review themes, phone number, plaque rows, footer links);
 low-contrast focus ring on dark; photo-credit tab-stop order; arched plaque too tall on phones; too many pills (Text us, credit tag, count → text/rect); footer name wrapping at 1440.
 
@@ -100,3 +102,24 @@ Orphaned (left in place): `public/images/v2/contact-map.svg`.
 
 Before: `before-desktop-1440.jpg`, `before-mobile-390.jpg`.
 After: `after-desktop-1440.jpg`, `after-tablet-820.jpg`, `after-mobile-390.jpg` (reduced-motion full closing); `after-desktop-contact-viewport.jpg`, `after-mobile-contact-viewport.jpg`, `after-mobile-plaque-viewport.jpg` (real scrolled frames with entrances).
+
+## 10. Owner-supplied information still required
+
+Nothing below is invented on the site; each item is a gap only the business can fill.
+
+1. **Privacy policy.** The footer's "Privacy at a glance" describes only what this site's code does. A real policy needs the business to state: the legal/registered name and address of the data controller; what it does with enquiry details (name, phone, trip) once received, who can see them, how long they are kept and how they can be deleted; a contact for privacy requests; and whether any analytics/ads/third-party embeds will ever be added (the notes must change if they are). Link it from the footer when it exists.
+2. **Enquiry delivery.** The form is in demo mode until `TELEGRAM_ENABLED` and credentials are set. The business must confirm the channel and that customers' details may be sent through it before the privacy note can say where enquiries go.
+3. **WhatsApp.** The control stays hidden until the owner confirms the number (`NEXT_PUBLIC_WHATSAPP_ENABLED`).
+4. **Registered business details** (GST, trade name styling, licences) for any footer line; none are shown.
+5. **Review figures.** 4.6 / ~30 reviews are as of the listing check; the count drifts. Confirm before launch (hero and the Reviews link label both use `business.ts`).
+6. **Terms / copyright holder.** The © line names the brand only; confirm the legal copyright holder and add terms only if the business has them.
+7. **Owner photography.** The footer sentence in the concept-demo line says photos are not of the business's cars, drivers or premises; update it if owner photos are added (see §11).
+
+## 11. Photo credits when photographs are replaced
+
+`src/lib/credits.ts` is data-driven: the hero credit comes from `HERO_CREDIT`, every destination from `places` (`credit`, `creditUrl`, `license`), and the Contact band reuses the hero photo, so it inherits the hero credit. Replace a photo's three credit fields where the image is defined and the footer count, list and licence links follow, with no second edit and no duplicate (de-duplicated by source URL).
+
+- Hand-kept: `EXTRA_CREDITS` (the Pexels Harsil services photo has no data record). Edit it if the services image changes.
+- Licence deeds are linked for CC BY / CC BY-SA / CC0 / Pexels; "Public domain" is shown as text with the source (file page) linked.
+- Cursor's replacement set (Rishikesh → Snehrashmi CC BY-SA 4.0, Kedarnath → Shaq774 Public domain, Vaishno Devi → Baap8969 CC0) was checked against this design: all three render correctly, with the CC0 deed link. They are not committed on this branch.
+- Guard: `npx --yes tsx scripts/test-credits.mjs` fails on a missing/duplicate/stale credit, an unlinked licence other than "Public domain", an orphan image with no credited place, or a credited place with no image. It is intentionally **not** added to `package.json` (Cursor also edits that file); add `"test:credits": "npx --yes tsx scripts/test-credits.mjs"` when integrating.
