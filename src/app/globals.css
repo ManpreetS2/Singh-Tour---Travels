@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./destinations.css";
 @import "./atlas.css";
+@import "./closing.css";
 
 /* Self-hosted OFL — Anybody (display) + Bricolage Text + Yatra ≈ 91 KiB. */
 @font-face {
@@ -1176,19 +1177,6 @@ dialog[open] {
   .s2-road,
   .s2-rv {
     animation: none !important;
-  }
-}
-
-/* Compact reviews CTA — no repeated testimonials, no second rating */
-.reviews-cta {
-  padding: 3rem max(1.5rem, env(safe-area-inset-left)) 3.5rem
-    max(1.5rem, env(safe-area-inset-right));
-}
-
-@media (min-width: 768px) {
-  .reviews-cta {
-    padding-top: 4rem;
-    padding-bottom: 4.5rem;
   }
 }
 

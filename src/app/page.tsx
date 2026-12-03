@@ -27,7 +27,6 @@ export default function Home() {
         <PlannerIsland />
         <SectionRule />
         <Reviews />
-        <SectionRule />
         <Contact />
       </main>
       <Footer />
