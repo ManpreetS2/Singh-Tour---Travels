@@ -73,3 +73,32 @@ The scroll and production candidate was tested in three alternating mobile pairs
 Lighthouse models a throttled navigation from an earlier trace in simulation mode. DevTools applies request delays and bandwidth limits while Chrome loads the page and records the paint directly. The reports also selected different LCP elements: the headline in simulation and the supporting hero paragraph in the throttled trace. The DevTools result meets the measured lab target. The simulation remains above 2.5 s and the mobile performance score dipped below 90 in one run. Keep both numbers visible and repeat the paired runs after integration. [Lighthouse 12.8.2 throttling documentation](https://github.com/GoogleChrome/lighthouse/blob/v12.8.2/docs/throttling.md)
 
 The final pre-integration Codex build, including the portrait tray positioning fix, scored 94 mobile and 99 desktop with 100 automated accessibility on both. Its follow-up mobile pair measured 1.65 s under DevTools throttling and estimated 3.09 s in simulation. The integrated figures above supersede it for this branch.
+
+## Shared planner checkpoint
+
+The shared baseline is `56b705326ac0e123864c72fa35cd4e72fd15dc23` on
+`origin/v4-integration`. It includes planner `12ce858`, closing `0982339`,
+and Cursor QA `a150183`. The interlude bridges Destinations and the Atlas.
+Both use the same planner provider as the configurator. The inquiry handler
+keeps its streaming size limit, cross-site checks, honeypot, rate limiting,
+timeout and Telegram confirmation. Configured delivery failures use live mode,
+and responses omit customer details. Planner and credits scripts use the
+lockfile-installed tools.
+
+## Release and rollback checklist
+
+- Integrate the completed UI, planner and design follow-ups. Run lint,
+  typecheck, dependency audit and the full suite against the final preview SHA.
+- Repeat the Chrome, Firefox and WebKit interaction checks and the paired
+  Lighthouse measurements. Record physical-device and screen-reader coverage.
+- Verify the preview SHA, noindex and demo inquiry behavior. Keep Telegram
+  disabled in preview. Verify the canonical origin and sitemap in a separately
+  configured local build before public release.
+- Confirm the business details in the design system. Before enabling live
+  inquiry delivery, confirm the private recipient, access, retention and host
+  rate limiting. Mocked delivery verifies response handling. A real test
+  requires separate authorization.
+- Record the current production deployment ID and aliases before any future
+  cutover. If an authorized cutover fails, restore that deployment using the
+  Vercel dashboard, verify the public URL and inquiry configuration, and repair
+  the candidate on its branch before retrying.
