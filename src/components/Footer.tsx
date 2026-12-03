@@ -116,10 +116,9 @@ export function Footer() {
             }
           >
             <p className="ft-fine">
-              Every photograph here is a free-licence stand-in showing places
-              people travel to, not our cars, drivers or premises.
-              Destination photographs are cropped and resized from the
-              originals.
+              Each photograph is credited to its author and shown under the
+              licence listed. Destination photographs are cropped and resized
+              from the originals.
             </p>
             <ul className="ft-credits">
               {photoCredits.map((c) => (
@@ -184,8 +183,8 @@ export function Footer() {
 
         <div className="ft-base">
           <p>
-            © {year} {business.name}. Photographs remain the property of their
-            authors under the licences above.
+            © {year} {business.name}. Photographs are credited to their authors
+            and used under the licences listed above.
           </p>
           <p>
             Concept demo: a design preview of the new site. Photos show places
