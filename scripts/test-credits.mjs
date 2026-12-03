@@ -34,9 +34,14 @@ const orphan = [...onDisk].filter((id) => !ids.has(id));
 ok("no destination image without a credited place", orphan.length === 0, orphan.join(","));
 const missing = [...ids].filter((id) => !onDisk.has(id));
 ok("every credited place has an image", missing.length === 0, missing.join(","));
-// Services photo extra: file must still exist
+// Hand-kept extras: matching files must still exist
 for (const e of EXTRA_CREDITS) {
-  const hasFile = fs.readdirSync("public/images/services").some((f) => f.startsWith("harsil-road"));
+  let hasFile = false;
+  if (e.place.startsWith("Harsil")) {
+    hasFile = fs.readdirSync("public/images/services").some((f) => f.startsWith("harsil-road"));
+  } else if (e.place.startsWith("Amber")) {
+    hasFile = fs.readdirSync("public/images/v2").some((f) => f.startsWith("jaipur-amber"));
+  }
   ok(`extra credit '${e.place}' still has its image`, hasFile);
 }
 if (failed) { console.error(`credits: ${failed} check(s) failed`); process.exit(1); }

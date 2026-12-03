@@ -11,7 +11,7 @@ const COPY: Record<
 > = {
   outstation: {
     label: "Trip out of Delhi",
-    pane: "A private car with a driver for your journey out of Delhi. Choose places and dates in the planner; we come back with a personalized quote.",
+    pane: "A private car with a driver for your journey out of Delhi. Choose places and dates in the planner.",
     button: "Plan a trip out of Delhi",
     statusLabel: "Outstation",
   },
@@ -44,19 +44,24 @@ export function ServicesChoice() {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const plan = document.getElementById("plan");
-    plan?.scrollIntoView({
-      behavior: reduced ? "auto" : "smooth",
-      block: "start",
-    });
+    // Wait for status text to layout before scrolling (avoids landing ~50px low).
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const plan = document.getElementById("plan");
+        plan?.scrollIntoView({
+          behavior: reduced ? "auto" : "smooth",
+          block: "start",
+        });
 
-    const heading = document.getElementById("plan-heading");
-    if (heading) {
-      if (!heading.hasAttribute("tabindex")) {
-        heading.setAttribute("tabindex", "-1");
-      }
-      heading.focus({ preventScroll: true });
-    }
+        const heading = document.getElementById("plan-heading");
+        if (heading) {
+          if (!heading.hasAttribute("tabindex")) {
+            heading.setAttribute("tabindex", "-1");
+          }
+          heading.focus({ preventScroll: true });
+        }
+      });
+    });
   };
 
   return (

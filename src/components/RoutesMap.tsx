@@ -17,9 +17,12 @@ import { cn } from "@/lib/utils";
 
 const ROUTE_IDS = routes.map((r) => r.id) as RoutePathId[];
 
-/** Place ids on each illustrative corridor — no fabricated timing or distance. */
+/**
+ * Destination stops on each corridor (Delhi is the shared departure / pickup,
+ * not listed again as a destination stop).
+ */
 const ROUTE_PLACE_IDS: Record<RouteId, string[]> = {
-  triangle: ["delhi", "agra", "jaipur"],
+  triangle: ["agra", "jaipur"],
   amritsar: ["amritsar"],
   himalaya: ["shimla", "manali", "ladakh"],
   ganga: ["haridwar", "rishikesh", "kedarnath"],
@@ -147,11 +150,11 @@ export function RoutesMap() {
         <p className="atlas-eyebrow">Interactive route atlas</p>
         <div className="atlas-intro-row">
           <h2 id="routes-heading" className="atlas-h2">
-            Roads north from Delhi
+            Roads out of Delhi
           </h2>
           <p className="atlas-lede">
-            Illustrative corridors only — not road geometry, travel times, or
-            packages. Choose a route, then add its places to your trip planner.
+            Illustrative routes, not to scale. Choose one, then add its places
+            to your trip.
           </p>
         </div>
       </div>

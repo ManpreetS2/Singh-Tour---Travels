@@ -7,6 +7,7 @@ All photographs are free-license stand-ins used for this demo. They are **not** 
 | File | Subject | Source | License | Author |
 |------|---------|--------|---------|--------|
 | `public/hero/rohtang-sunburst-*` | Near Rohtang Pass, Himachal Pradesh (D1 hero) | [Commons](https://commons.wikimedia.org/wiki/File:Radiant!_(8248298687).jpg) | CC BY 2.0 | Rajarshi Mitra |
+| `public/images/v2/jaipur-amber-*` | Amber Fort, Jaipur (cinematic interlude) | [Commons](https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_02_Amber_Fort.jpg) | Free Art License | A.Savin |
 
 ## Services (S3)
 

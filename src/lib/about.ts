@@ -56,7 +56,7 @@ export const aboutReasons = [
   {
     id: "04",
     title: "A quote made for your trip",
-    body: "Tell us where you are going, when, and how many of you. We will come back with a personalized quote.",
+    body: "Tell us where you are going, when, and how many of you.",
     action: {
       href: "#plan",
       label: "Plan your journey",

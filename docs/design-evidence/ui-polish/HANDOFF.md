@@ -1,52 +1,64 @@
-# v4-ui-polish — Codex integration handoff
+# v4-ui-polish — final handoff
 
 **Branch:** `v4-ui-polish`  
-**Base:** Codex local `v4-integration` @ `0403d9c` (not yet on origin at branch creation)  
-**Scope:** Shared visual/interaction polish — Destinations, Atlas, WindowOpens, mobile chrome, globals. No planner internals; no Reviews/Contact/Footer content edits.
+**Reconciled with:** remote integration `637d759` (non-destructive merge)  
+**Scope:** Shared visual/interaction polish — composition, Destinations compact mobile, Atlas, WindowOpens, nav/anchors, owned copy. No planner form internals; no Reviews/Contact/Footer structure edits.
 
-## Defects resolved
+## Defects resolved (final pass)
 
-| Defect | Fix |
+| Finding | Fix |
 | --- | --- |
-| Mobile trip bar ∩ Call/SMS | One chrome: `html.trip-bar-on` hides `.mobile-sticky-bar`; trip bar includes Call + Review (`Destinations.tsx`, `destinations.css`, `globals.css`) |
-| Atlas keyboard focus | Roving `tabIndex` + focus follows Arrow/Home/End (`RoutesMap.tsx`) |
-| iOS input zoom (non-planner) | 16px on Destinations/Services/Contact coarse-pointer fields (`globals.css`) |
-| Chip / control touch | `touch-action: manipulation` globally; atlas + collection chips `pan-x pan-y` |
-| Low-contrast map labels | Brighter fills + dark stroke halo (`NorthMapSvg.tsx`) |
-| Window→Atlas hard cut | Forest gradient veil + shared forest ground (`WindowOpens.tsx`) |
-| Scroll stability | Preserved; probes still 0 negative jumps |
+| C1 content edges | Shared `--page-g` / `--page-max`; Atlas drop 1240 override; hero/services/destinations/atlas align ~120px at 1440 |
+| C2 Atlas map | Refit viewBox 360×520; Jaipur label offset; Kedarnath + Char Dham cluster label; destination stops exclude Delhi pickup |
+| C3 Amber interlude | Dusk-graded AVIF/WebP 828/1280/1920; forest veil; caption `Photo: A.Savin, Free Art License` → `#credits`; EXTRA_CREDITS + CREDITS.md |
+| C4 mobile length | Destinations ~8876px → ~3966px at 390; per-region horizontal snap rows (`min-width:0` on `.c3-g`) |
+| C5 nav order | Header matches DOM: About → Services → Destinations → Routes → Plan → Reviews |
+| C6 H2 scale | Mid-page sections use `--h2-mid` |
+| C7 Hindi sign | Right-aligned signature under “How we work”; spelling unchanged |
+| C8 touch / 16px | Global `touch-action: manipulation` + tap highlight; coarse 16px fields |
+| Anchors | Section `scroll-margin-top: 0`; `html` scroll-padding only; Services→Plan double-rAF handoff delta 0 |
+| T1–T6, T8 copy | Owned sections; planner “personalised/personalized” left to Claude |
+| Dual chrome | `html.trip-bar-on` hides Call/SMS; trip bar includes Call |
 
-## Visual / motion
-
-- Atlas detail enter (280ms ease-out); reduced-motion → none  
-- Collection filters: horizontal snap scroll on narrow phones  
-- Tighter Destinations→Atlas padding after cinematic bridge  
-- Press feedback on atlas items / trip-bar actions  
-
-## Verification
+## Verification (local)
 
 - `npm run lint` — pass  
 - `npm run test:map` — pass  
-- `npm test` — see CI/local log  
-- Playwright: dual-bar `call.display:none`, keyboard focus moves with selection, overflow clean at 320/768/1024  
+- `npm run test:credits` — pass (Amber + Harsil extras)  
+- `npm run test:destination-scroll` — pass  
+- Playwright multi-width: edges, atlas keyboard, trip bar, dest row overflow, landings — `final-verify.json` + `screenshots/final-*`
 
-Evidence: `docs/design-evidence/ui-polish/` (`verify.json`, `screenshots/`)
+### Measured
+
+| Metric | Before (assessment) | After |
+| --- | --- | --- |
+| Page height @390 | ~22,460px | ~17,178px |
+| `#destinations` @390 | ~8,876px | ~3,966px |
+| Atlas / plan / dest landings @1440 | excess offset | delta 0 vs scroll-padding |
+| Services→Plan handoff | ~51px low | delta 0 |
 
 ## Resources applied
 
-- `design/RESOURCE-STANDARD.md`  
-- Emil mobile-native (bottom chrome, 16px inputs, touch-action, safe-area)  
-- Emil review-animations (short ease-out detail enter; no scroll-scrub)  
-- Taste Skill place/service calm motion (photo bridge, no WebGL)  
+- `design/RESOURCE-STANDARD.md` / Taste Skill (calm photo bridge, no WebGL)  
+- Emil mobile-native (bottom chrome, 16px, touch-action, safe-area; no scroll hijack)
 
 ## Do not regress
 
 - Non-sticky Atlas / no GSAP ScrollTrigger  
 - Destinations `overflow-anchor` + reserved `.s4c2` padding  
+- `.c3-g { min-width: 0 }` required for mobile horizontal rows  
 - `trip-bar-on` must clear on unmount / tray view  
+- Hindi brand spelling (`ट्रेवल्स`) owner-only
+
+## Remaining limitations
+
+- Planner still contains one “personalized quote” (Claude-owned)  
+- Footer “On this page” may list Plan before Routes while DOM is Routes→Plan (closing owner)  
+- Destinations stage desktop copy remains editorial right-rail (intentional full-bleed photo)  
+- Amber is still Jaipur geography (also in Destinations); kept with tonal/responsive fix rather than removal  
+- Real-device iOS Safari / Lighthouse not re-run in this pass  
 
 ## Outside this branch
 
-- Planner form internals (Claude 1)  
-- Closing copy/structure (Claude 2)  
-- Final merge to `v4-integration` / production (Codex)
+- Planner form internals / closing copy (Claude)  
+- Production deploy (Codex / owner)

@@ -47,7 +47,17 @@ const PEXELS_HARSIL: PhotoCredit = {
     "https://www.pexels.com/photo/scenic-winter-road-through-harsil-uttarakhand-29855009/",
 };
 
-export const EXTRA_CREDITS: PhotoCredit[] = [PEXELS_HARSIL];
+/** Amber Fort interlude (`WindowOpens`). Keep in sync with Codex/closing if credit system migrates. */
+const COMMONS_AMBER: PhotoCredit = {
+  place: "Amber Fort, Jaipur",
+  author: "A.Savin",
+  license: "Free Art License",
+  licenseUrl: "https://artlibre.org/licence/lal/en/",
+  sourceUrl:
+    "https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_02_Amber_Fort.jpg",
+};
+
+export const EXTRA_CREDITS: PhotoCredit[] = [PEXELS_HARSIL, COMMONS_AMBER];
 
 export const photoCredits: PhotoCredit[] = (() => {
   const all: PhotoCredit[] = [

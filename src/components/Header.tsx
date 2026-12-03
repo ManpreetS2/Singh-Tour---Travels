@@ -8,10 +8,11 @@ import { PhoneIcon } from "@/components/icons/PhoneIcon";
 import { business, callUrl } from "@/lib/business";
 import { cn } from "@/lib/utils";
 
+/* Match DOM order: About → Services → Destinations → Routes → Plan → Reviews */
 const nav = [
   { href: "#about", label: "About" },
-  { href: "#destinations", label: "Destinations" },
   { href: "#services", label: "Services" },
+  { href: "#destinations", label: "Destinations" },
   { href: "#routes", label: "Routes" },
   { href: "#plan", label: "Plan your journey" },
   { href: "#reviews", label: "Reviews" },
@@ -123,11 +124,11 @@ export function Header() {
           "fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,color,box-shadow] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)]",
           overPhoto
             ? "bg-transparent text-ivory"
-            : "bg-[rgba(246,241,231,0.94)] text-forest shadow-[0_1px_0_rgba(31,59,45,0.12)] backdrop-blur-[10px]",
+            : "bg-ivory/97 text-forest shadow-[0_1px_0_rgba(31,59,45,0.14)] backdrop-blur-[12px]",
         )}
         data-state={overPhoto ? "top" : "scrolled"}
       >
-        <div className="relative flex min-h-16 items-center justify-between gap-4 px-[max(1.5rem,env(safe-area-inset-left))] max-[360px]:gap-2 pr-[max(1.5rem,env(safe-area-inset-right))] lg:min-h-[76px]">
+        <div className="relative flex min-h-16 items-center justify-between gap-4 px-[max(var(--page-g,1.5rem),env(safe-area-inset-left))] max-[360px]:gap-2 pr-[max(var(--page-g,1.5rem),env(safe-area-inset-right))] lg:min-h-[76px]">
           <a
             href="#top"
             className="inline-flex min-h-11 items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gold-light"

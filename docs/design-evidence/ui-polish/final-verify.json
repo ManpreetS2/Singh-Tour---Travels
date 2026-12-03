@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-03T17:59:57.950Z",
+  "widths": {
+    "390": {
+      "docH": 17178,
+      "destH": 3966,
+      "edges": {
+        "heroInnerPad": "24px",
+        "s3": 0,
+        "s4": 0,
+        "atlas": 24
+      },
+      "rowOverflow": true,
+      "atlasHeading": "Roads out of Delhi",
+      "triangleStops": [
+        "Agra",
+        "Jaipur"
+      ]
+    },
+    "768": {
+      "docH": 25737,
+      "destH": 12745,
+      "edges": {
+        "heroInnerPad": "36px",
+        "s3": 0,
+        "s4": 0,
+        "atlas": 36
+      },
+      "rowOverflow": false,
+      "atlasHeading": "Roads out of Delhi",
+      "triangleStops": [
+        "Agra",
+        "Jaipur"
+      ]
+    },
+    "1440": {
+      "docH": 18601,
+      "destH": 6886,
+      "edges": {
+        "heroInnerPad": "120px",
+        "s3": 120,
+        "s4": 120,
+        "atlas": 120
+      },
+      "rowOverflow": false,
+      "atlasHeading": "Roads out of Delhi",
+      "triangleStops": [
+        "Agra",
+        "Jaipur"
+      ]
+    }
+  }
+}

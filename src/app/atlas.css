@@ -9,11 +9,12 @@
   /* Slightly tighter top: WindowOpens already hands off in forest */
   padding: 2.75rem 0 calc(4.5rem + var(--bar-h, 0px));
   overflow-anchor: none;
-  scroll-margin-top: calc(var(--header-h) + 12px);
+  /* html scroll-padding-top owns anchor offset — avoid double margin */
+  scroll-margin-top: 0;
 }
 
 .atlas-wrap {
-  width: min(1180px, calc(100% - 2.25rem));
+  width: min(var(--page-max, 1200px), calc(100% - 2 * var(--page-g, 1.25rem)));
   margin-inline: auto;
 }
 
@@ -43,7 +44,7 @@
   font-family: var(--font-anybody), system-ui, sans-serif;
   font-stretch: 114%;
   font-weight: 340;
-  font-size: clamp(2.05rem, 1.35rem + 2.4vw, 3.4rem);
+  font-size: var(--h2-mid, clamp(2.1rem, 1rem + 4.2vw, 4rem));
   line-height: 1.02;
   color: var(--ivory);
   text-wrap: balance;
@@ -76,8 +77,8 @@
 }
 
 .atlas-map-inner {
-  aspect-ratio: 360 / 500;
-  max-height: min(62svh, 560px);
+  aspect-ratio: 360 / 520;
+  max-height: min(68svh, 640px);
 }
 
 .atlas-svg {
@@ -361,13 +362,13 @@
   }
 
   .atlas-shell {
-    grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.78fr);
-    gap: 1.75rem 2.25rem;
+    grid-template-columns: minmax(0, 1.4fr) minmax(17rem, 0.62fr);
+    gap: 1.75rem 2rem;
     align-items: start;
   }
 
   .atlas-map-inner {
-    max-height: min(72svh, 700px);
+    max-height: min(78svh, 740px);
   }
 
   .atlas-panel {
@@ -391,12 +392,6 @@
 
   .atlas-stops li {
     padding-top: 0.45rem;
-  }
-}
-
-@media (min-width: 1200px) {
-  .atlas-wrap {
-    width: min(1240px, calc(100% - 4rem));
   }
 }
 

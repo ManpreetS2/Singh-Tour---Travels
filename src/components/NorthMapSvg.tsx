@@ -1,35 +1,60 @@
 import { cn } from "@/lib/utils";
 
-/** Place coordinates in viewBox 0 0 360 562 (equirectangular, illustrative). */
+/**
+ * Place coordinates in viewBox 0 0 360 520.
+ * Spread across the frame (assessment C2) while keeping relative geography.
+ */
 export const MAP_POINTS = {
-  delhi: { x: 186, y: 402, label: "Delhi" },
-  agra: { x: 232, y: 493, label: "Agra" },
-  jaipur: { x: 108, y: 510, label: "Jaipur" },
-  amritsar: { x: 57, y: 209, label: "Amritsar" },
-  shimla: { x: 184, y: 243, label: "Shimla" },
-  manali: { x: 185, y: 170, label: "Manali" },
-  leh: { x: 207, y: 48, label: "Leh" },
-  srinagar: { x: 53, y: 53, label: "Srinagar" },
-  katra: { x: 60, y: 123, label: "Katra" },
-  haridwar: { x: 239, y: 316, label: "Haridwar" },
-  rishikesh: { x: 245, y: 307, label: "Rishikesh" },
-  yamunotri: { x: 255, y: 249, label: "" },
-  gangotri: { x: 282, y: 250, label: "" },
-  kedarnath: { x: 289, y: 267, label: "" },
-  badrinath: { x: 312, y: 266, label: "" },
+  delhi: { x: 178, y: 372, label: "Delhi" },
+  agra: { x: 248, y: 458, label: "Agra" },
+  jaipur: { x: 88, y: 468, label: "Jaipur" },
+  amritsar: { x: 62, y: 188, label: "Amritsar" },
+  shimla: { x: 198, y: 218, label: "Shimla" },
+  manali: { x: 208, y: 148, label: "Manali" },
+  leh: { x: 252, y: 42, label: "Leh" },
+  srinagar: { x: 58, y: 48, label: "Srinagar" },
+  katra: { x: 78, y: 112, label: "Katra" },
+  haridwar: { x: 258, y: 292, label: "Haridwar" },
+  rishikesh: { x: 278, y: 278, label: "Rishikesh" },
+  yamunotri: { x: 286, y: 228, label: "" },
+  gangotri: { x: 308, y: 226, label: "" },
+  kedarnath: { x: 318, y: 242, label: "Kedarnath" },
+  badrinath: { x: 338, y: 238, label: "" },
 } as const;
 
 export const ROUTE_PATHS = {
   triangle:
-    "M186 402 Q210 450 232 493 Q170 520 108 510 Q140 450 186 402",
-  amritsar: "M186 402 Q120 320 57 209",
-  himalaya: "M186 402 Q185 320 184 243 Q184 205 185 170 Q190 110 207 48",
+    "M178 372 Q214 418 248 458 Q168 488 88 468 Q128 415 178 372",
+  amritsar: "M178 372 Q118 290 62 188",
+  himalaya: "M178 372 Q188 295 198 218 Q203 180 208 148 Q220 95 252 42",
   ganga:
-    "M186 402 Q220 360 239 316 Q242 312 245 307 Q270 280 289 267 Q300 266 312 266",
-  kashmir: "M186 402 Q110 280 60 123 Q55 90 53 53",
+    "M178 372 Q220 335 258 292 Q268 285 278 278 Q298 260 318 242 Q328 240 338 238",
+  kashmir: "M178 372 Q118 255 78 112 Q68 80 58 48",
 } as const;
 
 export type RoutePathId = keyof typeof ROUTE_PATHS;
+
+type LabelLayout = {
+  dx: number;
+  dy: number;
+  anchor: "start" | "end" | "middle";
+};
+
+/** Per-point label offsets to avoid path collisions (esp. Jaipur). */
+const LABEL_LAYOUT: Partial<Record<keyof typeof MAP_POINTS, LabelLayout>> = {
+  delhi: { dx: 10, dy: 5, anchor: "start" },
+  agra: { dx: 10, dy: 5, anchor: "start" },
+  jaipur: { dx: -12, dy: 18, anchor: "end" },
+  amritsar: { dx: 9, dy: 4, anchor: "start" },
+  shimla: { dx: 10, dy: 4, anchor: "start" },
+  manali: { dx: 10, dy: 4, anchor: "start" },
+  leh: { dx: 10, dy: 4, anchor: "start" },
+  srinagar: { dx: 9, dy: 4, anchor: "start" },
+  katra: { dx: 9, dy: 4, anchor: "start" },
+  haridwar: { dx: -9, dy: 4, anchor: "end" },
+  rishikesh: { dx: 10, dy: 4, anchor: "start" },
+  kedarnath: { dx: 8, dy: 14, anchor: "middle" },
+};
 
 type Props = {
   activeId?: RoutePathId | null;
@@ -59,77 +84,86 @@ export function NorthMapSvg({
 
   return (
     <svg
-      viewBox="0 0 360 562"
+      viewBox="0 0 360 520"
       className={cn("h-full w-full", className)}
       role="img"
-      aria-label="Illustrative map of example routes north from Delhi. Not to scale."
+      aria-label="Illustrative map of example routes from Delhi. Not to scale."
     >
-      <rect width="360" height="562" fill="#14271E" />
+      <rect width="360" height="520" fill="#14271E" />
 
       {/* Hairline rivers — not to scale */}
       <path
-        d="M232 493 Q235 400 239 316 Q242 280 255 249"
+        d="M248 458 Q250 380 258 292 Q268 255 286 228"
         fill="none"
         stroke="#2F5A44"
         strokeWidth="1"
         opacity="0.7"
       />
       <path
-        d="M186 402 Q200 360 220 320"
+        d="M178 372 Q200 340 230 310"
         fill="none"
         stroke="#2F5A44"
         strokeWidth="1"
         opacity="0.5"
       />
 
-      {(
-        Object.entries(ROUTE_PATHS) as [RoutePathId, string][]
-      ).map(([id, d]) => {
-        const highlight =
-          highlightOnly != null
-            ? highlightOnly === id
-            : activeId == null || activeId === id || staticAll;
-        const isActive = highlightOnly != null ? highlightOnly === id : activeId === id;
+      {(Object.entries(ROUTE_PATHS) as [RoutePathId, string][]).map(
+        ([id, d]) => {
+          const highlight =
+            highlightOnly != null
+              ? highlightOnly === id
+              : activeId == null || activeId === id || staticAll;
+          const isActive =
+            highlightOnly != null ? highlightOnly === id : activeId === id;
 
-        return (
-          <path
-            key={id}
-            id={`route-${id}`}
-            data-route={id}
-            d={d}
-            className={cn(
-              "route-path",
-              staticAll && "is-static",
-              !staticAll && isActive && "is-active",
-              !staticAll && !highlight && "is-dim",
-              !staticAll && highlight && !isActive && activeId == null && "is-active",
-            )}
-            pathLength={1}
-            style={
-              staticAll
-                ? { strokeDasharray: "1", strokeDashoffset: 0 }
-                : isActive || (activeId == null && highlight)
+          return (
+            <path
+              key={id}
+              id={`route-${id}`}
+              data-route={id}
+              d={d}
+              className={cn(
+                "route-path",
+                staticAll && "is-static",
+                !staticAll && isActive && "is-active",
+                !staticAll && !highlight && "is-dim",
+                !staticAll &&
+                  highlight &&
+                  !isActive &&
+                  activeId == null &&
+                  "is-active",
+              )}
+              pathLength={1}
+              style={
+                staticAll
                   ? { strokeDasharray: "1", strokeDashoffset: 0 }
-                  : highlightOnly === id
+                  : isActive || (activeId == null && highlight)
                     ? { strokeDasharray: "1", strokeDashoffset: 0 }
-                    : highlightOnly != null
-                      ? { strokeDasharray: "1", strokeDashoffset: 0, opacity: 0.2 }
-                      : { strokeDasharray: "1", strokeDashoffset: 1 }
-            }
-          />
-        );
-      })}
+                    : highlightOnly === id
+                      ? { strokeDasharray: "1", strokeDashoffset: 0 }
+                      : highlightOnly != null
+                        ? {
+                            strokeDasharray: "1",
+                            strokeDashoffset: 0,
+                            opacity: 0.2,
+                          }
+                        : { strokeDasharray: "1", strokeDashoffset: 1 }
+              }
+            />
+          );
+        },
+      )}
 
       {/* Char Dham cluster label */}
       {!compact && (
         <text
-          x="300"
-          y="240"
-          fill="#E7EDE6"
+          x="312"
+          y="214"
+          fill="#E8EEE7"
           fontSize={labelSize}
           fontFamily="var(--font-mukta), sans-serif"
           paintOrder="stroke"
-          stroke="#14271E"
+          stroke="#0F1F18"
           strokeWidth="3"
           strokeLinejoin="round"
         >
@@ -146,6 +180,11 @@ export function NorthMapSvg({
           lit.has(pt.label.toLowerCase()) ||
           staticAll ||
           litPlaces.length === 0;
+        const layout = LABEL_LAYOUT[key as keyof typeof MAP_POINTS] ?? {
+          dx: 8,
+          dy: 4,
+          anchor: "start" as const,
+        };
         return (
           <g key={key}>
             <circle
@@ -158,19 +197,13 @@ export function NorthMapSvg({
             />
             {pt.label && !compact && (
               <text
-                x={
-                  key === "rishikesh"
-                    ? pt.x + 10
-                    : key === "haridwar"
-                      ? pt.x - 8
-                      : pt.x + 8
-                }
-                y={pt.y + 4}
+                x={pt.x + layout.dx}
+                y={pt.y + layout.dy}
                 fill={isLit ? "#F6F1E7" : "#E8EEE7"}
                 fontSize={labelSize}
                 fontFamily="var(--font-mukta), sans-serif"
                 fontWeight={isLit ? 600 : 500}
-                textAnchor={key === "haridwar" ? "end" : "start"}
+                textAnchor={layout.anchor}
                 paintOrder="stroke"
                 stroke="#0F1F18"
                 strokeWidth={isLit ? 3.5 : 3}
@@ -185,7 +218,7 @@ export function NorthMapSvg({
 
       <text
         x="12"
-        y="548"
+        y="508"
         fill="#D7E0D6"
         fontSize={Math.max(11, labelSize - 1)}
         fontFamily="var(--font-mukta), sans-serif"
