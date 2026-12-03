@@ -125,6 +125,8 @@ Present in the product but not confirmed by the business:
 - `v4-design-final` (`9b1d2d1`) changes no file this branch changes.
 - `v4-ui-polish` (`7012549`) branched before the planner was integrated. A two-dot diff against the checkpoint therefore shows planner files as removed; **merge it, do not copy its tree**. Its own commit shares no file with this branch.
 
+A local rehearsal merged `52f1e16` with `v4-integration` (`637d759`), `v4-design-final` (`9b1d2d1`) and `v4-ui-polish` (`7012549`), in that order: no conflicts, the production build passed and `npm test` passed against it. A 390px check showed the planner step bar and the site's bottom Call/SMS bar not overlapping. The rehearsal was not pushed.
+
 Seen during the journey runs, outside the planner and left unchanged:
 
 - The Services handoff lands about 51px low, because the status text in `ServicesChoice` renders after the scroll.
