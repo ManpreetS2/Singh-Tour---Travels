@@ -27,10 +27,10 @@ Derivatives: `4x5` at 400 / 480 / 640 / 828 / 1200 and `st` (8:7) at 900 / 1300 
 | Shimla (stage opener) | Sunset, Shimla.jpg | Slyronit | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sunset,_Shimla.jpg |
 | Manali | Sunset View of Mountains - Manali - Himachal Pradesh - India (26617843255).jpg | Adam Jones | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Sunset_View_of_Mountains_-_Manali_-_Himachal_Pradesh_-_India_(26617843255).jpg |
 | Ladakh | India - Ladakh - Leh - 068 - Sunset over Leh (3844574513).jpg | McKay Savage | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:India_-_Ladakh_-_Leh_-_068_-_Sunset_over_Leh_(3844574513).jpg |
-| Rishikesh | The Divine Ganga (or Ganges) River.jpg | Kaustubh Nayyar | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_Divine_Ganga_(or_Ganges)_River.jpg |
+| Rishikesh | Lakshman Jhula Bridge - Hrishikesh - Uttarakhand 001.jpg | Snehrashmi | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Lakshman_Jhula_Bridge_-_Hrishikesh_-_Uttarakhand_001.jpg |
 | Haridwar | Evening aarti at Har-ki-pauri, Haridwar.JPG | Ekabhishek | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Evening_aarti_at_Har-ki-pauri,_Haridwar.JPG |
-| Kedarnath | Kedarnath temple, Uttrakhand 04.jpg | Rohit Sharma | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kedarnath_temple,_Uttrakhand_04.jpg |
-| Vaishno Devi | Vaishno Devi temple complex at night.jpg | Ad47n | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vaishno_Devi_temple_complex_at_night.jpg |
+| Kedarnath | Kedarnath Temple.jpg | Shaq774 | Public domain | https://commons.wikimedia.org/wiki/File:Kedarnath_Temple.jpg |
+| Vaishno Devi | Vaishno Devi temple complex at night (v2 encode) | Baap8969 | CC0 | https://commons.wikimedia.org/wiki/File:Vaishno_Devi_temple_complex_at_night.jpg |
 | Srinagar | Boats on Dal Lake, Srinagar during Sunset.jpg | Slyronit | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Boats_on_Dal_Lake,_Srinagar_during_Sunset.jpg |
 
 Attribution on the site: per-photo credit beside the stage, plus a footer line listing all twelve.

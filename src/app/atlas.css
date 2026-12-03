@@ -1,0 +1,309 @@
+/* ===== Section 5 · Interactive Route Atlas ===== */
+
+.atlas {
+  --atlas-ink: var(--ivory);
+  --atlas-muted: var(--mist);
+  --atlas-line: color-mix(in srgb, var(--garden) 55%, transparent);
+  background: var(--forest-deep);
+  color: var(--atlas-ink);
+  padding: 4.5rem 0 5.5rem;
+  overflow-anchor: none;
+}
+
+.atlas-wrap {
+  width: min(1120px, calc(100% - 2.5rem));
+  margin-inline: auto;
+}
+
+.atlas-intro {
+  margin-bottom: 2.25rem;
+}
+
+.atlas-eyebrow {
+  margin: 0;
+  font-family: var(--font-bricolage-text), system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.atlas-h2 {
+  margin: 0.85rem 0 0;
+  max-width: 14ch;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-stretch: 112%;
+  font-weight: 340;
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+  line-height: 1.02;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+
+.atlas-lede {
+  margin: 1rem 0 0;
+  max-width: 42ch;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--atlas-muted);
+}
+
+.atlas-shell {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.atlas-map {
+  position: relative;
+  border: 1px solid var(--atlas-line);
+  background: color-mix(in srgb, var(--forest-deep) 92%, black);
+  overflow: hidden;
+}
+
+.atlas-map-inner {
+  aspect-ratio: 360 / 520;
+  max-height: min(68svh, 640px);
+}
+
+.atlas-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.atlas-map-note {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.65rem;
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--mist) 80%, transparent);
+  pointer-events: none;
+}
+
+.atlas-panel {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.atlas-list {
+  display: grid;
+  gap: 0.55rem;
+  outline: none;
+}
+
+.atlas-list:focus-visible {
+  box-shadow: 0 0 0 2px var(--forest-deep), 0 0 0 4px var(--gold-light);
+}
+
+.atlas-item {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.9rem 1rem;
+  border: 1px solid transparent;
+  border-left: 2px solid transparent;
+  background: color-mix(in srgb, var(--ivory) 4%, transparent);
+  color: var(--atlas-muted);
+  cursor: pointer;
+  transition:
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.atlas-item.is-active {
+  color: var(--ivory);
+  border-color: var(--atlas-line);
+  border-left-color: var(--gold-light);
+  background: color-mix(in srgb, var(--ivory) 7%, transparent);
+}
+
+.atlas-item-name {
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-stretch: 110%;
+  font-weight: 350;
+  font-size: 1.2rem;
+  line-height: 1.15;
+}
+
+.atlas-item-places {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.atlas-item-line {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: inherit;
+  opacity: 0.92;
+}
+
+.atlas-detail {
+  padding: 1.25rem 1.15rem 1.35rem;
+  border: 1px solid var(--atlas-line);
+  background: color-mix(in srgb, var(--sand) 8%, var(--forest-deep));
+}
+
+.atlas-detail-label {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.atlas-detail-name {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-anybody), system-ui, sans-serif;
+  font-stretch: 112%;
+  font-weight: 340;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem);
+  line-height: 1.05;
+  color: var(--ivory);
+}
+
+.atlas-detail-line {
+  margin: 0.65rem 0 0;
+  max-width: 36ch;
+  color: var(--atlas-muted);
+  line-height: 1.5;
+}
+
+.atlas-stops {
+  list-style: none;
+  margin: 1.15rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.atlas-stops li {
+  display: grid;
+  gap: 0.15rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--atlas-line);
+}
+
+.atlas-stops li span:first-child {
+  font-family: var(--font-bricolage-text), system-ui, sans-serif;
+  font-weight: 500;
+  color: var(--ivory);
+}
+
+.atlas-stop-meta {
+  font-size: 0.9rem;
+  color: var(--atlas-muted);
+  line-height: 1.4;
+}
+
+.atlas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
+}
+
+.atlas-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.7rem 1.15rem;
+  font-family: var(--font-bricolage-text), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.atlas-btn:active {
+  transform: scale(0.97);
+}
+
+.atlas-btn:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.atlas-btn-primary {
+  background: var(--ivory);
+  color: var(--forest-deep);
+}
+
+.atlas-btn-primary:hover {
+  background: color-mix(in srgb, var(--ivory) 92%, var(--gold-light));
+}
+
+.atlas-btn-ghost {
+  background: transparent;
+  color: var(--ivory);
+  border-color: color-mix(in srgb, var(--ivory) 35%, transparent);
+}
+
+.atlas-btn-ghost:hover {
+  border-color: var(--ivory);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atlas-item:hover {
+    color: var(--ivory);
+    background: color-mix(in srgb, var(--ivory) 6%, transparent);
+  }
+}
+
+@media (min-width: 900px) {
+  .atlas {
+    padding: 5.5rem 0 6.5rem;
+  }
+
+  .atlas-shell {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .atlas-map-inner {
+    max-height: min(74svh, 720px);
+  }
+
+  .atlas-panel {
+    gap: 1.25rem;
+  }
+
+  .atlas-list {
+    max-height: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  .atlas-wrap {
+    width: min(1200px, calc(100% - 4rem));
+  }
+
+  .atlas-shell {
+    column-gap: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-item,
+  .atlas-btn {
+    transition: none;
+  }
+
+  .atlas-btn:active {
+    transform: none;
+  }
+}

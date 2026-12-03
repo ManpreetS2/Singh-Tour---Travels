@@ -366,15 +366,23 @@ export function Destinations() {
     return () => io?.disconnect();
   }, []);
 
-  /* Mobile trip bar: show while index visible and tray not */
+  /* Mobile trip bar: show while index visible and tray not.
+   * Padding for the bar is reserved in CSS so toggling visibility cannot
+   * change document height (avoids scroll anchoring jumps). */
   useEffect(() => {
     const idx = indexRef.current;
     const tray = trayRef.current;
     if (!idx || !tray || !("IntersectionObserver" in window)) return;
     let inIdx = false;
     let inTray = false;
-    const upd = () =>
-      setBarOn(inIdx && !inTray && window.innerWidth < 1024);
+    let raf = 0;
+    const upd = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const next = inIdx && !inTray && window.innerWidth < 1024;
+        setBarOn((prev) => (prev === next ? prev : next));
+      });
+    };
     const io = new IntersectionObserver(
       (es) => {
         for (const e of es) {
@@ -397,6 +405,7 @@ export function Destinations() {
     const onResize = () => upd();
     window.addEventListener("resize", onResize);
     return () => {
+      cancelAnimationFrame(raf);
       io.disconnect();
       io2.disconnect();
       window.removeEventListener("resize", onResize);
@@ -812,8 +821,9 @@ export function Destinations() {
               See it first. Then add it.
             </h2>
             <p className="c2-lede">
-              Places people often travel to from Delhi. Add any of them to your
-              trip planner, or name a place we have not shown.
+              An editorial collection of places people travel to from Delhi.
+              Open a photograph, add several to your trip, or name somewhere we
+              have not shown.
             </p>
           </div>
           <div
