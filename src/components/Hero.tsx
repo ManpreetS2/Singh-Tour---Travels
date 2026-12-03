@@ -111,7 +111,7 @@ export function Hero() {
 
       <div className="hero-scrim pointer-events-none absolute inset-0" aria-hidden />
 
-      <div className="hero-inner relative z-[2] flex min-h-[100svh] flex-col justify-end px-[max(1.5rem,env(safe-area-inset-left))] pb-10 pt-[calc(var(--header-h)+env(safe-area-inset-top)+0.75rem)] pr-[max(1.5rem,env(safe-area-inset-right))] lg:pb-14">
+      <div className="hero-inner relative z-[2] flex min-h-[100svh] flex-col justify-end px-[max(var(--page-g,1.5rem),env(safe-area-inset-left))] pb-10 pt-[calc(var(--header-h)+env(safe-area-inset-top)+0.75rem)] pr-[max(var(--page-g,1.5rem),env(safe-area-inset-right))] lg:pb-14">
         <p className="hero-a eyebrow mb-3.5 text-[clamp(0.8125rem,0.79rem+0.1vw,0.875rem)] font-medium tracking-[0.02em] text-gold-light">
           Tilak Nagar, Delhi · {business.hours}
         </p>

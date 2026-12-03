@@ -821,9 +821,8 @@ export function Destinations() {
               See it first. Then add it.
             </h2>
             <p className="c2-lede">
-              An editorial collection of places people travel to from Delhi.
-              Open a photograph, add several to your trip, or name somewhere we
-              have not shown.
+              Twelve places people travel to from Delhi. Open a photograph, add
+              it to your trip, or name somewhere we have not shown.
             </p>
           </div>
           <div

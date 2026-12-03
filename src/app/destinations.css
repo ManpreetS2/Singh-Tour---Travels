@@ -16,7 +16,8 @@
   background: var(--ivory);
   color: var(--charcoal);
   padding: 72px 0 88px;
-  scroll-margin-top: var(--header-h);
+  /* html scroll-padding-top owns anchor offset — avoid double margin */
+  scroll-margin-top: 0;
   overflow-x: clip;
   overflow-anchor: none;
 }
@@ -26,10 +27,10 @@
   }
 }
 .s4-wrap {
-  width: min(1200px, 100%);
+  width: min(var(--page-max, 1200px), 100%);
   margin-inline: auto;
-  padding-inline: max(var(--s2-g, 24px), env(safe-area-inset-left))
-    max(var(--s2-g, 24px), env(safe-area-inset-right));
+  padding-inline: max(var(--page-g, var(--s2-g, 24px)), env(safe-area-inset-left))
+    max(var(--page-g, var(--s2-g, 24px)), env(safe-area-inset-right));
 }
 .s4-eyebrow {
   margin: 0 0 12px;
@@ -358,7 +359,7 @@
 .c2-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  scroll-margin-top: calc(var(--header-h) + 16px);
+  scroll-margin-top: 0;
 }
 .c2-stage {
   position: relative;
@@ -461,7 +462,8 @@
 }
 .c2-h2 {
   margin: 0;
-  font: 340 clamp(2rem, 1.4rem + 2.6vw, 2.75rem) / 1.04 var(--font-anybody);
+  font: 340 var(--h2-mid, clamp(2.1rem, 1rem + 4.2vw, 4rem)) / 1.04
+    var(--font-anybody);
   font-stretch: 112%;
   color: var(--forest);
   text-wrap: balance;
@@ -648,7 +650,7 @@ html.trip-bar-on .mobile-sticky-bar {
     display: none !important;
   }
   .c2-top {
-    --W: min(1200px, 100% - 2 * var(--s2-g, 56px));
+    --W: min(var(--page-max, 1200px), 100% - 2 * var(--page-g, var(--s2-g, 56px)));
     --M: calc((100% - var(--W)) / 2);
     grid-template-columns:
       calc(var(--M) + var(--W) * 7 / 12) minmax(0, 1fr)
@@ -1251,5 +1253,77 @@ html.trip-bar-on .mobile-sticky-bar {
   .s4c3 .s4-trip.c3-tray {
     margin-top: 0;
     top: calc(var(--header-h) + 32px);
+  }
+}
+
+/* Mobile compact collection — after all desktop grid rules so it wins */
+@media (max-width: 767px) {
+  .s4c2 {
+    padding: 40px 0 56px;
+  }
+  .c2-fig {
+    max-height: 62svh;
+    min-height: 280px;
+  }
+  .c3-groups {
+    margin-top: 28px;
+    gap: 26px;
+  }
+  .c3-gh {
+    margin-bottom: 12px;
+  }
+  .c3-row {
+    display: flex !important;
+    grid-template-columns: none !important;
+    column-gap: 0;
+    row-gap: 0;
+    gap: 14px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+  }
+  .c3-groups,
+  .c3-g {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .c3-i,
+  .c3-i.is-l,
+  .c3-i.is-l.flip,
+  .c3-i.is-m,
+  .c3-i.is-m.flip,
+  .c3-i.is-o,
+  .c3-i.is-o.flip,
+  .c3-i.is-w,
+  .c3-i.is-w.flip {
+    grid-column: auto !important;
+    /* Wider than a third of the row so a peek invites horizontal browse */
+    flex: 0 0 min(72vw, 248px);
+    width: min(72vw, 248px);
+    max-width: min(72vw, 248px);
+    scroll-snap-align: start;
+  }
+  .c3-i.is-w .c3-pick,
+  .c3-i.is-w.flip .c3-pick {
+    display: block;
+  }
+  .c3-i.is-w .c3-cap,
+  .c3-i.is-w.flip .c3-cap {
+    display: grid;
+  }
+  .c3-d {
+    display: none !important;
+  }
+  .c3-n {
+    font-size: 1.35rem !important;
+  }
+  .c3-cap {
+    gap: 6px;
   }
 }

@@ -7,12 +7,12 @@ const HOW = [
     body: "Places, dates and how many of you, in the planner below or on a call.",
   },
   {
-    title: "Get a personalized quote",
+    title: "Get a quote for your trip",
     body: "We reply with a quote made for your trip.",
   },
   {
     title: "Travel with a driver",
-    body: "A private car and its driver take you from Delhi.",
+    body: "Travel with a driver from Delhi.",
   },
 ] as const;
 
@@ -35,7 +35,7 @@ export function Services() {
           </h2>
           <p className="s3-lede rv3">
             A private car with a driver, arranged around your plan. You choose
-            the places and the dates; we come back with a personalized quote.
+            the places and dates.
           </p>
         </div>
       </div>

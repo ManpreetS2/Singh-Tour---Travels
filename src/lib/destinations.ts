@@ -315,40 +315,40 @@ export const COLLECTIONS: { id: Pref | "all"; label: string }[] = [
   { id: "heritage", label: "Monuments & old cities" },
 ];
 
-/** Illustrative corridors from Delhi — not packages or road geometry. */
+/** Illustrative corridors from Delhi — destination stops only (Delhi is pickup). */
 export const routes = [
   {
     id: "triangle",
     name: "Golden Triangle",
-    places: ["Delhi", "Agra", "Jaipur"],
+    places: ["Agra", "Jaipur"],
     line: "The classic circuit of old cities south and west of Delhi.",
     pathId: "route-triangle",
   },
   {
     id: "amritsar",
     name: "Punjab",
-    places: ["Delhi", "Amritsar"],
+    places: ["Amritsar"],
     line: "West to Harmandir Sahib and the sarovar at dusk.",
     pathId: "route-amritsar",
   },
   {
     id: "himalaya",
     name: "Himachal & Ladakh",
-    places: ["Delhi", "Shimla", "Manali", "Leh"],
+    places: ["Shimla", "Manali", "Leh"],
     line: "North into the hills, then the high road toward Ladakh.",
     pathId: "route-himalaya",
   },
   {
     id: "ganga",
     name: "Ganga & Char Dham",
-    places: ["Delhi", "Haridwar", "Rishikesh"],
+    places: ["Haridwar", "Rishikesh", "Kedarnath"],
     line: "The river towns and the pilgrimage corridor beyond.",
     pathId: "route-ganga",
   },
   {
     id: "kashmir",
     name: "Jammu & Kashmir",
-    places: ["Delhi", "Katra", "Srinagar"],
+    places: ["Katra", "Srinagar"],
     line: "Toward Vaishno Devi and the lake at Srinagar.",
     pathId: "route-kashmir",
   },

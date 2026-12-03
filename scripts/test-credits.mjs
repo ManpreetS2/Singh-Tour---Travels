@@ -54,7 +54,11 @@ for (const f of walk("src")) {
   for (const m of text.matchAll(/\/images\/(services\/[a-z0-9-]+?(?=-(?:21x9|4x5|\d))|v2\/[A-Za-z0-9_.-]+\.(?:jpe?g|webp|avif|png))/g)) refs.add(m[1]);
 }
 for (const r of refs) {
-  ok(`photograph '${r}' has a footer credit`, Object.keys(FILE_CREDITS).includes(r), "add it to FILE_CREDITS in src/lib/credits.ts");
+  const key = r.replace(/-(?:mobile-)?\d+\.(?:jpe?g|webp|avif)$/, "");
+  if (r.startsWith("v2/")) {
+    ok(`referenced photograph '${r}' exists`, fs.existsSync(path.resolve("public/images", r)));
+  }
+  ok(`photograph '${r}' has a footer credit`, Object.hasOwn(FILE_CREDITS, key), "add it to FILE_CREDITS in src/lib/credits.ts");
 }
 if (failed) { console.error(`credits: ${failed} check(s) failed`); process.exit(1); }
 console.log("credits: all checks passed");

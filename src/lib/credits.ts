@@ -47,7 +47,7 @@ const PEXELS_HARSIL: PhotoCredit = {
     "https://www.pexels.com/photo/scenic-winter-road-through-harsil-uttarakhand-29855009/",
 };
 
-/** Amber Fort interlude (`WindowOpens`, a "Window opens" frame between planner and atlas). */
+/** Amber Fort interlude (`WindowOpens`, a "Window opens" frame between Destinations and Atlas). */
 const COMMONS_AMBER: PhotoCredit = {
   place: "Amber Fort, Jaipur",
   author: "A.Savin",
@@ -63,7 +63,7 @@ const COMMONS_AMBER: PhotoCredit = {
  */
 export const FILE_CREDITS: Record<string, PhotoCredit> = {
   "services/harsil-road": PEXELS_HARSIL,
-  "v2/jaipur-amber-opt.jpg": COMMONS_AMBER,
+  "v2/jaipur-amber": COMMONS_AMBER,
 };
 
 export const photoCredits: PhotoCredit[] = (() => {

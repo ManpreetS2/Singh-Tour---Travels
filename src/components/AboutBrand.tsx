@@ -40,8 +40,7 @@ export function AboutBrand() {
               at any hour.
             </h2>
             <p className="s2-lede s2-rv">
-              {business.name} is a travel agency in Delhi. We arrange a private
-              car with a driver for your trip from Delhi.
+              {business.name} is a travel agency in Tilak Nagar, Delhi.
             </p>
 
             <div className="s2-pull s2-rv">
@@ -61,7 +60,7 @@ export function AboutBrand() {
 
         <div className="s2-why">
           <div className="s2-why-h s2-rv">
-            <h3>Why travellers choose us</h3>
+            <h3>How we work</h3>
           </div>
           <ol className="s2-rows">
             {aboutReasons.map((row) => (
