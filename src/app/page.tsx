@@ -35,7 +35,6 @@ export default function Home() {
         <BelowFold />
         <SectionRule />
         <Reviews />
-        <SectionRule />
         <Contact />
       </main>
       <Footer />
