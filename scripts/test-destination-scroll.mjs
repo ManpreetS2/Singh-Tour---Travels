@@ -58,6 +58,8 @@ try {
   );
   const reviewTrip = phone.getByRole("link", { name: "Review trip", exact: true });
   await reviewTrip.waitFor({ state: "visible" });
+  const quickActions = phone.getByRole("region", { name: "Quick actions" });
+  assert.equal(await quickActions.isVisible(), false, "only the trip bar is visible");
   const reachable = await reviewTrip.evaluate((link) => {
     const { x, y, width, height } = link.getBoundingClientRect();
     return link.contains(document.elementFromPoint(x + width / 2, y + height / 2));
@@ -69,6 +71,7 @@ try {
     const bounds = tray.getBoundingClientRect();
     return document.activeElement === tray && bounds.top >= 0 && bounds.top < innerHeight;
   });
+  await quickActions.waitFor({ state: "visible" });
   console.log("PASS mobile Review trip is tappable and navigates to the focused tray");
 } finally {
   await browser.close();
