@@ -40,7 +40,7 @@ Demo builds default to `noindex, nofollow`. Set `SITE_URL` to the deployment's H
 
 WhatsApp UI is gated by `NEXT_PUBLIC_WHATSAPP_ENABLED=true` (default **off**). Never CSS-hide a dead control.
 
-Keep Telegram disabled on previews. Live enquiries send name, phone, optional email and itinerary details to the configured Telegram chat. Keep that chat private and agree on access and retention before enabling delivery. A request that times out can leave delivery uncertain, so Call / SMS remains available. The API returns status without repeating the submitted details.
+Keep Telegram credentials scoped to production. The server disables delivery on Vercel Preview and Development even if credentials are inherited. Live enquiries send name, phone, optional email and itinerary details to the configured Telegram chat. Keep that chat private and agree on access and retention before enabling delivery. A request that times out can leave delivery uncertain, so Call / SMS remains available. The API returns status without repeating the submitted details.
 
 The endpoint streams at most 16 KiB of JSON. The planner interprets delivery in `interpretInquiryResponse` and offers Call / SMS if its 15-second request times out or the reply cannot be confirmed. The planner's SMS summary leaves out the customer's phone and email. After a confirmed send it keeps a digest-only receipt (`stt-inquiry-receipt`) for the tab.
 
@@ -54,5 +54,5 @@ See [planner design and verification](docs/planner/DESIGN-RECORD.md) and the [cu
 
 - Production CSS must use **webpack** (`next build --webpack`).
 - S4 images defer until after `window.load` and within 200px of the viewport (no S4 bytes before hero).
-- Public photos cache for one hour in the browser and one day in shared caches. Use a new URL for replacements that need to take effect immediately.
+- Public photos and fonts cache for one hour in the browser and one day in shared caches. Use a new URL for replacements that need to take effect immediately.
 - Fonts: Anybody (display) + Bricolage Text (text) + Yatra One (Hindi).

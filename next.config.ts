@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:directory(hero|images)/:image*",
+        source: "/:directory(hero|images|fonts)/:asset*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=3600, s-maxage=86400" },
         ],

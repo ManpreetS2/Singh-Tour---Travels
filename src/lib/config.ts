@@ -15,6 +15,9 @@ export const config = {
 
 /** Server-side: is Telegram delivery explicitly enabled and credentialed? */
 export function isTelegramDeliveryEnabled(): boolean {
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
+    return false;
+  }
   const flagged = process.env.TELEGRAM_ENABLED === "true";
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_CHAT_ID?.trim();

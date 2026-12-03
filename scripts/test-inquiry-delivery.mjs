@@ -68,6 +68,14 @@ try {
   assert.deepEqual(statuses, [200, 200, 200, 200, 429, 429]);
   assert.equal(calls, 4);
   console.log("PASS channel timeout, honeypot and repeat-send limit");
+
+  caller = "203.0.113.4";
+  process.env.VERCEL_ENV = "preview";
+  assert.deepEqual((await submit()).json, {
+    ok: true, delivered: "fallback", reason: "not_configured", mode: "demo",
+  });
+  assert.equal(calls, 4);
+  console.log("PASS preview never forwards enquiries with live credentials present");
 } finally {
   globalThis.fetch = fetchOriginal;
 }
